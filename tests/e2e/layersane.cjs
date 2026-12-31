@@ -24,7 +24,10 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
    for(const l of d){if(l.height<=3*H)continue;let nm='';try{const r=await cdp.send('DOM.pushNodesByBackendIdsToFrontend',{backendNodeIds:[l.backendNodeId]});const dn=await cdp.send('DOM.describeNode',{nodeId:r.nodeIds[0]});nm=dn.node.nodeName.toLowerCase()+'#'+((dn.node.attributes||[])[(dn.node.attributes||[]).indexOf('id')+1]||'')}catch(e){}
      if(!/^#document|^section#/.test(nm))out.tall.push(nm+' '+l.width+'x'+l.height)}return out};
  await cdp.send('DOM.getDocument',{depth:-1});
- for(const [name,go,max] of [['Beans',"showTab('beans')",17],['Brew page',"showTab('dial')",13],['Recipes',"showTab('recipes')",15],['a coffee',"openBean(BEANS[1].id)",24]]){
+ // (Five of the Brew page's are its gauge and four rings, each a small one of its own on purpose: a tap on a dial loses 58 ms
+ // with them, 170 without. And two since pages slide (Dec 31): the page has a layer of its own, so it moves without a redraw, over the
+ // document's, now one plain fill of paper; and the top bar's strip of paper. Anything more is a lump.)
+ for(const [name,go,max] of [['Beans',"showTab('beans')",17],['Brew page',"showTab('dial')",17],['Recipes',"showTab('recipes')",15],['a coffee',"openBean(BEANS[1].id)",24]]){
    await p.evaluate(s=>(0,eval)(s),go);const r=await look();
    ok(name+': no page-tall lump of layers, and a few layers only',r.tall.length===0&&r.n<=max,r)}
  await p.evaluate(()=>$('vd').close());await p.waitForTimeout(600);

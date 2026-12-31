@@ -58,6 +58,9 @@ function vwSet(k,v){if(VW_FRESH.has(k)){if(k in VW){delete VW[k];save('bb-views'
 // Run once the tap has been answered on screen: the next frame is drawn (the pressed row, the moved highlight), then fn.
 // Building a sheet or a page inside the tap itself kept the screen still until all of it was ready.
 const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
+// A pick that changes the page under its sheet: the page is drawn first, out of sight, then the sheet slides away. Both at
+// once froze the slide (up to five times as a recipe was picked on the Brew page).
+const closeDrawn=(d,then)=>afterPaint(()=>{d.close();if(then)then()});
 // Show a pick at once (the tapped option pressed, the others not); the change it makes follows with afterPaint.
 // Called from a tap: the tapped button shows pressed and is drawn, then fn runs (opening a sheet lays a lot out, which
 // held the press back). Called from code, there's no tap to answer, so the caller runs it straight away (false).
@@ -81,23 +84,15 @@ const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribut
 // From code (a click() with no person behind it) there's nothing to answer first, so it opens at once.
 // The card you tapped stays pressed in while what it opens is built, then lets go: run by the graphics chip, it keeps
 // moving while the app is busy building (a coffee page, a recipe), so the tap never looks stuck.
-const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
-  const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:220,easing:'ease-out',fill:'forwards'}):null;
+let TAPDIP=null;const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
+  // (In place of the shared dip, not on top of it: with two on one card the chip runs neither, and the app redrew the whole page
+  // behind the opening one on every frame. As short as that dip's own press, too: still going as the page slid in, it did the same.)
+  if(TAPDIP)TAPDIP.cancel();
+  const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:110,easing:'ease-out',fill:'forwards'}):null;
   afterPaint(()=>{try{fn()}finally{setTimeout(()=>{el.classList.remove('tapped');if(!a)return;
     // (Nobody sees it let go behind a full page or on a page you've left: it just ends, with no frames drawn for it.)
     if(document.querySelector('dialog.dlg-now[open]')||!el.closest('main section.pgon,dialog[open]'))a.cancel();else{a.reverse();a.onfinish=()=>a.cancel()}},350)}})};
 const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ('(prefers-reduced-motion: reduce)')||document.documentElement.getAttribute('data-motion')==='reduced';
-// A redraw that settles in: what it replaced (the outermost parts it rewrote, outside the sheets) fades up and drops a
-// few pixels into place, so a list that changes in place (a filter, a sort, a brew deleted or brought back) is seen to
-// change rather than jump. Only a small move, solid (a fade read as a flicker): the compositor draws it; none with reduced motion.
-// How much of the screen these cover, 0 to 1. Only small things move (SMALLMOVE): moving half a screen or more of cards and
-// photos has Android's web view draw all of it again as layers of its own, and it stutters (SpeedLabTest).
-const SMALLMOVE=.5,onScreen=els=>{let h=0;for(const e of els){const r=e.getBoundingClientRect();h+=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*Math.min(1,r.width/innerWidth)}return h/innerHeight};
-function settleIn(fn){if(RM()||!Element.prototype.animate)return fn();const mo=new MutationObserver(()=>{});mo.observe(document.body,{childList:true,subtree:true});let r;
-  try{r=fn()}finally{const ts=new Set();for(const m of mo.takeRecords()){const t=m.target;if(t.nodeType===1&&t.isConnected&&!t.closest('dialog:not(#vd),#toast,nav'))ts.add(t)}mo.disconnect();
-    const outer=[];for(const t of ts){let p=t.parentElement,inner=false;while(p){if(ts.has(p)){inner=true;break}p=p.parentElement}if(!inner)outer.push(t)}
-    const mv=outer.slice(0,4);if(onScreen(mv)<=SMALLMOVE)for(const t of mv)t.animate([{transform:'translateY(5px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}
-  return r}
 /* Drawn icons in place of emoji: one line style (24-grid, round strokes in the text colour) across stats, trophies,
    seasons, moments and greetings. emoIc() swaps every known emoji in a bit of HTML for its icon; anything unknown
    (country flags, for one) is left as it is. */
@@ -166,7 +161,7 @@ const EMO_P={
  '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
 // Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
-const EMO_SX={'⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const EMO_SX={'🍫':'choc','⛰':'mountain','🐦':'bird','⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
 const EMO_RE=new RegExp('('+[...new Set([...Object.keys(EMO_P),...Object.keys(EMO_SX)])].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 const emoSVG=ch=>{try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}if(!EMO_P[ch])return ch;return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
@@ -704,9 +699,9 @@ function drawCup(r){
   const poly=ax.map((a,i)=>pt(i,a[1]).map(x=>x.toFixed(1)).join(',')).join(' ');
   $('cup').setAttribute('viewBox','0 0 132 120');
   $('cup').setAttribute('aria-label','Estimated cup: '+ax.map(a=>a[0].toLowerCase()+' '+a[1].toFixed(1)+' of 10').join(', '));
-  $('cup').innerHTML='<ellipse class="cs-saucer" cx="60" cy="60" rx="58" ry="58"/><path class="cs-handle" d="M112 50c14 0 14 20 0 20"/><circle class="cs-rim" cx="60" cy="60" r="50"/>'+
+  drawParts($('cup'),'<ellipse class="cs-saucer" cx="60" cy="60" rx="58" ry="58"/><path class="cs-handle" d="M112 50c14 0 14 20 0 20"/><circle class="cs-rim" cx="60" cy="60" r="50"/>'+
     '<circle cx="60" cy="60" r="45" fill="'+liquid(r.D)+'" style="transition:fill .4s ease"/>'+[.5,1].map(f=>'<polygon class="cs-g" points="'+ring(f)+'"/>').join('')+
-    '<polygon class="cs-crema" points="'+poly+'"/>'+ax.map((a,i)=>{const [x,y]=pt(i,a[1]);return '<circle class="cs-dot t-'+a[2]+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6"/>'}).join('');
+    '<polygon class="cs-crema" points="'+poly+'"/>'+ax.map((a,i)=>{const [x,y]=pt(i,a[1]);return '<circle class="cs-dot t-'+a[2]+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6"/>'}).join(''));
 }
 function drawDial(id,g,c){
   const G=GRINDERS[g],svg=$(id);if(!svg)return;c=Math.round(c);
@@ -756,7 +751,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   // The sheet as the app's others: its icon in a disc by the title; each part under a heading with its own icon; the
   // choices as chips (a tick when on, a flag, dot or drawing where one says it best, how many as a small count), or as
   // rows with a ring for one-of lists; then the dark pill that shows the result.
-  const CS_I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
+  const CS_I=p=>SXI[p]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
     hic=o.ic||(/^Sort/.test(o.title)?'M8 5v14 M8 19l-3-3 M8 19l3-3 M16 19V5 M16 5l-3 3 M16 5l3 3':'M4 6h16 M7 12h10 M10 18h4');
   const nm=n=>{const m=/^(.*) · (\d+)$/.exec(String(n));return m?[m[1],m[2]]:[String(n),'']};
   const draw=()=>{$('selsheet').classList.remove('is-ask');$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
@@ -772,7 +767,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   draw();
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
     if(e.target.closest('#rs-clear')){for(const x of secs)if(x.multi)dr[x.key]=[];draw();return}
-    if(e.target.closest('#rs-done')){for(const k in dr)o.set(k,dr[k]);settleIn(()=>o.render());d.close();return}
+    if(e.target.closest('#rs-done')){for(const k in dr)o.set(k,dr[k]);o.render();d.close();return}
     const b=e.target.closest('[data-ck]');if(!b)return;const x=secs.find(q=>q.key===b.dataset.ck),v=b.dataset.v;
     if(x.multi){const a=dr[x.key];if(v==='all')dr[x.key]=[];else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}}else dr[x.key]=v;
     const y=d.scrollTop;draw();d.scrollTop=y};
@@ -881,7 +876,7 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
   // cup drifts, to roast red once another target is closer. It blends smoothly as the settings move.
   const t=f.score,col=t>=0.56?'color-mix(in srgb,var(--cherry) '+Math.round(Math.min(1,(t-0.56)/0.3)*100)+'%,'+FIT_HONEY+')'
     :t>=0.5?'color-mix(in srgb,'+FIT_HONEY+' '+Math.round((t-0.5)/0.06*100)+'%,'+FIT_ROAST+')':FIT_ROAST;
-  if(cur&&f.state!=='on')cur.style.setProperty('--fitc',col);if(nb&&f.state!=='on')nb.classList.add(f.state==='off'?'fit-near':'fit-lean')
+  if(cur&&f.state!=='on')cur.style.setProperty('--fitc',bbMix(col));if(nb&&f.state!=='on')nb.classList.add(f.state==='off'?'fit-near':'fit-lean')
   el.style.setProperty('--fc',col);el.style.setProperty('--fi',inkOn(el,col));
   // The match reads on the same three zones as the gauge under it: on target from about 67%, another cup below 33%.
   const pos=Math.max(2,Math.min(98,t<0.5?(t-0.35)/0.15*33:t<0.56?33+(t-0.5)/0.06*33:66+(t-0.56)/0.44*34)),pct=Math.round(pos);
@@ -892,13 +887,13 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
   el.className='fit fit-'+f.state;
   const icon=f.state==='on'?'M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z M17 10h1.5a2.5 2.5 0 0 1 0 5H17 M9 3c-1 1.5 1 2.5 0 4 M13 3c-1 1.5 1 2.5 0 4'
     :f.state==='drift'?'M12 3v10 M12 17v.5 M4.5 20h15L12 4z':'M4 8h14 M15 5l3 3-3 3 M20 16H6 M9 13l-3 3 3 3';
-  el.innerHTML='<div class="fit-head"><span class="fit-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg></span><b>'+esc(title)+'</b>'+
+  drawParts(el,'<div class="fit-head"><span class="fit-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg></span><b>'+esc(title)+'</b>'+
     duoHTML(pct+'%','match',f.state==='on','fit-pct')+'</div><p>'+esc(txt)+'</p>'+
     '<div class="gauge fit-g" role="meter" aria-label="How close to '+esc(GOALN[S.goal])+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
     '<div class="gscale"><span>Another cup</span><span>Drifting</span><span>On target</span></div>'+
     // The card keeps one size whatever the state, so the page under your finger doesn't jump while you drag a slider.
-    (f.state==='on'?'<div class="fit-act fit-ok"><p>Adjust by taste: this card tells you if the cup starts to change.</p></div>':'<div class="fit-act"><button type="button" class="btn ghost" data-retune>Re-tune for '+esc(GOALN[S.goal])+'</button>'+(f.state==='off'?'<button type="button" class="btn ghost" data-fitgo="'+f.near+'">Switch to '+esc(nn)+'</button>':'')+'</div>');return f}
-function tune(msg){if(!dialRec())return;const p=plan(dialCtx());Object.assign(S,p.st);{const B=BREWERS[S.brewer];S.temp=clamp(S.temp,B.temp.min,B.temp.max);S.bloom=clamp(S.bloom,B.bloom.min,B.bloom.max)}S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]));render();if(msg)toast(msg)}
+    (f.state==='on'?'<div class="fit-act fit-ok"><p>Adjust by taste: this card tells you if the cup starts to change.</p></div>':'<div class="fit-act"><button type="button" class="btn ghost" data-retune>Re-tune for '+esc(GOALN[S.goal])+'</button>'+(f.state==='off'?'<button type="button" class="btn ghost" data-fitgo="'+f.near+'">Switch to '+esc(nn)+'</button>':'')+'</div>'));return f}
+function tune(msg){if(!dialRec())return;const p=plan(dialCtx());Object.assign(S,p.st);{const B=BREWERS[S.brewer];S.temp=clamp(S.temp,B.temp.min,B.temp.max);S.bloom=clamp(S.bloom,B.bloom.min,B.bloom.max)}S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]));render();if(msg)afterPaint(()=>toast(msg))}
 // Inputs that change the plan re-tune while you haven't moved the sliders yourself.
 function retuneIfAuto(msg){if(dialRec()&&(isTuned()||!S.tuned))tune(msg);else render()}
 // Water you typed in stays exactly that (the coffee is rounded to 0.1 g, so coffee × ratio can be a gram off).
@@ -949,17 +944,17 @@ function steepShift(steps,sec){const at=steepAt(steps),fmt=v=>Math.floor(v/60)+'
 function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
   const opts='<option value="">No recipe: dial in freely</option>'+tl.map(([x,i])=>'<option value="'+i+'">'+esc(x.name)+(x.b!==S.brewer&&sameFam(x.b,S.brewer)&&!TWIN[x.b]&&!TWIN[S.brewer]?' (for the '+BSHORT[x.b]+')':'')+(swV60(x.b,S.brewer)?' (V60 recipe, valve open)':'')+(x.champ?' (champion)':'')+'</option>').join('');
   if($('i-rec').dataset.k!==S.brewer+'|'+tl.length){$('i-rec').innerHTML=opts;$('i-rec').dataset.k=S.brewer+'|'+tl.length}
-  $('i-rec').value=r?String(S.rec):'';$('v-rec').textContent=r?(r.by||''):tl.length+' for this brewer';
+  $('i-rec').value=r?String(S.rec):'';setTxt($('v-rec'),r?(r.by||''):tl.length+' for this brewer');
   $('d-recbox').hidden=!r;$('mr-play').hidden=!r;
   if(!r){$('d-recipe').hidden=true;$('d-recipe').innerHTML='';return}
   const dp=dialPlan(),p=dp.p,tuned=isTuned();
   if(document.activeElement!==$('i-dose'))$('i-dose').value=S.dose;if(document.activeElement!==$('i-water'))$('i-water').value=dp.water;
   // Each target cup as a tile with its own picture (scales, a sweet, the sun, a drop, a leaf, layers, a bolt).
   seg('g-goal',GOALS.map(([k,n])=>[k,(GOAL_IC[k]?'<span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+GOAL_IC[k]+'"/></svg></span>':'')+n]),()=>S.goal,v=>{S.goal=v;tune()});
-  $('g-amtrow').hidden=S.goal==='balance';$('g-gdesc').textContent=GSPEC[S.goal].d;
+  $('g-amtrow').hidden=S.goal==='balance';setTxt($('g-gdesc'),GSPEC[S.goal].d);
   seg('g-amt',Object.keys(AMTS).map(k=>[k,AMTS[k].n]),()=>S.amt,v=>{S.amt=v;tune()});
   renderFit()
-  $('d-tuned').innerHTML=tuned?'Grind, water, ratio, '+BREWERS[S.brewer].bloom.label.toLowerCase()+' and agitation are tuned for this coffee and target.':'You’ve adjusted the settings yourself. <button type="button" class="linkbtn" data-retune>Re-tune</button>';
+  setHTML($('d-tuned'),tuned?'Grind, water, ratio, '+BREWERS[S.brewer].bloom.label.toLowerCase()+' and agitation are tuned for this coffee and target.':'You’ve adjusted the settings yourself. <button type="button" class="linkbtn" data-retune>Re-tune</button>');
   const notes=[...dp.changes,...p.tw,...p.why];
   $('d-recipe').hidden=false;
   // The recipe: a band with its brewer drawn large, what it is and the cup you're after, its name, who wrote it and
@@ -975,22 +970,20 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
       [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat',fr(S.temp,85,100)],
       [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind',fr(S.setting,G.min,G.max)],
       [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label,fr(S.bloom,B.bloom.min,B.bloom.max)]];
-  $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+brewArt(S.brewer)+'</span>'+
+  drawParts($('d-recipe'),'<div class="dr-band"><span class="dr-art" aria-hidden="true">'+brewArt(S.brewer)+'</span>'+
       '<div class="dr-top"><p class="dr-eye">'+(r.champ?'Champion recipe':'Your recipe')+' · '+esc(goalLabel(S.goal,S.amt))+'</p></div>'+
       '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
       '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+'</div></div>'+
-    '<div class="dr-stats">'+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
+    '<div class="dr-stats">'+cupsHTML(r)+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
     '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+(pourBars(dp.steps,dp.water)||pourGraph(dp.steps,dp.water))+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div class="dr-why"><h3 style="margin-top:0">Tuned for this coffee</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
-    dockHTML(dp)}
-// The foot of the recipe: how long it takes, how many pours, the cup you're after, then the timer.
-function dockHTML(dp){const ts=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),end=ts.length?Math.max(...ts):0,
-    pours=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,cells=[end?[mmssS(end),'Total time']:null,pours?[String(pours),pours===1?'Pour':'Pours']:null,[GOALN[S.goal]||'Balanced','The cup']].filter(Boolean);
-  // One line saying what you're brewing, then how many cups beside Start (cups scale the recipe's coffee and water).
-  const r=dialRec(),n=r?Math.max(1,Math.round(S.dose/r.dose)):1,sb=S.bean;
-  return '<div class="dr-dock"><p class="drd-line">'+(sb?'With <b>'+esc(sb.name)+'</b><br>':'')+cells.filter(c=>c[1]!=='The cup').map(([v,k])=>k==='Total time'?esc(v):esc(v)+' '+k.toLowerCase()).join(' · ')+'</p>'+
-    '<div class="drd-row"><div class="drd-cups" role="group" aria-label="Cups"><button type="button" data-dcups="-1" aria-label="One cup fewer"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'×</b><button type="button" data-dcups="1" aria-label="One cup more"'+(r&&r.dose*(n+1)>120?' disabled':'')+'>+</button></div>'+
-    '<button type="button" class="drd-go" data-dtimer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>Start brewing</button></div></div>'}
+    startHTML(r,tend))}
+// How many cups, first of the recipe's numbers: it scales the coffee and water right under it, on the same three columns.
+function cupsHTML(r){const n=Math.max(1,Math.round(S.dose/r.dose));
+  return '<div class="dr-cups" role="group" aria-label="Cups"><p><small>Makes</small><output>'+n+(n===1?' cup':' cups')+'</output></p>'+
+    [[-1,'One cup fewer','M6 12h12',n<=1],[1,'One cup more','M12 6v12M6 12h12',r.dose*(n+1)>120]].map(([d,l,ic,off])=>'<button type="button" data-dcups="'+d+'" aria-label="'+l+'"'+(off?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></button>').join('')+'</div>'}
+// The base of the recipe, edge to edge like its top: one button that starts the timer, saying for which coffee and how long.
+function startHTML(r,end){return '<button type="button" class="dr-go" data-dtimer><span><b>Start brewing</b><small>'+esc(S.bean?S.bean.name:r.name)+(end?' · '+mmssS(end):'')+'</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19.4 12z"/></svg></i></button>'}
 function mmssS(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function dialTimer(){const dp=dialPlan();if(!dp)return;openTimer(S.rec,{brewer:S.brewer,grinder:S.grinder,set:{[S.grinder]:S.setting},r:{dose:S.dose},water:dp.water,temp:S.temp,steps:dp.steps,bean:S.bean&&S.bean.id||null})}
 // The Beans row under Your coffee: the coffee you picked, or a way to pick one from the gallery.
@@ -1025,7 +1018,7 @@ function rollIn(root){return;if(!root||!ROLL_IO||RM())return;root.querySelectorA
 const epl=a=>'<span class="ep-pl" aria-hidden="true">'+a+'</span>';
 // An empty list's one action (see .bg-empty): add a coffee, scan a bag, or go and brew.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-empty]');if(!b)return;const k=b.dataset.empty;
-  if(k==='bean')openBeanEditor();else if(k==='scan'){showTab('scan');newScan();scrollTo(0,0)}else if(k==='dial')goTab('dial')});
+  if(k==='bean')openBeanEditor();else if(k==='scan'){showTab('scan');newScan();scrollTo(0,0)}else if(k==='dial'){NAV_FORCE='push';showTab('dial')}});
 /* Stat tiles with character: each one takes a colour and a small drawn icon from what it holds (coffee in brown with a
    bean, water in blue with a drop, the ratio in gold, temperature in terracotta, time in green, pours in violet, and on a
    coffee's page origin, process, variety, roast and dates), so a row of figures reads at a glance. */
@@ -1053,6 +1046,21 @@ const tileKey=(label,val)=>TILE_K.find(([re])=>re.test(String(label||'')))||(/li
 // Sets a block's HTML only when it differs from what it last set: drawing the same thing again on each visit made the
 // browser restyle and lay it out again, part of what a tab change cost.
 function setHTML(el,h){if(el._h===h)return false;el._h=h;el.innerHTML=h;return true}
+// Draws a block again by changing only what differs from its last drawing: a number that moved gets its new text and the
+// rest stays as it is (its pictures, its season scene, the button under your finger). One step of a dial used to throw
+// away and rebuild some 400 parts of the Brew page, and the recipe's season scene blinked out for a frame.
+// el._p is the last drawing, each of its parts pointing (_l) at the live one; what other code added there isn't in it, so it's kept.
+function drawParts(el,h){if(el._h===h)return false;const t=el.cloneNode(false),was=el._p&&el._p.firstChild;t.innerHTML=h;
+  const link=(a,b)=>{a._l=b;a.childNodes.forEach((x,i)=>link(x,b.childNodes[i]))},
+    sync=(o,n)=>{const L=n._l=o._l;
+      if(n.attributes){for(const {name,value} of n.attributes){const v=o.getAttribute(name);if(v===value)continue;
+          if(name==='class'){o.classList.forEach(c=>L.classList.remove(c));n.classList.forEach(c=>L.classList.add(c))}else L.setAttribute(name,value)}
+        for(const {name} of o.attributes)if(!n.hasAttribute(name))L.removeAttribute(name)}
+      const ok=[...o.childNodes];n.childNodes.forEach((b,i)=>{const a=ok[i];if(a&&a.nodeName===b.nodeName){if(b.nodeType===1)sync(a,b);else{b._l=a._l;if(a.data!==b.data)a._l.data=b.data}return}
+        const c=b.cloneNode(true);link(b,c);if(a)a._l.replaceWith(c);else L.appendChild(c)});
+      ok.slice(n.childNodes.length).forEach(a=>a._l.remove())};
+  if(was&&was._l.parentNode===el)sync(el._p,t);else{el.innerHTML=h;link(t,el)}
+  el._p=t;el._h=h;return true}
 const setTxt=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
 // A picked coffee already shows large on the Coffee tile above (tap it to change or remove it in the picker), so here it
 // keeps only the line about what changed since your last cup: the same photo and name twice read as a mistake.
@@ -1132,16 +1140,16 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
   $('dknobs').addEventListener('click',e=>{const v=e.target.closest('.knob>b');if(v)knobType(v.closest('.knob'))});
   $('dknobs').addEventListener('keydown',e=>{const v=e.target.closest('.knob>b');if(v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knobType(v.closest('.knob'))}});
   $('dknobs').onclick=e=>{const b=e.target.closest('[data-kstep]');if(!b)return;const inp=$(b.dataset.inp);if(!inp)return;
-    const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
+    const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}))}}
 // The cup from above: its coffee's colour from the roast and the prediction (paler when it's under, deeper when
 // over), a crema ring, a light streak; the four settings sit around it.
 function heroCup(r){const art=$('dc-art');if(!art)return;const D=clamp(r.D,-2.5,2.5),base={light:[176,106,52],medium:[122,63,28],dark:[74,35,15]}[S.roast]||[122,63,28],
     k=D<0?1-D*.09:1-D*.12,c=base.map(x=>Math.round(clamp(x*k,0,255))),hex=a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join(''),mid=hex(c),deep=hex(c.map(x=>Math.round(x*.45))),hi=hex(c.map(x=>Math.round(Math.min(255,x*1.5+20)))),
     key=mid+'|'+S.roast;
   if(art._k===key)return;art._k=key;
-  art.innerHTML='<ellipse cx="199" cy="298" rx="122" ry="13" class="dc-sh"/><circle cx="195" cy="160" r="126" class="dc-saucer"/><path d="M314 130a40 40 0 0 1 0 60" class="dc-hdl"/>'+
+  drawParts(art,'<ellipse cx="199" cy="298" rx="122" ry="13" class="dc-sh"/><circle cx="195" cy="160" r="126" class="dc-saucer"/><path d="M314 130a40 40 0 0 1 0 60" class="dc-hdl"/>'+
     '<circle cx="195" cy="160" r="104" class="dc-rim"/><circle cx="195" cy="160" r="96" fill="'+mid+'"/><circle cx="195" cy="160" r="90" fill="none" stroke="'+hi+'" stroke-opacity=".7" stroke-width="10"/>'+
-    '<path d="M152 136c30-30 74-28 90 6" class="dc-lit"/><path d="M170 190c20 14 46 12 60-6" class="dc-lit sm"/>'}
+    '<path d="M152 136c30-30 74-28 90 6" class="dc-lit"/><path d="M170 190c20 14 46 12 60-6" class="dc-lit sm"/>')}
 // The four knobs: the setting as a ring round its range, its value, and steps either way (they move the sliders below).
 // The region tile's picture: each coffee region as a small flat scene in its own colour, two tones of it and the paper.
 const RG_ART={
@@ -1272,12 +1280,12 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
   const ks=[['grind','i-grind','Grind',G.name,String(dial(S.grinder,S.setting)),'finer','coarser'],['temp','i-temp','Water','°C',S.temp+'°','cooler','hotter'],['ratio','i-ratio','Ratio','coffee : water','1:'+rr1(S.ratio),'stronger','lighter'],
     showS&&!showB?['bloom','i-steep','Steep','minutes',$('v-steep').textContent,'shorter','longer']:['bloom','i-bloom',bl,'seconds',S.bloom+'s','shorter','longer']];
   if(!el.firstChild)el.innerHTML=ks.map(([k])=>'<div class="knob" data-k="'+k+'"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="kt"/><circle cx="27" cy="27" r="22" class="ka" pathLength="100" transform="rotate(-90 27 27)"/></svg>'+
-    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
+    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-kstep="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>').join('');
   ks.forEach(([k,id,n,u,v,lo,hi])=>{const box=el.querySelector('[data-k="'+k+'"]'),inp=$(id),f=clamp((+inp.value-+inp.min)/Math.max(1e-9,+inp.max-+inp.min),0,1);
     box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;box.querySelector('b').setAttribute('aria-label',n+' '+v+'. Tap to type a value');
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
   // The same four, around the cup.
-  const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase()}
+  const o=ks.map(x=>x[4]);setTxt($('dc-g'),o[0]);setTxt($('dc-gl'),shortName(G.name));setTxt($('dc-t'),o[1]);setTxt($('dc-r'),o[2]);setTxt($('dc-b'),o[3]);setTxt($('dc-bl'),ks[3][2].toLowerCase())}
 function knobType(box){if(!box||box.querySelector('.kin-w'))return;const b=box.querySelector(':scope>b'),k=box.dataset.k,id=box.querySelector('[data-kstep]').dataset.inp,inp=$(id);if(!inp)return;
   const secs=t=>{const m=String(t).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseFloat(String(t).replace(',','.'))};
   const raw=k==='grind'?dial(S.grinder,S.setting):k==='temp'?String(S.temp):k==='ratio'?String(rr1(S.ratio)):String(+inp.value);
@@ -1310,29 +1318,29 @@ function render(){schedulePreCard();
   grinderSeg('g-grinder',(S.brewer),()=>S.grinder,v=>{if(v!==S.grinder){const was=isTuned();S.setting=swapGrinder(v);S.grinder=v;
     // Same grind on another grinder is not a change of yours, so a tuned brew stays tuned.
     if(was)S.tuned=Object.assign({},S.tuned,{grinder:S.grinder,setting:S.setting})}render()});
-  seg('g-agit',[['low','Gentle'],['med','Normal'],['high','Vigorous']],()=>S.agit,v=>{S.agit=v;render()});
+  seg('g-agit',[['low','<span>Gentle</span>'],['med','<span>Normal</span>'],['high','<span>Vigorous</span>']],()=>S.agit,v=>{S.agit=v;render()});
   seg('g-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>S.roast,v=>{S.roast=v;retuneIfAuto()});
   const gi=$('i-grind');gi.min=G.min;gi.max=G.max;gi.step=1;gi.value=S.setting;
-  $('v-grind').textContent=dial(S.grinder,S.setting);drawDial('dialsvg',S.grinder,S.setting);
+  setTxt($('v-grind'),String(dial(S.grinder,S.setting)));
   const r=compute(S);
-  const ti=$('i-temp');ti.min=B.temp.min;ti.max=B.temp.max;ti.value=S.temp;$('v-temp').textContent=S.temp+'°C';
-  const ri=$('i-ratio');ri.min=Math.min(B.ratio.min,S.ratio);ri.max=Math.max(B.ratio.max,S.ratio);ri.step=B.ratio.step;ri.value=S.ratio;$('v-ratio').textContent='1:'+rr1(S.ratio);
+  const ti=$('i-temp');ti.min=B.temp.min;ti.max=B.temp.max;ti.value=S.temp;setTxt($('v-temp'),S.temp+'°C');
+  const ri=$('i-ratio');ri.min=Math.min(B.ratio.min,S.ratio);ri.max=Math.max(B.ratio.max,S.ratio);ri.step=B.ratio.step;ri.value=S.ratio;setTxt($('v-ratio'),'1:'+rr1(S.ratio));
   {const r=dialRec();$('i-bloom').closest('.field').hidden=!!(r&&B.bloom.label==='Bloom'&&recBloom(r)==null)}{// The steep slider: for a recipe with a steep, from half its own to twice it (fifteen-second steps for long ones).
     const r=dialRec(),at=r&&steepAt(planSteps(r,S.dose,dialWater(),S.goal).steps),f=$('i-steep').closest('.field');f.hidden=!at;
     if(at){const own=at.end-at.start,st=own>=180?15:5,si=$('i-steep'),v=steepFor(r)||own,mm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
       si.min=Math.max(10,Math.ceil((at.cue-at.start+5)/st)*st,Math.round(own*.5/st)*st);si.max=Math.max(+si.min+st,Math.round(own*2/st)*st);si.step=st;si.value=v;$('v-steep').textContent=mm(Math.round(v))}}
-  const bi=$('i-bloom');bi.min=B.bloom.min;bi.max=B.bloom.max;bi.step=B.bloom.max<=20?1:5;bi.value=S.bloom;$('v-bloom').textContent=S.bloom+'s';
-  document.querySelector('label[for="i-bloom"]').firstChild.textContent=B.bloom.label+' ';
+  const bi=$('i-bloom');bi.min=B.bloom.min;bi.max=B.bloom.max;bi.step=B.bloom.max<=20?1:5;bi.value=S.bloom;setTxt($('v-bloom'),S.bloom+'s');
+  setTxt(document.querySelector('label[for="i-bloom"]').firstChild,B.bloom.label+' ');
   renderDialRecipe();renderDBean();
-  $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;regionTile();tileVals();$('i-age').value=S.age;$('v-age').textContent=ageLbl();ageVT();
-  const [vt,vs]=verdict(r.D);$('o-verdict').textContent=vt;$('mr-v').textContent=vt;$('mr-g').textContent=gLabel(S.grinder,S.setting)+', '+S.temp+'°C, 1:'+rr1(S.ratio);$('mr-m').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';$('o-summary').textContent=vs+' '+strength(S)+'.';
-  $('o-marker').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';heroCup(r);renderKnobs();
-  // In the cup: a row for each measure, its icon on a round tile in its own colour, the name, the value and a slim
+  $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;regionTile();tileVals();$('i-age').value=S.age;setTxt($('v-age'),ageLbl());ageVT();
+  const [vt,vs]=verdict(r.D);setTxt($('o-verdict'),vt);setTxt($('mr-v'),vt);setTxt($('mr-g'),gLabel(S.grinder,S.setting)+', '+S.temp+'°C, 1:'+rr1(S.ratio));setTxt($('o-summary'),vs+' '+strength(S)+'.');
+  for(const id of ['mr-m','o-marker'])$(id).style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';heroCup(r);renderKnobs();
+  // In the cup: a row for each measure, its icon (Target cup's line set: one picture per quality) on a round tile in its colour, the name, the value and a slim
   // track filled to it (the same rows as a scanned coffee's profile).
-  {const CI={sweet:['#D27A3A','M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z'],acid:['#D4A72C','M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'],body:['#9A6240','M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z'],clar:['#2E9C9A','M12 3l7 9-7 9-7-9z M12 8l3.4 4-3.4 4-3.4-4z'],bitt:['#9C4A36','M7 4h10l-1.2 8.5a3.8 3.8 0 0 1-7.6 0z M12 16v4 M8.5 20h7']};
+  {const CI={sweet:['#D27A3A','M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M7 12L2.5 8.5v7z M17 12l4.5-3.5v7z M10 8.5l4 7'],acid:['#D4A72C','M12 8.5a3.5 3.5 0 1 0 .01 0z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4-1.4 M17.3 6.7l1.4-1.4'],body:['#9A6240','M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4'],clar:['#2E9C9A','M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z'],bitt:['#9C4A36','M6.5 3.5h11v17h-11z M6.5 9.2h11 M6.5 14.8h11 M12 3.5v17']};
     const h=[['Sweetness','Sweet',r.sweet,'sweet'],['Acidity','Acid',r.acid,'acid'],['Body','Body',r.body,'body'],['Clarity','Clear',r.clarity,'clar'],['Bitterness','Bitter',r.bitter,'bitt']]
-    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true">'+(SXI[c]||'<svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg>')+'</span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
-    if($('o-bars')._h!==h){$('o-bars').innerHTML=h;$('o-bars')._h=h}}
+    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true">'+'<svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg>'+'</span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
+    drawParts($('o-bars'),h)}
   drawCup(r);
   const P=PROCESSES[S.process];
   paintCup(r);
@@ -1371,10 +1379,10 @@ function render(){schedulePreCard();
   if(P.cat==='decaf')tips.push('Decaf extracts faster than regular coffee. Start '+(GRINDERS[S.grinder]&&(GRINDERS[S.grinder].unit==='clicks'||GRINDERS[S.grinder].fmt==='rot')?'a few clicks':'a step or two')+' coarser.');
   if(!tips.length&&!PLAN)tips.push('Nothing to change on paper. Brew it, then adjust by taste.');
   // The ways to the sweet spot as tiles side by side, the first in espresso: tap one to dial it in.
-  $('o-tips').innerHTML=(PLAN?'<div class="oplan"><h3 class="o-k">'+PLAN.title+'</h3><div class="oplan-row">'+
+  drawParts($('o-tips'),(PLAN?'<div class="oplan"><h3 class="o-k">'+PLAN.title+'</h3><div class="oplan-row">'+
       PLAN.opts.map((o,k)=>'<button type="button" class="oplan-o'+(k?'':' first')+'" data-plan="'+k+'">'+
         (o.best?'<span class="oplan-best">Best for you</span>':'')+o.rows.map(c=>'<span class="oplan-m"><small>'+c[0]+'</small><b>'+esc(c[1])+'</b><em'+(c[2]==='same'?' class="same">Same':'>'+esc(c[2]))+'</em></span>').join('')+'<span class="oplan-go" aria-hidden="true">Dial it in<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>').join('')+'</div></div>':'')+
-    (tips.length?'<div class="onotes">'+tips.map(t=>'<div class="onote"><i aria-hidden="true">'+lIc('info')+'</i><span>'+t+'</span></div>').join('')+'</div>':'');
+    (tips.length?'<div class="onotes">'+tips.map(t=>'<div class="onote"><i aria-hidden="true">'+lIc('info')+'</i><span>'+t+'</span></div>').join('')+'</div>':''));
   $('o-tips').onclick=e=>{const pl=e.target.closest('[data-plan]');if(pl&&PLAN){const o=PLAN.opts[+pl.dataset.plan];S.setting=o.set;S.temp=o.temp;if(o.k)save('bb-planpend',{k:o.k,t:Date.now()});render();toast('Set to '+[gLabel(S.grinder,S.setting),S.temp+'°C'].join(', '));return}
     if(e.target.closest('[data-reset-grind]')){S.setting=roundG(S.grinder,baseX(S.grinder,S.brewer));render();toast('Grind reset to '+dial(S.grinder,S.setting))}};
   // The recipe is kept by its key too: its place in the list moves when recipes are added or folded together.
@@ -1417,7 +1425,7 @@ function initDial(){
   $('d-dminus').onclick=()=>setDose(S.dose-(S.dose<=10?0.5:1));$('d-dplus').onclick=()=>setDose(S.dose+(S.dose<10?0.5:1));
   $('i-dose').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setDose(v);else e.target.value=S.dose};
   $('d-recbox').onclick=e=>{if(e.target.closest('[data-retune]'))tune('Re-tuned for this coffee and target');const g=e.target.closest('[data-fitgo]');if(g){S.goal=g.dataset.fitgo;tune()}};
-  $('d-recipe').onclick=e=>{const cu=e.target.closest('[data-dcups]');if(cu){const r=dialRec();if(!r)return;const n=Math.max(1,Math.round(S.dose/r.dose))+(+cu.dataset.dcups);if(n<1||r.dose*n>120)return;S.dose=r.dose*n;S.wfix=null;retuneIfAuto();tapBuzz();return}
+  $('d-recipe').onclick=e=>{const cu=e.target.closest('[data-dcups]');if(cu){const r=dialRec();if(!r)return;const n=Math.max(1,Math.round(S.dose/r.dose))+(+cu.dataset.dcups);if(n<1||r.dose*n>120)return;S.dose=r.dose*n;S.wfix=null;retuneIfAuto();return}
     if(e.target.closest('[data-dtimer]'))dialTimer();else if(e.target.closest('[data-dshare]'))openShare(dialDoc())};
   $('mr-play').onclick=dialTimer;
   $('i-age').oninput=e=>{S.age=+e.target.value;S.ageReal=0;$('v-age').textContent=ageLbl();ageVT();clearTimeout($('i-age')._t);$('i-age')._t=setTimeout(()=>retuneIfAuto(),250)};
@@ -1666,7 +1674,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
   $('tm-in').innerHTML='<div class="tm2"><div class="tm-stage ssn-light"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2>'+(BREWERS[r.b]?'<small class="tm-hb">'+esc(BREWERS[r.b].name)+'</small>':'')+'</div>'+cueBtns()+'</div>'+
     '<div class="tm-meta" role="group" aria-label="'+esc(meta.map(m=>m[1]).join(' · '))+'">'+figs.map(([v,u,l])=>'<span class="tm-mf"><b>'+esc(String(v))+(u?'<sup>'+u+'</sup>':'')+'</b><small>'+esc(l)+'</small></span>').join('')+'</div>'+tmBestOffer(r0,p)+
    (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cherry)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><mask id="tmm" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arcm" fill="none" stroke="#fff" stroke-width="40" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/></mask><circle cx="110" cy="110" r="96" class="tm-track"/><circle cx="110" cy="110" r="96" class="tm-lit" mask="url(#tmm)"/>'+ticks+'</svg>'+
-      '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of" id="tm-of">of '+mmss(total)+'</div></div></div></div><div class="tm-sheet">'+
+      '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of" id="tm-of"></div></div></div></div><div class="tm-sheet">'+
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step" aria-live="polite">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now" aria-live="polite">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'</div><div class="tm-sheet"><p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p><div class="actions" style="justify-content:center"><button type="button" class="btn main" id="tm-blog">Log this brew</button></div>')+
@@ -1698,7 +1706,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 // Answers folding into one line (or opening again): what's left settles in place instead of the page jumping.
 function tmSettle(el,keep){if(RM()||!el.animate)return;el.animate([{transform:'translate3d(0,10px,0)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,0,0,1)'});
   if(keep){const r=keep.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)keep.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
+function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o)o.textContent=''}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run);
   // The recipe's name on the line under it, on the sheet's dock (as the coffee page's Brew it).
@@ -1711,8 +1719,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    reads (the Cues plugin); in a browser, its speech and vibration. */
 let CUES=(()=>{try{const o=JSON.parse(localStorage.getItem('bb-cues')||'{}');return{voice:o.voice===true,buzz:o.buzz===true}}catch(e){return{voice:false,buzz:false}}})();
 const saveCues=()=>{try{localStorage.setItem('bb-cues',JSON.stringify(CUES))}catch(e){}};
-const CUE_SVG={voice:'M4 9v6h4l5 4V5L8 9H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11',buzz:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M3 8v8 M21 8v8 M11 18h2'};
-function cueBtns(){return '<div class="tm-cues" role="group" aria-label="Cues">'+['voice','buzz'].map(k=>'<button type="button" class="tm-ic tm-cue" data-cue="'+k+'" aria-pressed="'+CUES[k]+'" aria-label="'+(k==='voice'?'Read each step aloud':'Vibrate at each step')+'" title="'+(k==='voice'?'Voice':'Vibrate')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+CUE_SVG[k]+'"/></svg></button>').join('')+'</div>'}
+function cueBtns(){return '<div class="tm-cues" role="group" aria-label="Cues">'+['voice','buzz'].map(k=>'<button type="button" class="tm-ic tm-cue" data-cue="'+k+'" aria-pressed="'+CUES[k]+'" aria-label="'+(k==='voice'?'Read each step aloud':'Vibrate at each step')+'" title="'+(k==='voice'?'Voice':'Vibrate')+'">'+SXI[k]+'</button>').join('')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.tm-cue');if(!b)return;const k=b.dataset.cue;CUES[k]=!CUES[k];saveCues();b.setAttribute('aria-pressed',CUES[k]);
   if(CUES[k]){if(k==='voice')cueSay('Voice on. I will read each step.');else cueBuzz([60])}toast(k==='voice'?(CUES.voice?'Each step will be read aloud':'Voice off'):(CUES.buzz?'The phone will buzz at each step':'Vibrate off'))});
 function cueSay(t){if(!CUES.voice||!t)return;const c=plugin('Cues');if(c&&c.speak){c.speak({text:t}).catch(()=>{});return}
@@ -1722,7 +1729,8 @@ function cueSay(t){if(!CUES.voice||!t)return;const c=plugin('Cues');if(c&&c.spea
 // The web's vibration only after a first tap (before that the browser refuses and logs a warning).
 const webBuzz=p=>{try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
 function okBuzz(p){try{if(RM())return;p=p||[10,45,16];const c=plugin('Cues');if(c&&c.vibrate){c.vibrate({pattern:p}).catch(()=>{});return}webBuzz(p)}catch(e){}}
-function tapBuzz(){try{if(RM())return;const c=plugin('Cues');if(c&&c.vibrate){c.vibrate({pattern:[12]}).catch(()=>{});return}webBuzz(12)}catch(e){}}
+// One tick at a time: a second one right after cancels the first on Android (a dial's − and + sent two, and you felt none).
+let TICK=0;function tapBuzz(ms=12){try{const t=performance.now();if(RM()||t-TICK<60)return;TICK=t;const c=plugin('Cues');if(c&&c.vibrate){c.vibrate({pattern:[ms]}).catch(()=>{});return}webBuzz(ms)}catch(e){}}
 function cueBuzz(p){if(!CUES.buzz)return;const c=plugin('Cues');if(c&&c.vibrate){c.vibrate({pattern:p}).catch(()=>{});return}try{webBuzz(p)}catch(e){}}
 // A step as it's said: "pour 60g (to 120g)" → "Pour 60 grams, to 120 grams."
 function cueText(s){let t=String(s||'').replace(/^\s*\d+:\d\d\s*/,'').replace(/\((to|until)\s+(\d+)\s?g\)/gi,', $1 $2 grams').replace(/(\d+)\s?g\b/g,'$1 grams').replace(/(\d+)\s?°C/g,'$1 degrees').replace(/\s+/g,' ').replace(/ ,/g,',').trim();
@@ -2312,7 +2320,7 @@ const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q
 const INK_TABS=['recipes','beans','explore','settings'],INK_PAGES=['variety','map','process','champs','history','flow','wheel','words','tech','gear'],INKED=new Set();
 const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
 // The first opening of a version (or no way to tell).
-const INK_NEW=(()=>{try{return localStorage.getItem('bb-ink')!==INK_V}catch(e){return true}})();
+const INK_NEW=(()=>{try{return localStorage.getItem('bb-ink')!==INK_V}catch(e){return true}})(),inkNote=()=>{try{localStorage.setItem('bb-ink',INK_V)}catch(e){}};
 // Later openings: a phone keeps part of its programs, but Android's web view saves none itself. These few use most of what the taps
 // need between them (counted program by program: 784 left for the taps with nothing drawn, 478 after the four tabs, 201 with
 // these, 121 with all 45), so the rest isn't drawn again every time, half a minute of background work.
@@ -2326,6 +2334,8 @@ const inkReady=k=>{const [id,v]=inkParts(k),s=$(id);if(!s)return false;if(v)retu
   return id==='beans'?!!$('bg-views'):id==='explore'?!!EXPLORE_PRE:id==='settings'?!!$('st-mode'):!!BUILT[id]&&(id!=='map'||!!s.querySelector('.land-im'))};
 const inkNext=l=>OLDVIEW?undefined:l.find(k=>!INKED.has(k)&&inkReady(k));
 async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),el=v?$('bv-'+v):s,t0=performance.now();INKED.add(k);
+  // Noted here as well as by the opening scene: with reduced motion (or a brew on the go) there's none, and every opening was a first one (#488).
+  if(INK_NEW)inkNote();
   if(v?v===BVIEW:s.classList.contains('pgon'))return;const off=!s.classList.contains('pgon'),at=curSec().getBoundingClientRect();
   for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.classList.add('ink')}
   try{if(!deep)await inkWait(3);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(3)}}
@@ -2334,21 +2344,25 @@ function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classL
 // It covers the screen for three frames: a finger that lands in them takes it away at once, and the tap reaches what you see (a tap
 // looks for its button as the finger lifts). Behind the opening scene a touch skips the scene. (Marked inert instead, every part of the
 // page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
-// The same for the page you just left, while the next one still runs over it (pour): a touch on it finishes the change.
+// The same for the page you just left, while it slides away (slide): a touch on it finishes the change.
 for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.closest&&e.target.closest('.ink:not(.pgon):not([open]),.going');if(!k)return;e.stopImmediatePropagation();e.preventDefault();
-  if(n==='pointerdown'){USER_AT=performance.now();if(k.classList.contains('going'))POUR_END();else if(window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd();else document.querySelectorAll('.ink').forEach(inkOff)}},{capture:true});
+  if(k.classList.contains('going')){if(n==='click')SLIDE_END()}else if(n==='pointerdown'){USER_AT=performance.now();if(window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd();else document.querySelectorAll('.ink').forEach(inkOff)}},{capture:true});
 // What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
 // Its end counts as a touch: the first tap comes just as it lifts, and the rest of the getting ready (a sheet, the pages inside
 // Explore) started in that very moment.
 window.bbHold=()=>inkHold().finally(()=>{USER_AT=performance.now()});
 async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
-  const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
+  const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0,rung=0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
-  if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
+  if(all)inkNote();
   // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
   // nothing at all was drawn. The rest has what's left of 4 s.
-  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?700:tabs()?3600:7600);
+  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0-rung<(!all?600:tabs()?3600:7600);
+  // The scene's ring moves on a step between jobs, resting at least .3 s: nothing else runs while it moves, so a step after
+  // every job made each opening up to a second longer. (And never one right before the scene leaves.)
+  // Its moves aren't taken out of the time for getting ready: on a slow phone they left Explore's third page for your second tap.
+  let beat=t0;const step=async()=>{const t=performance.now();if(window.bbBeat&&go()&&t-beat>300){await bbBeat();beat=performance.now();rung+=beat-t}};
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
   // The sheets (a coffee, a recipe, the timer) come right after the Beans views: last in line, a slow phone had none of them ready
   // but the lower half of pages people rarely open.
@@ -2356,11 +2370,11 @@ async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&
     if(sheet||k){const t=performance.now();await(sheet?warmSheets():inkPage(k));seen=performance.now();
       // A phone that takes this long over one page isn't made to do them all here: the scene lifts, and the rest are drawn in the
       // background later. (On an emulator that draws in software one page held the app up for many seconds.)
-      if(seen-t>1200)return;continue}
+      if(seen-t>600)return;await step();continue}
     // (On later openings only Explore's three most visited: built once you were in, they came 1.2 s after your first tap, on the second.)
-    if(tabs()){const b=(all?INK_PAGES:INK_PAGES.slice(0,3)).find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
+    if(tabs()){const b=(all?INK_PAGES:INK_PAGES.slice(0,3)).find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}await step();continue}}
     // (Nothing more to get ready, or one that never will be: it doesn't wait for that.)
-    if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40))}}
+    if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40));await step()}}
 function prebuildTabs(){
   // Sheets are only got ready on the first opening of a version. Later it saves the first one 15-35 ms at most (INK_FEW covers their
   // programs), and each took 130-240 ms in one go, right as you tapped the next thing.
@@ -2384,6 +2398,8 @@ function prebuildTabs(){
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
   const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
   const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}
+    // Nothing is got ready while the opening scene moves: it has the phone to itself, then the jobs and its steps take turns.
+    if(window.bbScene){setTimeout(()=>idle(next),60);return}
     // Recipes (the tab most opened first) is built in the first quiet moment even while you're tapping around: left to
     // wait for a pause, it was built on the tap instead.
     if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
@@ -2482,7 +2498,7 @@ function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
     champs:()=>{if(CHF.length||CHB.length){CHF=[];CHB=[];renderChamps()}},
     history:()=>{const t=$('tree');if(t&&t._reset)t._reset()},
     map:()=>{if(SEL){SEL=null;document.querySelectorAll('#worldmap .sel').forEach(p=>p.classList.remove('sel'));emptyInfo();try{updShare()}catch(e){}}
-      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));mapHit();$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
+      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));$('worldmap').classList.remove('zoomed');mapHit();$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
   try{if(R[id])R[id]()}catch(e){}}
 let NAV_FORCE='';
 // A pinned strip (Beans views, Explore sections, Gear tabs) sits on a solid band of the page's colour reaching up
@@ -2524,38 +2540,40 @@ let NAV_FORCE='';
 // Beans' current view; empty before beans.js has run (a start straight on #log), when the Brew log waits in LOG_WANT.
 let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
-// The change of page: a pour. The page you open is there at once, whole and still, and runs down over the one you leave behind a front of
-// coffee with its crema; on the way back the front runs up. Neither page moves: the box round one of them travels with the front while
-// what's in it travels the other way, both on the graphics chip. (Those few blocks are moved from here, not by a style rule: a rule
-// reaching "every child of the page" restyled all 1,000 elements in it, twice a tap, and doubled what a tab cost.)
-const WAVE=document.createElement('div');WAVE.className='wave';WAVE.setAttribute('aria-hidden','true');
-WAVE.innerHTML='<i><svg viewBox="0 0 800 60" preserveAspectRatio="none"><path class="wv-c" d="M0 14C70 0 130 0 200 12S330 30 400 14S530 0 600 12S730 30 800 14V46C730 60 670 60 600 48S470 32 400 46S270 60 200 48S70 32 0 46z"/><path class="wv-h" d="M0 46C70 32 130 34 200 48S330 60 400 46S530 32 600 48S730 60 800 46"/></svg></i>';
-let POUR_END=()=>{},POUR_Q=null;
-// It starts once the tap's own code has run (what that adds is in place too), still ahead of the first frame. A jump that passes through
-// Explore to one of its pages runs it once, over the page you were on.
-const pourSoon=run=>{POUR_Q=run;queueMicrotask(()=>{if(POUR_Q===run){POUR_Q=null;run()}})};
-// box: what's cut off at the front (30px taller than the screen, so the cut stays behind the front from the first frame to the last). from, to: how far down it starts and ends. at: what it moves on top of (a page you were dragging back is shrunk).
-function pourRun(host,box,kids,from,to,top,back,at,done){const H=innerHeight-top,t={duration:340,easing:'cubic-bezier(.22,.55,.36,1)',fill:'both'},s=at?at.s:1,l=[];
-  const mv=(e,a,b,q='')=>l.push(e.animate({transform:['translate3d(0,'+a+'px,0)'+q,'translate3d(0,'+b+'px,0)'+q]},t));
-  for(const k of kids)mv(k,-from/s,-to/s);mv(box,from,to,at?' translateX('+at.x+') scale('+s+')':'');
-  WAVE.classList.toggle('back',!!back);WAVE.style.top=top+'px';host.append(WAVE);l.push(WAVE.firstChild.animate({transform:back?['translate3d(0,'+H+'px,0)','translate3d(-25%,-60px,0)']:['translate3d(0,-60px,0)','translate3d(-25%,'+H+'px,0)']},t));
-  // (Drawn anew while it runs, what's in the box wouldn't be held still: it lands at once.)
-  const mo=new MutationObserver(()=>end===POUR_END&&end()),end=POUR_END=()=>{POUR_END=()=>{};mo.disconnect();WAVE.remove();done();l.forEach(a=>a.cancel())};mo.observe(box,{childList:true});l[l.length-1].onfinish=()=>end===POUR_END&&end()}
-// Called before the change, it notes where the page you leave is (el, below `top`); what it gives back, called after it, runs the front over it.
+// The change of page, as the old app moved it ("I love this animation and transition from the old app", the owner, Dec 31). A tab glides the last
+// stretch in from the side of the tab you tapped; a page inside a section slides in from the right over the one it came from, which eases off to
+// the left; back, it slides away to the right and the one beneath eases in again. Whole pages, moved by the graphics chip alone.
+let SLIDE_END=()=>{},SLIDE_Q=null;
+const EASE_IN='cubic-bezier(.32,.72,0,1)',EASE_OFF='cubic-bezier(.4,0,.6,1)';
+// moves: [element, keyframes, how long, easing]. Held on their first frame until the phone has drawn what moves (see afterShown),
+// then let go together, with the one late() gives if there is one. done() clears up after them, at their end or at once (another tap).
+function slideRun(moves,done,late){const go=([e,k,duration,easing])=>e.animate(k,{duration,easing,fill:'both'}),l=moves.map(m=>{const a=go(m);a.pause();return a}),
+  end=SLIDE_END=()=>{SLIDE_END=()=>{};if(done)done();l.forEach(a=>a.cancel())};l[0].onfinish=()=>end===SLIDE_END&&end();
+  afterShown(()=>{if(end!==SLIDE_END)return;if(late)l.push(go(late()));l.forEach(a=>a.play())})}
+// Called before the change, it notes where the page you leave is; what it gives back, called after it, moves the two. It starts once the tap's own
+// code has run, still ahead of the first frame: a jump that passes through Explore to one of its pages moves once, from the page you were on.
 // Not under a sheet that's open or sliding away: that's what you're looking at.
-function pour(el,back,top=0){POUR_END();if(POUR_Q||!el||RM()||document.hidden||openDialogs(true).length)return()=>{};
+function slide(was,kind){SLIDE_END();if(SLIDE_Q||!kind||RM()||document.hidden||openDialogs(true).length)return()=>{};
+  const push=kind==='push',side=push||kind==='pop',W=innerWidth,un=[],clear=()=>un.forEach(f=>f());
+  const set=(e,l)=>{for(const k in l)e.style.setProperty(k,l[k],'important');un.push(()=>{for(const k in l)e.style.removeProperty(k)})};
+  // What a moving page has pinned to the screen (the + button) is pinned to the page instead: held to its place on it until it lands.
+  const hold=s=>{const at=s.getBoundingClientRect();for(const e of s.querySelectorAll(':scope>.fab,:scope>.minires')){const q=e.getBoundingClientRect();if(q.height&&getComputedStyle(e).position==='fixed')set(e,{left:q.left-at.left+'px',top:q.top-at.top+'px',width:q.width+'px',right:'auto',bottom:'auto'})}};
   // (A page you were dragging back goes on from the shape the drag gave it; measured without it.)
-  const bs=el.classList.contains('bk-drag')&&el.style.getPropertyValue('--bk-s'),at=bs?{s:+bs,x:el.style.getPropertyValue('--bk-x')}:null;if(at)el.classList.remove('bk-drag');
-  // Only the blocks you can see: one that's off the screen or not shown has nothing for the chip to move, and the app worked on every frame for it.
-  const r=el.getBoundingClientRect(),kids=[...el.children].filter(k=>{const q=k.getBoundingClientRect();return q.height&&q.bottom>top&&q.top<innerHeight&&getComputedStyle(k).visibility!=='hidden'});
-  // (Its first block holds it down to where it was, not padding: a strip pinned inside keeps its distance from the padding, and moved 2px.)
-  const first=[...el.children].find(k=>k.offsetHeight&&!/^(absolute|fixed)$/.test(getComputedStyle(k).position)),y=first?first.getBoundingClientRect().top-top:0;
-  const run=()=>{if(openDialogs(true).length)return;const D=innerHeight-top,st=el.style;st.setProperty('padding','0 '+r.left+'px','important');st.top=top+'px';if(at)st.bottom=innerHeight/2-(innerHeight/2+30)/at.s+'px';if(first)first.style.setProperty('margin-top',Math.max(y,0)+'px','important');el.classList.add('going');if(y<0)el.scrollTop=-y;
-    pourRun(document.body,el,kids,back?0:-30,back?-D-60:D+30,top,back,at,()=>{if(y<0)el.scrollTop=0;el.classList.remove('going');st.removeProperty('padding');st.removeProperty('top');st.removeProperty('bottom');if(first)first.style.removeProperty('margin-top')})};
-  return()=>pourSoon(run)}
-// A sheet that fills the screen runs down over what you were looking at.
-function pourIn(d){const b=d.firstElementChild;POUR_Q=null;POUR_END();if(RM()||document.hidden||!b)return;pourSoon(()=>{if(!d.open||d.classList.contains('closing'))return;// (Its own colour, the timer's by season, goes to the box; without one the page beneath shows until it's covered.)
-  const bg=getComputedStyle(d).backgroundColor;WAVE.style.setProperty('--pg',bg);b.style.background=bg;d.style.setProperty('background','none','important');d.classList.add('pouring');b.classList.add('pouring-in');pourRun(d,b,b.children,-innerHeight-60,0,0,false,null,()=>{WAVE.style.removeProperty('--pg');b.style.removeProperty('background');d.style.removeProperty('background');d.classList.remove('pouring');b.classList.remove('pouring-in')})})}
+  const st=was.style,bs=was.classList.contains('bk-drag')&&st.getPropertyValue('--bk-s'),from=bs?'translate3d('+st.getPropertyValue('--bk-x')+',0,0) scale('+bs+')':'translate3d(0,0,0) scale(1)';if(bs)was.classList.remove('bk-drag');
+  // The page you leave stays laid out just as it was, taken out of the flow before the change: hidden and shown again, or pinned some other way,
+  // the phone drew all of it a second time, in the frame that draws the new one.
+  // (Placed from main, which clips it: sliding off past the document's edge made that wider, and the app drew every frame.)
+  const M=was.parentNode,r=was.getBoundingClientRect(),place=()=>{const m=M.getBoundingClientRect();st.setProperty('left',r.left-m.left+'px','important');st.setProperty('top',r.top-m.top+'px','important')},high=e=>{const t=e.getBoundingClientRect();if(t.bottom<innerHeight)set(e,{'min-height':innerHeight-t.top+'px'})};
+  if(side){hold(was);set(was,{padding:getComputedStyle(was).padding,left:0,top:0,width:r.width+'px','z-index':push?-1:14,'transform-origin':'50% '+(innerHeight/2-r.top)+'px'});set(M,{position:'relative'});was.classList.add('going');place();un.push(()=>was.classList.remove('going'))}
+  const run=()=>{const now=curSec();if(!now||now===was||openDialogs(true).length)return clear();
+    hold(now);if(!side)return slideRun([[now,{transform:['translate3d('+(kind==='left'?-14:14)+'%,0,0)','none']},360,'cubic-bezier(.2,.9,.3,1)']],clear);
+    place();high(push?now:was);
+    const off='translate3d('+-W*.18+'px,0,0)';
+    // The page coming in waits in place at a strength no eye sees: off the screen, the phone wouldn't have drawn it by the time it moved.
+    // (The old app also dimmed the page underneath: one more full screen to draw on every frame, for a cream page going slightly creamier.)
+    if(push){set(now,{opacity:'.01','will-change':'transform,opacity'});slideRun([[was,{transform:['none',off]},340,EASE_IN]],clear,()=>{now.style.removeProperty('opacity');return [now,{transform:['translate3d('+W+'px,0,0)','none']},340,EASE_IN]})}
+    else slideRun([[was,{transform:[from,'translate3d('+W+'px,0,0) scale(1)']},280,EASE_OFF],[now,{transform:[off,'none']},280,EASE_OFF]],clear)};
+  return()=>{SLIDE_Q=run;queueMicrotask(()=>{if(SLIDE_Q===run){SLIDE_Q=null;run()}})}}
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
   if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
@@ -2563,8 +2581,15 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
   {const was=curSec();if(was&&was.id!==id&&BNGROUP[id]==='explore'&&id!=='explore'){if(XSEEN.has(id))xReset(id);XSEEN.add(id)}}
-  let go=()=>{};
-  {const was=curSec();if(was&&was.id!==id&&NAV_READY)go=pour(was,!!fromHistory&&BNGROUP[was.id]===BNGROUP[id]);if(was&&was.id!==id){was.classList.remove('bk-drag');PAGE_Y[was.id]=scrollY}if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
+  const cur=curSec();let kind='';
+  if(cur&&cur.id!==id){const a=BNORD.indexOf(BNGROUP[cur.id]),b=BNORD.indexOf(BNGROUP[id]);
+    kind=a!==b&&a>=0&&b>=0?(b<a?'left':'right'):fromHistory?'pop':'push'}
+  // A page opened from a shortcut on another page (the Brew page's "Log this brew") rises over it like a sub-page, not
+  // a slide across to its own tab: it belongs to what you were doing there.
+  if(kind&&NAV_FORCE&&!fromHistory)kind=NAV_FORCE;NAV_FORCE='';
+  // (Where you were is noted before slide() lifts the page out of the layout: the document gets shorter, and the scroll with it.)
+  if(cur&&cur.id!==id)PAGE_Y[cur.id]=scrollY;const go=cur&&cur.id!==id&&NAV_READY?slide(cur,kind):()=>{};if(cur&&cur.id!==id)cur.classList.remove('bk-drag');
+  if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0});
   ensureTab(id);if(LOG_VIA){LOG_VIA=false;try{if($('bg-views'))renderBeanViews()}catch(e){}}
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
   // <body>: a class on <body> restyled the whole app on every tab change.
@@ -2574,16 +2599,16 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   // The page on show, for the few styles that depend on it (a class here, not a :has() over the whole page, which
   // made the browser recheck every style on each change while a big page was drawn).
   if(document.documentElement.dataset.tab!==id)document.documentElement.dataset.tab=id;
-  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;const cur=curSec();let kind='';
-  if(cur&&cur.id!==id){const a=BNORD.indexOf(BNGROUP[cur.id]),b=BNORD.indexOf(BNGROUP[id]);
-    kind=a!==b&&a>=0&&b>=0?(b<a?'left':'right'):fromHistory?'pop':'push'}
-  // A page opened from a shortcut on another page (the Brew page's "Log this brew") rises over it like a sub-page, not
-  // a slide across to its own tab: it belongs to what you were doing there.
-  if(kind&&NAV_FORCE&&!fromHistory)kind=NAV_FORCE;NAV_FORCE='';
+  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;
   // Each tab gets a history entry, so the back button (browser or Android) returns to the last tab.
   // A tab picked in the bottom bar is a place of its own, not a step: back never walks you through the tabs you visited
   // (it took you from a scrolled Brew page to Recipes). Pages you open inside one are steps, and back retraces them.
-  {const bn=NAV_BN;NAV_BN=false;if(!fromHistory&&location.hash!=='#'+id){if(bn){NAVD=0;try{history.replaceState(null,'','#'+id)}catch(e){}}else{NAVD++;if(BACKING)PEND_TAB=id;else try{history.pushState(null,'','#'+id)}catch(e){}}}else if(bn)NAVD=0}
+  {const bn=NAV_BN;NAV_BN=false;if(!fromHistory&&location.hash!=='#'+id){if(bn){NAVD=0;try{history.replaceState(null,'','#'+id)}catch(e){}}else{NAVD++;
+    // Opened from a sheet that is on its way out: the sheet's step goes first, then this page's is added (popstate). Added on top of it, back
+    // stood still once on the way home.
+    const out=!BACKING&&history.state&&history.state.dlg?[...DSTACK]:[];if(out.length&&out.every(d=>(!d.open||d.classList.contains('closing'))&&!d.dataset.popped)){const n=out.includes($('vd'))?VD_HIST.length:0;out.forEach(d=>d.dataset.popped=1);
+      if(n){VD_HIST.length=0;VD_CUR=null}BACKING=true;PEND_TAB=id;history.go(-(out.length+n))}
+    else if(BACKING)PEND_TAB=id;else try{history.pushState(null,'','#'+id)}catch(e){}}}else if(bn)NAVD=0}
   const swap=vt=>{
     // A page inside a section (the map, the log…) lights up that section's tab.
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
@@ -2600,7 +2625,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
-    {const und=kind==='push'&&cur?cur:null;for(const s of SECS)if(s!==und&&s.classList.contains('under'))s.classList.remove('under');if(und)und.classList.add('under')}
+    {const und=kind==='push'&&cur?cur:null;for(const s of SECS)if(s!==und&&s.classList.contains('under'))s.classList.remove('under');if(und)und.classList.add('under');
+    // Out of sight, it's out of reach too (#489). inert restyles all of a page, so that's only for a keyboard; a screen reader is told by aria-hidden.
+    for(const s of SECS){const u=s===und;if(u!==s.hasAttribute('aria-hidden')){u?s.setAttribute('aria-hidden','true'):s.removeAttribute('aria-hidden')}if(s.inert!==(u&&KEYNAV))s.inert=u&&KEYNAV}}
     // Every change first, then the scroll (which lays the page out): one layout pass instead of two.
     // Highlights that waited for this page (select.js loads after the first page is shown, so it may not be there yet).
     syncShell(id,backY==null?'done':false);if(backY!=null)window.scrollTo({top:backY});
@@ -2613,11 +2640,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // page was hidden was drawn blank for a frame when the page came back (Techniques' third family at the screen's foot).
     {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
+    // What had the focus stays on the page you left: a keyboard goes on from the new page's title, a finger from nowhere (#489).
+    {const f=document.activeElement,s=f&&f.closest('main>section');if(s&&s.id!==id){const h=KEYED&&$(id).querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}else f.blur()}}
     if(kind&&NAV_READY)spSlide(id);go();
-    // The new page is simply there, whole, in the next frame: nothing moves or fades it in. A page is many screens of cards
-    // and photos, and moving, fading or dimming all of it cost Android's web view more than building it did: on the emulator
-    // a tab change lost 599 ms of frames with the old rise and dimming and 87 ms without (SpeedLabTest). The motion of a
-    // tab change is the bottom bar's: its highlight glides to the new tab.
     };
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
@@ -2698,15 +2723,12 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 function vdPg(){const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}
 new MutationObserver(vdPg).observe($('vd-in'),{childList:true});
-// A page turned inside the sheet settles into place as one piece, from just above: from below, it made the sheet's
-// scroll area taller on every frame (#223).
-// The page opened settles in from slightly smaller around the middle of the screen, rising into place as pages do between
-// tabs; stepping back, the page before settles down into place. (A 10 px nudge read as no animation at all on a phone.)
-// The sheet itself moves (see the CSS): it is always its own layer, so the turn ends without the phone redrawing the
-// page. Never from larger than full size either: the phone then draws the page bigger for the turn and again at the end.
+// A page turned inside the sheet glides in from the right, as a tab does; stepping back, from the left. The sheet itself moves (see the CSS): it is
+// always its own layer, so the turn ends without the phone redrawing the page. (It used to fade up from pale: held there while the phone drew it,
+// it looked washed out.)
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;if(RM())return;const d=$('vd');
   d.style.setProperty('--turn-bg',getComputedStyle(d).backgroundColor);d.classList.add('vd-turn');
-  const n=d._turn=(d._turn||0)+1,a=d.animate([{transform:dir==='back'?'translate3d(0,-16px,0) scale(.96)':'translate3d(0,20px,0) scale(.955)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+  const n=d._turn=(d._turn||0)+1,a=d.animate({transform:['translate3d('+(dir==='back'?-14:14)+'%,0,0)','none']},{duration:360,easing:'cubic-bezier(.2,.9,.3,1)'});
   a.onfinish=a.oncancel=()=>{if(d._turn===n)d.classList.remove('vd-turn')};onDrawn(a)}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
@@ -2770,7 +2792,9 @@ document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.prevent
 // Opening a sheet: background building waits (NAV_AT), and the slide starts two frames after the sheet is shown, once
 // its content is laid out, so the first frames of the slide aren't skipped while the browser catches up.
 // html.kbd mirrors KEYNAV so focus rings show only while a keyboard drives (a picker closing put a ring on the row a finger tapped).
-let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab'&&!KEYNAV){KEYNAV=true;document.documentElement.classList.add('kbd')}},true);addEventListener('pointerdown',()=>{if(KEYNAV){KEYNAV=false;document.documentElement.classList.remove('kbd')}},true);
+// (KEYED: the last thing pressed was a key, any key. The page kept laid out under this one goes out of Tab's reach as a keyboard shows up.)
+let KEYED=false;for(const n of ['keydown','pointerdown'])addEventListener(n,()=>{KEYED=n==='keydown'},true);
+let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab'&&!KEYNAV){KEYNAV=true;document.documentElement.classList.add('kbd');for(const s of SECS)if(s.classList.contains('under'))s.inert=true}},true);addEventListener('pointerdown',()=>{if(KEYNAV){KEYNAV=false;document.documentElement.classList.remove('kbd')}},true);
 // A sheet opens in the top layer as a popover (with its own backdrop), not as a modal dialog: a modal makes the browser
 // mark the whole app inert, restyling every element of every page (some 12,000), the main cost of opening a sheet on a
 // phone. The backdrop still takes every tap outside the sheet, Escape and back close it, and keyboard focus moves in.
@@ -2801,11 +2825,12 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
   // A sheet already sliding away only holds taps for its first moment (a double tap on ✕ mustn't land on the page);
   // after that a tap goes straight through to the page, so the first tap after closing a sheet always counts.
   const outside=e=>{if(!e.isTrusted)return null;const d=topDlg();if(!d||!d.hasAttribute('popover'))return null;const t=e.target;
-    if(!(t instanceof Node)||d.contains(t))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
+    if(!(t instanceof Node)||d.contains(t)&&!d.classList.contains('dlg-pre'))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
+  // One still on its way in takes none either (the second half of a double tap closed what the first had just opened).
   let down=null;
   const stop=e=>{const d=outside(e);if(!d)return;if(e.cancelable&&e.type!=='touchmove')e.preventDefault();e.stopImmediatePropagation();
     if(e.type==='pointerdown')down={d,x:e.clientX,y:e.clientY};
-    else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.classList.contains('closing')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
+    else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.matches('.closing,.dlg-pre,.dlg-mv')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false});
   // Touches are held only while a sheet is open (so a swipe outside it doesn't move the page under it). Held all the
   // time, a blocking touch listener on the whole app made every swipe wait for the app's script before the page could
@@ -2816,20 +2841,17 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;co
 // The held sections carry their own class (vdh): letting go of them restyles just them. Held by the sheet's class
 // over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,
 // which holds nothing).
-const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h};
-function vdLite(d,now){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
-  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.removeEventListener('scroll',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
-  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('close',end);
-  if(!now){d.addEventListener('animationend',on);d._lite=setTimeout(end,700);return}
-  // A page that opens in place (PAGESHEET) has its lower sections laid out one at a time in the quiet moments after it's on
-  // screen, or all at once if you scroll first: all together, they redrew the whole page a third of a second after the tap.
-  const q=[...held],ric=window.requestIdleCallback||(f=>setTimeout(f,30)),step=()=>{if(!d.classList.contains('vd-lite'))return;for(let n=3;n--;){let x;do x=q.shift();while(x&&!x.classList.contains('vdh'));if(!x)return end();x.classList.remove('vdh')}ric(step,{timeout:200})};
-  d.addEventListener('scroll',end,{passive:true});afterShown(()=>ric(step,{timeout:200}))}
+const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h},
+  // (An empty class left behind isn't no class: section titles, styled as h3:not([class]), came out grey and smaller.)
+  vdFree=x=>{x.classList.remove('vdh');if(!x.classList.length)x.removeAttribute('class')};
+function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
+  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');held.forEach(vdFree);requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
+  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('close',end);d.addEventListener('animationend',on);d._lite=setTimeout(end,700)}
 // Once the sheet is open (so laid out), any held section that sits on its first screen is drawn at once, in order, until
 // one starts below the screen; the rest stay fully hidden until it lands (see the CSS). Held as content-visibility:auto,
 // each one within half a screen of the edge was drawn a frame later instead, and each moved what was under it: a
 // repaint of the whole sheet, its header and its dock in each of its first frames, the slide's start among them.
-function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.contains('vdh'))continue;if(x.getBoundingClientRect().top>=innerHeight)break;x.classList.remove('vdh')}}
+function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.contains('vdh'))continue;if(x.getBoundingClientRect().top>=innerHeight)break;vdFree(x)}}
 // A full-page sheet (a coffee or recipe page, the timer) opened over another covers it entirely; once it has slid in,
 // the sheet beneath is hidden (.covered). On a phone the one beneath's header, drawn on its own layer, could show
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
@@ -2852,19 +2874,19 @@ function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.clas
 function showDlg(d){inkOff(d);NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
   // A sheet opened afresh starts at its top (a closed sheet kept where it was last scrolled, so a coffee opened after
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
-  // A page sheet opened afresh lays out only what is on screen while it slides in (vd-lite: the sections further down
-  // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
+  // On a wide screen, where it slides up, it lays out only what is on screen meanwhile (vd-lite: the sections further down
+  // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place. Not a
+  // phone's full page: held sections had the app lay out and paint it on every frame it moved.
   // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
   // the page-wide watcher, they restyled the whole sheet again in its first frame.
-  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&(page||!RM()))vdLite(d,page);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);d.classList.add('dlg-pre');SLIDE_END();sxSwap(d);if(d.id==='vd'&&!page&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
-    if(page){pourIn(d);return}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
-    // foot of the screen as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
+    // foot of the screen (a full page: in from the right) as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
     // while open, every open sheet was an extra full-screen layer to draw and the phone ran out of room for its tiles.
     // With motion off nothing slides, so there's no layer to make.
-    if(!RM())d.classList.add('dlg-mv');const landed=e=>{if(e&&(e.target!==d||e.pseudoElement||!/^bb-sheet$/.test(e.animationName)))return;clearTimeout(d._mv);d.removeEventListener('animationend',landed);d.classList.remove('dlg-mv')};
+    if(!RM())d.classList.add('dlg-mv');const landed=e=>{if(e&&(e.target!==d||e.pseudoElement||!/^bb-(sheet|page)$/.test(e.animationName)))return;clearTimeout(d._mv);d.removeEventListener('animationend',landed);d.classList.remove('dlg-mv')};
     d.removeEventListener('animationend',d._landed||landed);d._landed=landed;d.addEventListener('animationend',landed);
     afterShown(()=>{d.classList.remove('dlg-pre');clearTimeout(d._mv);d._mv=setTimeout(landed,1500)})}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
@@ -3016,6 +3038,7 @@ const CUPS=[
   ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>brewArt('aeropress')],
   ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('moka')],
   ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>brewArt('cold')]];
+CUPS.forEach(c=>c[3]=bbMix(c[3]));
 const CUPBY=Object.fromEntries(CUPS.map(c=>[c[0],c]));
 /* What a recipe asks of you, worked out from its steps: how long it takes, how many pours, and how hard it is. */
 // A pour adds water: not a press that ends "and pour", the cup poured out at the end, "the pour should end about here"
@@ -3032,14 +3055,14 @@ function rmeta(r){let m=RMETA.get(r);if(m)return m;// The time shown is when the
 const POUR=r=>['Cone dripper','Flat-bottom dripper'].includes(BREWERS[r.b].type)&&!ICED(r);
 // Collections: ready-made shelves that cut across brewers.
 const COLS=[
-  ['start','Start here','Forgiving pour-overs with few steps','#5E8B6F',r=>POUR(r)&&rmeta(r).level==='Easy'],
-  ['quick','Under 3 minutes','When you need coffee now','#C27A3A',r=>{const t=rmeta(r).time;return t!=null&&t<=180&&!ICED(r)&&!['esp'].includes(r.kind)}],
-  ['one','One pour','Bloom, pour once, done','#3F7C93',r=>POUR(r)&&rmeta(r).pours<=2],
-  ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150],
-  ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450],
-  ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced']];
+  ['start','Start here','Forgiving pour-overs with few steps','#5E8B6F',r=>POUR(r)&&rmeta(r).level==='Easy','sprout'],
+  ['quick','Under 3 minutes','When you need coffee now','#C27A3A',r=>{const t=rmeta(r).time;return t!=null&&t<=180&&!ICED(r)&&!['esp'].includes(r.kind)},'stopwatch'],
+  ['one','One pour','Bloom, pour once, done','#3F7C93',r=>POUR(r)&&rmeta(r).pours<=2,'drop'],
+  ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150,'cup'],
+  ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450,'people'],
+  ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced','thermo']];
 // The season's collection leads (seasons.js fills it in for the season it is).
-const SCOL=['season','Seasonal','','#8A5A3B',()=>false];COLS.unshift(SCOL);
+const SCOL=['season','Seasonal','','#8A5A3B',()=>false,'leaf'];COLS.unshift(SCOL);
 const COLBY=Object.fromEntries(COLS.map(c=>[c[0],c]));
 // Brewers that have recipes, in the guide's order, for the brewer shelf and the grouped list.
 const RBREWERS=()=>Object.keys(BREWERS).filter(k=>RFAM(k)===k&&RECIPES.some(r=>RFAM(r.b)===k));
@@ -3074,7 +3097,7 @@ function renderRHome(){const QI=(c,p)=>'<span class="qi ic t-'+({'#2F80ED':'h','
     '<div class="bshelf" role="group" aria-label="By brewer">'+RBREWERS().map(k=>'<button type="button" data-rb="'+k+'" aria-pressed="'+RF.includes('b:'+k)+'"><span class="bi" aria-hidden="true">'+brewArt(k)+'</span><span class="bs-tx"><b>'+esc(famName(k))+'</b></span></button>').join('')+'</div>'+
     (shelf.length?'<div class="rshelf">'+shelf.map(shCard).join('')+'</div>':'')+
     '<h3 class="rh">Brew by kind</h3><div class="cups">'+CUPS.map(([k,n,d,g,f,ic])=>'<button type="button" class="cupcard" data-cup="'+k+'" aria-pressed="'+RF.includes('cup:'+k)+'"><span class="cupart" style="--g:'+g+'">'+ic()+'</span><b>'+esc(n)+'</b></button>').join('')+'</div>'+
-    '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
+    '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f,ic])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><i aria-hidden="true">'+SXI[ic]+'</i><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
 const ICO_TROPHY=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>';
 // A random recipe for the brewers you have (a family counts), never the last pick twice running.
 function surpriseRecipe(){const mine=RECIPES.map((r,i)=>i).filter(i=>MYB.some(b=>RFAM(b)===RFAM(RECIPES[i].b)));
@@ -3206,7 +3229,7 @@ function recipeAct(e){const ed=e.target.closest('[data-redit]');if(ed){tapThen((
   if(b.dataset.timer){openTimer(+b.dataset.timer);return true}
   if(b.dataset.load)loadRecipe(+b.dataset.load);else planRecipe(+b.dataset.plan);return true}
 // Wrapped: a handler property that returns false cancels the tap, which kept "Steps" from opening.
-$('rgrid').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;tapOpen(o,()=>openRecipe(i));return}recipeAct(e)};
+$('rgrid').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;tapOpen(o.closest('.rcard')||o,()=>openRecipe(i));return}recipeAct(e)};
 // A recipe opened from a shared link.
 /* ---------- Comparing two recipes ----------
    Side by side: the numbers (coffee, water, ratio, temperature, grind on your grinder, pours, time) with the ones
@@ -3266,7 +3289,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
      // The coffee as the app's dock: less and more as round buttons either side of a cream pill with the bean and the grams.
      '<div class="rs-dock">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><i aria-hidden="true">'+SXI.bean+'</i><span class="rs-vt"><span class="rs-k">Your brew</span><b id="rs-d"></b></span></span>'+ib('plus','data-rsd="1"','More coffee','sm')+'</div>'+
      // Under it, three tiles: the water it takes, the ratio, and the iced switch.
-     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
+     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span><small class="rs-rl">ratio</small></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
   // Scale it: the coffee in 1 g steps (the water, pours and pour chart follow at the recipe's ratio; in a dripper the
   // grind and the pour times follow too, see doseOff),
   // and Iced brews the same coffee with 60 % of the water hot, straight onto the rest as ice.
@@ -3387,7 +3410,7 @@ function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=
     if(RM())gone();else{m.classList.add('closing');if(sc)sc.classList.add('closing');clearTimeout(m._ct);m._ct=setTimeout(gone,190)}
     // Closed by a tap or a pick: take back the step it added, then do the pick once history has settled.
     if(!fromPop&&history.state&&history.state.fab){FAB_BACKING=true;FAB_AFTER=after||null;history.back()}else if(after)after()};
-  const open=()=>{if(FAB_OPEN)FAB_OPEN();if(m._ct){clearTimeout(m._ct);m._ct=0;m.classList.remove('closing');document.querySelectorAll('.fab-scrim.closing').forEach(s=>s.remove())}m.innerHTML=items().map(([k,l,ic],i,a)=>'<button type="button" class="fab-mi" role="menuitem" data-fab="'+k+'" style="--k:'+(a.length-1-i)+'"><span>'+l+'</span><i aria-hidden="true">'+lIc(ic)+'</i></button>').join('');
+  const open=()=>{if(FAB_OPEN)FAB_OPEN();if(m._ct){clearTimeout(m._ct);m._ct=0;m.classList.remove('closing');document.querySelectorAll('.fab-scrim.closing').forEach(s=>s.remove())}m.innerHTML=items().map(([k,l,ic],i,a)=>'<button type="button" class="fab-mi" role="menuitem" data-fab="'+k+'" style="--k:'+(a.length-1-i)+'"><span>'+l+'</span><i aria-hidden="true">'+bIc(ic)+'</i></button>').join('');
     m.hidden=false;f.classList.add('open');b.setAttribute('aria-expanded','true');lockOn(true);
     scrim=document.createElement('div');scrim.className='fab-scrim';scrim.onclick=()=>close();
     // A finger dragging on the scrim doesn't scroll the page behind it.
@@ -3534,14 +3557,16 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
   $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(pl.length){
     // A process as a frosted card in its family's colour: the flask on a disc beside the name, what it is, its notes and
-    // how to brew it, all shown (no tap to open it).
-    const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
-      return '<article class="card pcard psq psq2 open" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
-      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
+    // how to brew it, all shown (no tap to open it). Only the few long descriptions fold after two lines: one of them
+    // stretched every card in its strip, which left the others half empty.
+    const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' '),long=p.char.length>190;
+      return '<article class="card pcard psq psq2 open'+(long?' p2-long':'')+'" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
+      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p>'+(long?'<button type="button" class="p2-all" aria-expanded="false" aria-label="Read more about '+esc(p.name)+'">Read more</button>':'')+'<div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
       pBrewHTML(p)+'</article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" data-f="'+c+'" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow" tabindex="0" aria-label="'+esc(PCAT[c])+'">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
     cvHoldKids($('pgrid'),'process');
+  $('pgrid').onclick=e=>{const b=e.target.closest('.p2-all');if(b){const on=b.parentElement.classList.toggle('p2-full');b.setAttribute('aria-expanded',on);b.textContent=on?'Show less':'Read more'}};
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
   // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
   const L=2,T=2,R=358,B=346,mx=(L+R)/2,my=(T+B)/2,rd=9.5,px=f=>L+22+f/1.7*(R-L-50),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*128;
@@ -3623,10 +3648,10 @@ function gearTab(t){if(t!=='set')gearRest();if(!document.querySelector('[data-gp
   document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const on=b.dataset.gtab===t;b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#gear [data-gpanel]').forEach(p=>{p.hidden=p.dataset.gpanel!==t})}
 // Open Gear and dials on a tab (and optionally scroll to something on it).
-function goGear(t,el){if(!BUILT.gear){BUILT.gear=1;buildGear()}gearTab(t);showTab('gear');if(el)requestAnimationFrame(()=>{const x=$(el);if(x)x.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})})}
+function goGear(t,el){if(!BUILT.gear){BUILT.gear=1;buildGear()}gearTab(t);const on=curSec()===$('gear');showTab('gear');const x=el&&$(el);if(x)x.scrollIntoView({behavior:on&&!RM()?'smooth':'auto',block:'start'})}
 document.addEventListener('click',e=>{const b=e.target.closest('#gear-tabs [data-gtab]');if(b){
     // The tab shows as picked at once; the page under it is drawn in the next frame.
-    pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0||scrollY>t.offsetTop)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
+    pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
   const g=e.target.closest('[data-gearto]');if(g)goGear(g.dataset.gearto)});
 
 // More gear as a bento of illustrated tiles: water wide with the SCA's three numbers, the rest in pairs.
@@ -3674,7 +3699,6 @@ const GX=(()=>{
   water:w(F('M32 6c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+Lt('M32 6c-11 13-18 23-18 31a18 18 0 0 0 18 18z',.16)+X('M23 39a9 9 0 0 0 9 9',3,.8)+Xf('M38 25a3 3 0 1 0 .01 0z M41.5 34a2 2 0 1 0 .01 0z',.7)),
   tool:w(F('M26 11a6 6 0 0 1 12 0v17H26z')+Lt('M26 11a6 6 0 0 1 6-6v23h-6z',.22)+X('M26 17h12 M26 22h12',2,.55)+F('M23.5 28h17v5h-17z',.8)+S('M27 33l-5 25 M30 33l-2 26 M32 33v26 M34 33l2 26 M37 33l5 25',2.2)),
   bag:w(F('M17 24h30l2.6 31a3 3 0 0 1-3 3.3H17.4a3 3 0 0 1-3-3.3z')+Lt('M17 24h8v34.3h-7.6a3 3 0 0 1-3-3.3z',.18)+F('M17 24l1-12h28l1 12z',.7)+S('M13 15.5h38',3)+Xf('M32 27.6a3.4 3.4 0 1 0 .01 0z',.9)+Xf('M25 40h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H25a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z',.35)),
-  plus:w(S('M32 16v32 M16 32h32',3.4)),
   swap:w(S('M18 22h30l-8-8 M46 42H16l8 8',3.4))}})();
 const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
 const gtype=g=>GRINDERS[g].custom?'Your grinder':GRINDERS[g].type==='electric'?'Electric':'Manual';
@@ -3858,11 +3882,11 @@ const KIT_IC={g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v4h-4v-4z"/><path d="M8 21h8"/></svg>'};
 function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
   // Your kit as a shelf on an espresso panel: each grinder and brewer a tile with its drawing on a disc (tap one to
-  // jump to it), then a tile to add more.
+  // jump to it). Add and Edit sit side by side above them.
   const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
   const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
-  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
-    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b></button></div>';
+  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?', '+MYB.length+'\u00a0brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick-b aria-label="Add gear">'+GXI.plus+'</button><button type="button" class="gx-edit" data-gpick aria-label="Edit your gear">'+SXI.pencil+'</button></div>'+
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'</div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{jumpMark(g);GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
     if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
@@ -4150,10 +4174,7 @@ function beanArt(id,cls,dim){const [sz,sh]=VBEAN[id]||[3,'oval'],o={crease:id===
 // Brewing a variety, as tiles: the grind, the heat, how much to stir, the ratio, the roast it suits and the brewer.
 // The variety's own note decides where it says; the rest follows its cup (bright and light, or rich and heavy).
 function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heavy=(p.body||0)>.4;
-  const I={grind:'M9 3h6v3H9z M7 6h10l-1.4 6H8.4z M8.4 12h7.2l1.4 8H7z M12 15v2',heat:'M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',
-    agit:'M3.5 9.5c2.2-2.6 4.3-2.6 6.5 0s4.3 2.6 6.5 0 3.5-2.4 4-2.6 M3.5 15.5c2.2-2.6 4.3-2.6 6.5 0s4.3 2.6 6.5 0 3.5-2.4 4-2.6',
-    ratio:'M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z',roast:'M6.5 17.5C3.6 13 6.5 6.5 12 5.2s9.2 2.6 7.4 8.6-9.6 8.1-12.9 3.7z M8.3 15.8c3.3-1.2 5.6-4.4 6.4-8.6',
-    brewer:'M4 6h16l-5.2 7.2H9.2z M10 13.2v3.6h4v-3.6 M7 20h10'};
+  const I={grind:'gauge',heat:'thermo',agit:'swirl',ratio:'scale',roast:'bean',brewer:'dripper'};
   const dirN=v.dir==='finer'?'Finer':v.dir==='coarser'?'Coarser':'As usual';
   // Heat and ratio as words: the temperature from the variety's note (or its cup) read as high, medium or low.
   const hm=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(br),hv=hm?(+hm[1]+(+(hm[2]||hm[1])))/2:heavy?94.5:bright?93:93.5;
@@ -4162,7 +4183,7 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
   // Ratio as lower (less water to each gram: a stronger cup), medium or higher (more water: a lighter cup).
   const ratio=heavy?'Lower':bright?'Higher':'Medium',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour‑over':'Any pour‑over';
   const t=[['grind','Grind',dirN],['heat','Heat',heat],['agit','Agitation',agit],['ratio','Ratio',ratio],['roast','Roast',roast],['brewer','Brewer',brewer]];
-  return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg></i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
+  return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true">'+SXI[I[k]]+'</i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
 // A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
 // rest a tap away), the cup (its notes as coloured chips and a profile you can read at a glance), brewing it (the grind
 // and the heat as tiles, the tip under them, and the button to brew it), its types and where it grows.
@@ -4213,8 +4234,11 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
   const end=t+d.clientHeight>=d.scrollHeight-40,off=a.classList.contains('sa-off');
   if(t<60||end||acc<-14){if(off)a.classList.remove('sa-off')}else if(acc>28&&!off)a.classList.add('sa-off')})},{passive:true});
   d.addEventListener('close',()=>{y=0;acc=0})}
+// A page opened inside the sheet from another (Edit profile, all trophies, a coffee's roastery, a recipe made for it) with no back button of
+// its own: its close takes you back to the page it came from, as Android's back does, instead of shutting both (#499).
+$('vd').addEventListener('click',e=>{if(!VD_HIST.length||!e.target.closest('#vd-x')||$('vd-in').querySelector('.vd-back,[id$="-back"],[id$="back"]:is(button)'))return;e.stopImmediatePropagation();history.back()},true);
+// While a sheet pours in, the part it hasn't reached is the bare sheet too: a second tap there isn't a tap outside it (#487).
 $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
-  
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
   // A country under a variety opens as a page in the same sheet: back returns to the variety, then to the list where you
@@ -4287,7 +4311,7 @@ function vDark(){const t=document.documentElement.dataset.theme;return t==='dark
 function vPic(svg,kind,c){const L=vPicU(svg,kind,c,false),D=vPicU(svg,kind,c,true);
   const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
   return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+(vDark()?D:L)+'" data-vl="'+L+'" data-vd="'+D+'" alt="" aria-hidden="true" draggable="false">'}
-function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
+function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>bbMix('color-mix(in srgb,'+c+' '+p+'%,'+x+')');
   const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
     :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
   const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));const f='vendor/var/'+vPicName(u)+'.webp';VSVG.set(f,u);VPIC.set(k,u=f)}
@@ -4404,7 +4428,9 @@ $('vgrid').onclick=e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropag
 
 /* ================= MAP ================= */
 // The world view is cropped to where coffee grows (Hawaii to Papua New Guinea, Mexico to Bolivia) so the map reads larger.
-const WORLD=[0,40,1000,468];const MAPZI={all:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+// The whole map, framed on the land the coffee belt needs (Kona to Papua New Guinea, Mexico to Brazil's south): the empty
+// polar strips stay off it.
+const WORLD=[30,92,950,348];const MAPZI={all:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
     rand:'M4 7h3.5l9 10H20 M4 17h3.5l2.8-3.1 M13.7 10.1L16.5 7H20 M18 5l2 2-2 2 M18 15l2 2-2 2',
     // Each continent as its silhouette, traced from this map's own coastlines and simplified to an icon.
     africa:'M6.0 4.7L6.0 5.2L5.3 5.2L5.0 6.4L4.0 6.5zM17.9 12.8L17.8 11.6L20.1 9.0L19.6 10.9zM13.9 10.1L13.2 8.9L13.9 6.3L16.6 6.3L17.0 7.4L16.1 10.0L15.8 9.0L15.5 9.6L14.0 9.5zM13.6 6.9L13.5 9.3L11.7 10.3L11.2 8.4L11.7 6.7L11.5 6.0zM11.8 20.3L12.6 20.2L12.6 19.2L13.0 19.8L15.3 18.5L15.1 19.8L15.6 19.8L15.5 20.2L14.2 21.6L12.4 22.0zM14.9 18.5L14.0 19.4L12.8 19.8L12.9 17.4L14.0 17.3zM12.6 19.2L12.6 20.2L11.8 20.3L10.8 17.1L13.9 17.2L12.9 17.4zM4.1 8.6L3.9 8.3L4.6 7.8L5.3 8.9L4.1 8.9L4.8 8.6zM5.3 8.9L5.3 8.1L6.7 8.1L6.5 5.4L9.0 7.1L8.9 8.0L7.1 8.6L6.6 9.6zM4.0 6.5L5.0 6.4L5.3 5.2L6.0 5.2L6.0 4.8L6.9 5.4L6.5 5.4L6.7 8.1L5.1 8.3L4.6 7.8L4.1 7.9zM8.7 10.6L8.2 9.5L8.6 9.0L8.9 9.4zM11.5 6.0L11.7 6.7L11.4 8.9L9.3 8.5L8.9 9.1L8.3 8.8L8.1 8.2L8.9 8.0L9.0 7.1L10.8 5.9zM8.7 10.6L9.1 8.6L11.2 8.6L11.5 9.0L10.1 11.0L9.4 11.2zM8.0 9.3L8.3 10.7L7.6 11.1L7.3 9.3zM4.8 8.9L5.9 8.9L6.1 10.2L5.4 9.6L4.9 9.9L4.4 9.3zM6.7 9.5L7.0 8.7L7.8 8.2L8.5 8.9L8.2 9.3L7.3 9.3L7.4 9.7zM14.6 10.9L13.4 11.2L12.7 11.0L11.8 11.7L11.5 10.8L11.7 10.3L13.5 9.3zM12.4 11.4L11.8 13.3L10.9 13.7L10.8 13.1L11.5 12.7L11.1 11.7L11.8 11.9zM10.7 11.7L11.4 12.0L11.5 12.7L10.7 13.4L10.1 12.7zM16.2 15.5L17.6 15.2L17.7 16.4L16.2 17.8L16.3 19.0L15.4 19.8L15.3 18.5L15.8 17.0L15.2 16.4L15.9 16.2L16.3 17.0zM11.0 14.0L11.9 14.0L12.2 14.6L13.2 14.4L13.3 15.4L13.7 15.5L13.7 15.9L13.2 15.9L13.5 17.2L10.8 17.1L11.3 15.5zM10.2 4.0L9.7 2.9L10.1 2.0L10.5 2.1L10.6 3.2zM6.0 4.8L6.0 4.4L7.7 3.4L7.8 2.5L9.9 2.1L10.2 5.1L10.8 5.9L8.8 7.1zM7.5 2.6L7.7 3.4L6.0 4.4L4.6 6.4L4.0 6.4L6.7 2.4zM16.6 6.3L13.9 6.3L13.7 3.6L15.8 3.7L15.9 4.6L15.4 4.1zM13.9 6.3L13.6 6.9L10.4 5.6L10.2 4.0L10.6 3.2L12.4 4.0L12.7 3.3L13.7 3.5zM19.6 9.2L19.4 10.1L18.1 9.4zM15.3 18.5L14.6 18.3L13.9 17.3L15.0 16.7L15.8 17.0zM15.2 16.7L14.3 17.3L13.5 17.2L13.2 15.9L13.7 15.9L13.7 15.4L15.1 16.1L14.8 14.9L15.3 14.6L16.0 15.3L15.9 16.2zM16.1 12.6L15.1 12.7L15.5 11.3L16.2 11.3zM15.8 14.9L15.0 14.1L15.4 12.6L16.1 12.6L17.4 13.6L17.6 15.3L16.3 15.6zM16.1 11.2L14.7 11.1L13.8 10.0L14.0 9.5L15.4 9.7L15.9 9.0L15.9 10.2L16.4 10.8zM15.9 16.2L15.8 14.9L16.5 16.5L16.3 17.1zM19.8 15.8L19.9 16.6L19.0 19.2L18.5 19.4L18.1 18.5L18.4 17.2zM16.1 12.6L16.4 10.8L17.1 11.3L18.0 11.2L17.9 12.8L17.4 13.6zM16.4 10.8L15.9 10.2L17.0 8.2L17.7 8.4L18.5 9.9L19.4 10.1L18.7 11.0L17.5 11.4zM6.1 9.5L7.4 9.7L7.4 10.9L6.2 11.1zM15.3 14.6L14.8 14.9L14.9 16.0L14.5 15.6L13.3 15.4L13.2 14.4L12.2 14.6L11.9 14.0L11.0 14.0L11.8 13.4L12.6 10.9L14.5 10.9L15.4 11.4L14.9 13.0zM10.1 11.0L10.8 10.5L11.5 8.7L11.9 11.9L10.4 11.8z',
@@ -4424,8 +4450,9 @@ const tipCard=f=>f?'<div class="tip2"><div class="tip2-h"><span class="tip2-i" a
 // there and never mid-letter; notes still longer than a tile fits are set a size smaller.
 const NOTE_SPLIT=/(currant|berry|berries|fruit|scotch|suckle|flower|blossom|mallow|apple|sugar|wood|nut|cream|bread|grass|melon)$/i;
 const noteShy=w=>String(w).split(' ').map(x=>{const m=x.length>8&&x.match(NOTE_SPLIT);return m&&m.index>2?x.slice(0,m.index)+'\u00AD'+x.slice(m.index):x}).join(' ');
-const oiNote=c=>{let fm='';try{const n=tnLeaf(c),f=n&&(FW.byId[n.id]||n);fm=f&&f.cat?f.cat.n:''}catch(e){}const k=(fm.split('/')[0]||'').toLowerCase();
-  return '<span class="vx-nt'+(String(c).split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+(bbReady(()=>tnColor)?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+cupScene(k,c)+'</svg></i><b>'+esc(noteShy(c.charAt(0).toUpperCase()+c.slice(1)))+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
+// With st ({w,k}) it says how you taste it in place of the family, pale while you haven't yet (a coffee's page).
+const oiNote=(c,st)=>{let fm='';try{const n=tnLeaf(c),f=n&&(FW.byId[n.id]||n);fm=f&&f.cat?f.cat.n:''}catch(e){}const k=(fm.split('/')[0]||'').toLowerCase();
+  return '<span class="vx-nt'+(String(c).split(' ').some(x=>x.length>11)?' lw':'')+(st&&st.k?' nt-'+st.k:'')+'" style="--nc:'+(bbReady(()=>tnColor)?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+cupScene(k,c)+'</svg></i><b>'+esc(noteShy(c.charAt(0).toUpperCase()+c.slice(1)))+'</b>'+(st&&st.w?'<small>'+st.w+'</small>':fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
 const BIG=['brazil','china','india','indonesia','drc','mexico','peru','colombia','ethiopia','bolivia','tanzania','kenya','vietnam','myanmar','thailand','png','yemen','uganda','malawi','venezuela','zambia','zimbabwe','cameroon','ivorycoast','madagascar','southsudan','saudi','philippines','laos','nepal','cuba'];
 // A map's outlines (31,000 points) are drawn once, in the background, into a picture shown in their place: a phone's graphics
 // chip traced every one of them again on each visit to Origins and each frame of a zoom (1.7 s a visit on Android's web
@@ -4550,17 +4577,24 @@ function zoomTo(z){
     if(z==='africa'){x1=Math.max(x1,MAP.pts.reunion[0]+10);y1=Math.max(y1,MAP.pts.reunion[1]+10)}
     const pad=24;x0-=pad;y0-=pad;x1+=pad;y1+=pad;let w=x1-x0,h=y1-y0;const ar=1000/520;
     if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-h)/2;h=nh}box=[x0,y0,w,h]}
+  // Close up, the tropics' names (sized for the world) would be huge and cut off at the edge.
+  $('worldmap').classList.toggle('zoomed',z!=='all');
   $('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===z));
-  const from=VIEW.slice(),t0=performance.now(),dur=RM()?0:450;
-  const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-    VIEW=from.map((v,i)=>v+(box[i]-v)*e);$('worldmap').setAttribute('viewBox',VIEW.map(v=>v.toFixed(1)).join(' '));if(t<1)requestAnimationFrame(step);else mapHit()};
-  requestAnimationFrame(step);
+  // Drawn once, at the new view; the chip then carries it there from the old one. (It was drawn again for each frame of the way.) What's past
+  // the new view's edges shows while it moves, or a zoom in would start with one region in an empty box.
+  const svg=$('worldmap'),from=VIEW;VIEW=box;svg.setAttribute('viewBox',VIEW.map(v=>v.toFixed(1)).join(' '));mapHit();
+  const W=svg.clientWidth;if(RM()||!W||curSec()!==$('map')||$('map').getAnimations().length||document.querySelector('dialog[open]'))return;
+  const px=W/from[2],a=svg.animate([{transform:'translate('+(box[0]-from[0])*px+'px,'+(box[1]-from[1])*px+'px) scale('+box[2]/from[2]+')',transformOrigin:'0 0',overflow:'visible'},{transform:'none',transformOrigin:'0 0',overflow:'visible'}],{duration:450,easing:'cubic-bezier(.3,.1,.2,1)'});
+  onDrawn(a);
 }
-function mapHit(){const svg=$('worldmap'),w=svg&&svg.getBoundingClientRect().width,vb=svg&&svg.viewBox.baseVal;if(!w||!vb||!vb.width)return;const r=Math.max(11,12*vb.width/w);svg.querySelectorAll('.dot circle.h').forEach(c=>c.setAttribute('r',r))}
+// The map's own width, not what's on screen: this also runs as the map changes height, while a zoom's slide still scales it.
+function mapHit(){const svg=$('worldmap'),w=svg&&svg.clientWidth,vb=svg&&svg.viewBox.baseVal;if(!w||!vb||!vb.width)return;const r=Math.max(11,12*vb.width/w);svg.querySelectorAll('.dot circle.h').forEach(c=>c.setAttribute('r',r))}
 function emptyInfo(){
-  // Before an origin is picked: where coffee began, as three origins to open (the map itself is the way to pick).
+  // Before an origin is picked: where coffee began, as three origins to open (the map itself is the way to pick), in the
+  // In season card's shell, header and chips.
   // (Marked with a class, not found by :has(): a :has() rule makes every change inside the page re-check it.)
-  $('info').classList.add('mi-e');$('info').innerHTML='<div class="mi-empty"><span class="mi-k">Start here</span><h3>Where coffee began</h3><div class="chips"><button class="chip" data-o="ethiopia">🇪🇹 Ethiopia</button><button class="chip" data-o="yemen">🇾🇪 Yemen</button><button class="chip" data-o="southsudan">🇸🇸 South Sudan</button></div></div>';
+  $('info').classList.add('mi-e');$('info').innerHTML='<div class="ms-head"><span class="ms-ic" aria-hidden="true">'+SXI.globe+'</span><span><b>Where coffee began</b><small>Start here</small></span></div>'+
+    '<div class="seg filters ms-seg" role="group" aria-label="Where coffee began">'+['ethiopia','yemen','southsudan'].map(k=>'<button type="button" data-o="'+k+'">'+bigFlag(ALLO()[k].flag).replace('@l.webp','.webp')+'<span>'+esc(ALLO()[k].name)+'</span></button>').join('')+'</div>';
 }
 $('info').onclick=e=>{const s=e.target.closest('[data-oshare]');if(s){openShare(originDoc(s.dataset.oshare));return}const b=e.target.closest('[data-o]');if(b){jumpMark(b);selectOrigin(b.dataset.o,true)}};
 // A timeline's moments rise in as you scroll to them, once each (those already on screen show at once). Watched with
@@ -4607,9 +4641,9 @@ function drawTree(){
     t+='<g class="tmark" data-id="'+id+'"><circle class="tm-hit" cx="'+cx+'" cy="'+cy+'" r="18"/><circle cx="'+cx+'" cy="'+cy+'" r="10.5"/><text x="'+cx+'" y="'+(cy+4)+'">'+(k+1)+'</text></g>'});
   {const ul=$('treenotes');if(ul){ul.innerHTML=noted.map((id,k)=>'<li data-id="'+id+'"><span class="tn-k">'+(k+1)+'</span><span><b>'+esc(pos[id].lab)+'</b>'+esc(TREE.notes[id])+'</span></li>').join('');ul.hidden=!noted.length}}
   W=Math.ceil(W+26);H=Math.ceil(H+30);
-  // Generation headings as espresso pills along the top (no dotted guide: beside each bracket it read as a doubled line).
-  let bands='';TCOLS.forEach(([x,lab],k)=>{const gx=Math.round(x*XS)+LEFT,tw=Math.ceil(textW(lab,'700 12.5px'))+44;
-    bands+='<g class="th"><rect x="'+gx+'" y="16" width="'+tw+'" height="30" rx="15"/><circle cx="'+(gx+15)+'" cy="31" r="10"/><text class="thn" x="'+(gx+15)+'" y="35">'+(k+1)+'</text><text x="'+(gx+31)+'" y="35.5">'+esc(lab)+'</text></g>'});
+  // Generation headings as espresso pills on a row that stays at the top of the window and slides with its columns.
+  {const b=svg.parentElement;let g=b.querySelector('.tgen');if(!g){g=document.createElement('div');g.className='tgen';b.prepend(g)}g.style.width=W+'px';
+    g.innerHTML=TCOLS.map(([x,lab],k)=>'<span style="left:'+(Math.round(x*XS)+LEFT)+'px"><i>'+(k+1)+'</i>'+esc(lab)+'</span>').join('')}
   // A parent's branches to the next generation leave it together: a short stem, then a bracket that splits to each
   // child with rounded corners, so a big family reads as one clean fork instead of a fan of crossing curves. A branch
   // that jumps generations (a cross with an older parent) is a soft curve, quieter until you tap.
@@ -4635,7 +4669,7 @@ function drawTree(){
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.setProperty('--tw',W+'px');
   // Tree rings round the trunk every arabica grows from.
   const A=pos.arabica;let rings='';if(A)[10,20].forEach((g,k)=>{rings+='<rect class="tring r'+k+'" x="'+(A.x-g)+'" y="'+(A.y-g)+'" width="'+(A.w+2*g)+'" height="'+(A.h+2*g)+'" rx="'+(A.h/2+g)+'"/>'});
-  svg.innerHTML=bands+rings+'<g class="edges">'+e+'</g>'+n+j+t;
+  svg.innerHTML=rings+'<g class="edges">'+e+'</g>'+n+j+t;
 }
 function buildTree(){
   const svg=$('tree');drawTree();
@@ -4662,7 +4696,7 @@ function buildTree(){
   $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);
     // Bring the family into view: the tree slides along to its first variety.
     const tb=svg.parentElement,first=[...svg.querySelectorAll('.n.on')].map(n=>n.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0];
-    if(first){const sm=RM()?'auto':'smooth';tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-tb.getBoundingClientRect().left-24),behavior:sm});if(first.top<90||first.bottom>innerHeight-110)scrollBy({top:first.top-innerHeight*.38,behavior:sm})}}
+    if(first){const sm=RM()?'auto':'smooth';const o=tb.getBoundingClientRect();tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-o.left-24),top:Math.max(0,tb.scrollTop+first.top-o.top-tb.clientHeight*.38),behavior:sm});tb.scrollIntoView({block:'nearest',behavior:sm})}}
   else svg.classList.remove('focus')};
   const box=svg.parentElement,edge=()=>{box.classList.toggle('at-start',box.scrollLeft<8);box.classList.toggle('at-end',box.scrollLeft+box.clientWidth>=box.scrollWidth-8)};box.onscroll=edge;box.classList.add('at-start');
   // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
@@ -4812,6 +4846,10 @@ let CABS={};
 let CAB_SHARE=(()=>{try{return localStorage.getItem('bb-cabshare')!=='0'}catch(e){return true}})(),CAB_REFUSED=(()=>{try{return !!GROUP&&localStorage.getItem('bb-cabno')===GROUP.code}catch(e){return false}})();
 // Your shelf is kept under your id, not your name: two people called Sam in one log each keep their own (#282).
 const cabKey=()=>myId();
+// Shelves of yours left under an earlier key come down, or friends would see you twice and turning sharing off would
+// leave one up: older versions kept it under your name (no byId), and signing in moves it from this phone's id to yours.
+// shortcut: a friend with your exact name still on an older version loses theirs too (the two shared one key there), until they update.
+function dropOldShelves(){if(CAB_REFUSED||!ME)return;for(const k of new Set([slug(ME)||'me',DEV_ID])){const c=CABS[k];if(c&&k!==cabKey()&&(k===DEV_ID||!c.byId&&c.by===ME))queue('del',k,null,'cabinet')}}
 function setCabShare(on){CAB_SHARE=on;try{localStorage.setItem('bb-cabshare',on?'1':'0')}catch(e){}pushCabinet.sig='';if(on)pushCabinet();else if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)queue('del',cabKey(),null,'cabinet')}
 function pushCabinet(){if(!GROUP||!SYNC_DB||!window.BEANS_OK||!ME||!CAB_SHARE||CAB_REFUSED)return;
   const list=BEANS.filter(b=>b.shelf).slice(0,8).map(b=>({n:beanTitle(b).slice(0,60),r:String(b.roaster||'').slice(0,50),o:b.origin||'',p:b.process||'',f:String(b.flavours||'').slice(0,80)}));
@@ -4828,7 +4866,7 @@ function renderCabinets(){const el=$('sh-cab');if(el)el.innerHTML=cabinetHTML()}
 let REM_SIG={log:'',rec:'',cab:''},REM_SNAP=null,REM_T=0;
 function applyRemote(snap){REM_SNAP=snap;if(REM_T)return;REM_T=setTimeout(()=>{REM_T=0;const sn=REM_SNAP;REM_SNAP=null;if(sn)applyRemoteNow(sn)},120)}
 function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringify(snap.log||{})+pend,sr=JSON.stringify(snap.recipes||{})+pend,sc=JSON.stringify(snap.cabinet||{});
-  if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};renderCabinets()}
+  if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};dropOldShelves();renderCabinets()}
   if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).map(okLog).filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
   if(sr!==REM_SIG.rec){REM_SIG.rec=sr;CREC=mergeRemote('recipes',snap.recipes).map(sanRec).filter(Boolean);save('bb-myrecipes',CREC);recipesChanged()}}
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
@@ -5044,7 +5082,7 @@ $('l-tt').onclick=e=>{const b=e.target.closest('[data-tt],[data-tb]');if(!b)retu
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&!on)));
   if(k==='tt')LT_T=on?null:v;else LT_B=on?null:v;LTASTE=ltWord();ltTip()};
 $('l-new').onclick=()=>tapThen(()=>openLogForm(true));
-$('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
+$('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare()};
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LTASTE=null;LFL=[];LFLX=[];renderStars();renderFlForm();renderLBean();renderPred();
   $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
 // The Brew tab's last-brew card: your latest result, shared in one tap, and the way into the whole log.
@@ -5053,7 +5091,7 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
   if(!l){el.hidden=false;el.classList.remove('has-bean');if(setHTML(el,'<div class="lb-photo" aria-hidden="true"><span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span></div>'+
       '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open"><span class="lb-tx"><small>Start here</small><b>Your first brew</b><span class="lb-how">Pick a recipe and it’s tuned to your coffee</span></span></button>'+
       '<button type="button" class="lb-play" id="lb-start" aria-label="Pick a recipe" title="Pick a recipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div>'))
-      $('lb-open').onclick=$('lb-start').onclick=()=>goTab('recipes');
+      $('lb-open').onclick=$('lb-start').onclick=()=>{NAV_FORCE='push';showTab('recipes')};
     return}
   const st=clamp(Math.round(+l.stars||0),0,5),n=LOG.length;el.hidden=false;
   // The full coffee name, then how it was brewed in one line, with the bag's picture when the brew is tied to one.
@@ -5085,7 +5123,7 @@ const LI={book:'M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1
 // hover, not a word on the button. A form's own Save keeps its word. cls: 'main' for the one to press, 'danger' to delete.
 // A labelled pill (an icon and a word) for an action an icon alone wouldn't make clear.
 // Buttons draw things (a timer, a cup, a pencil…) from the solid set; plain action marks (plus, arrows, close, share) stay lines.
-const BTN_SX={timer:'stopwatch',cup:'cup',edit:'pencil',del:'trash',bulb:'bulb',ice:'cube',bag:'bag',book:'book',store:'store',info:'info',flag:'flag',cam:'camera',wheel:'wheel',phone:'phone',scan:'scan'};
+const BTN_SX={timer:'stopwatch',cup:'cup',edit:'pencil',del:'trash',bulb:'bulb',ice:'cube',bag:'bag',book:'book',store:'store',info:'info',flag:'flag',cam:'camera',wheel:'wheel',phone:'phone',scan:'scan',gift:'gift',log:'clipboard',mark:'bookmark'};
 function bIc(k){try{if(k==='cmp'&&typeof GXI!=='undefined')return GXI.cmp;const x=BTN_SX[k];if(x&&SXI[x])return SXI[x]}catch(e){}return lIc(k)}
 function pbtn(k,attrs,label,cls){return '<button type="button" class="pbtn'+(cls?' '+cls:'')+'" '+(attrs||'')+'>'+bIc(k)+'<span>'+esc(label)+'</span></button>'}
 function ib(k,attrs,label,cls){return '<button type="button" class="ib'+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+bIc(k)+'</button>'}
@@ -5236,15 +5274,15 @@ function openLogFilter(){const tally=f=>{const m=new Map();for(const l of LOG){c
   const multi=(h,key,f,name,max)=>{const t=tally(f);return t.length>1?{h,key,multi:true,chips:1,opts:t.slice(0,max||40).map(([v,n])=>[v,name(v)+' · '+n])}:null};
   openChoices({title:'Filter brews',one:'brew',get:k=>LF[k],set:(k,v)=>{LF[k]=k==='min'?+v:v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,
   secs:()=>{const people=GROUP?[...new Set(LOG.map(lWho))]:[];const dot=c=>'<i class="cs-dot" style="--dc:'+c+'"></i>',co=new Map();for(const l of LOG){const k=lCoffee(l);if(!co.has(k))co.set(k,lOrigin(l))}
-    const w=(x,ic,icon)=>x?Object.assign(x,{ic,icon}):null,STAR='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z';
-    return [{h:'Rating',key:'min',chips:1,ic:STAR,icon:v=>+v?beanSVG:'',opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
-    {h:'When',key:'period',chips:1,ic:'M5 6h14v14H5z M5 10h14 M9 4v4 M15 4v4',opts:LF_PER},
-    w(multi('Coffee','coffee',lCoffee,x=>x,60),LSI.dose,v=>dot(co.get(v)?regCol(co.get(v)):'var(--accent)')),
-    w(multi('Origin','origin',lOrigin,originName),'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',v=>'<span class="cs-fl">'+flagOf(v)+'</span>'),
-    w(multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',v=>dot((REG[v]||{}).color||'var(--accent)')),
-    w(multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),LSI.brew,v=>BREWERS[v]?brewArt(v):''),w(multi('Recipe','recipe',lRecipe,x=>x,30),LSI.rec),
-    w(multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),'M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',v=>FTASTE_C[v]?dot(FTASTE_C[v]):''),
-    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,ic:'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6',icon:v=>v==='all'?'':fgAv(v==='me'?'':v),opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
+    const w=(x,ic,icon)=>x?Object.assign(x,{ic,icon}):null;
+    return [{h:'Rating',key:'min',chips:1,ic:'star',icon:v=>+v?beanSVG:'',opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
+    {h:'When',key:'period',chips:1,ic:'calendar',opts:LF_PER},
+    w(multi('Coffee','coffee',lCoffee,x=>x,60),'bean',v=>dot(co.get(v)?regCol(co.get(v)):'var(--accent)')),
+    w(multi('Origin','origin',lOrigin,originName),'globe',v=>'<span class="cs-fl">'+flagOf(v)+'</span>'),
+    w(multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),'pin',v=>dot((REG[v]||{}).color||'var(--accent)')),
+    w(multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),'dripper',v=>BREWERS[v]?brewArt(v):''),w(multi('Recipe','recipe',lRecipe,x=>x,30),'clipboard'),
+    w(multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),'cup',v=>FTASTE_C[v]?dot(FTASTE_C[v]):''),
+    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,ic:'person',icon:v=>v==='all'?'':fgAv(v==='me'?'':v),opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
 function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sort,set:(k,v)=>{LF.sort=v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,secs:()=>[{key:'sort',opts:LOG_SORTS,icon:v=>'<svg viewBox="0 0 24 24"><path d="'+({new:'M12 7v5l3 2 M12 3a9 9 0 1 0 9 9 M21 4v5h-5',old:'M12 7v5l3 2 M12 3a9 9 0 1 1-9 9 M3 4v5h5',top:'M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z',az:'M4 18l3.5-10 3.5 10 M5.2 14.5h4.6 M14 8h6l-6 10h6'}[v]||'')+'"/></svg>'}]})}
 // The brew slider is only drawn while the Log page is open (or ahead of time, when the app is idle). A redraw asked
 // for while it's hidden just marks it stale, so opening the app no longer builds every brew card twice.
@@ -5344,9 +5382,7 @@ function renderLogList(force){LLGEN++;if(!force&&!logOn()){LOGL_STALE=true;retur
   // Opening a row: its card drawn the first time, then shown or hidden.
   const open=(li,on)=>{const det=li.querySelector('.lg-det'),btn=li.querySelector('.lg-row'),i=+li.dataset.i;if(on===undefined)on=det.hidden;
     if(on&&!det.firstChild){det.innerHTML=logEntryHTML(LOG[i],i);{const lb=typeof logBean==='function'?logBean(LOG[i]):null,tp=det.querySelector('.le-top');if(tp&&!(lb&&lb.img))tp.classList.add('nopic')}if(typeof hydrateImgs==='function')hydrateImgs(det)}det.hidden=!on;btn.setAttribute('aria-expanded',on);li.classList.toggle('open',on)};
-  tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(!b)return;const li=b.closest('.lg-e');open(li);
-    // Opening settles in (a short fade and drop), drawn by the compositor; closing is at once.
-    const det=li.querySelector('.lg-det');if(det&&!det.hidden&&!RM()&&det.animate)det.animate([{transform:'translateY(-6px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'})};
+  tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(!b)return;const li=b.closest('.lg-e');open(li);};
   // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
   // A new day (#441): the drawn rows keep their place; day headings are relabelled, merged or added, and the times move on.
   LOG_DAYS=()=>{if(!tl.isConnected)return false;let prev=null,head=null;for(const li of [...tl.children]){if(li.classList.contains('lg-day')){head=li;continue}
@@ -5691,8 +5727,8 @@ $('l-list').onclick=e=>{
   // Your own brew goes at once, with Undo (the shared log hears of it once Undo has passed). Someone else's entry in a
   // shared log is removed for everyone, so that still asks first.
   // Your own brew goes at once (its row fading out first), with Undo; the log settles in around the gap.
-  if(!canEdit(l))return;{const row=b.closest('.lg-e,.logentry'),go=()=>{const i=settleIn(del);if(i<0)return;
-    undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);settleIn(renderLog)},()=>queue('del',l.id))};
+  if(!canEdit(l))return;{const row=b.closest('.lg-e,.logentry'),go=()=>{const i=del();if(i<0)return;
+    undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);renderLog()},()=>queue('del',l.id))};
     if(row&&!RM()&&row.animate)row.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:160,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,go);else go();return}
 };
 // A cell starting with = + - @ (or a tab/return) would run as a formula in Excel or Sheets: it gets a leading ' so it
@@ -6612,11 +6648,7 @@ function scanDoc(p,c){const inf=SC.info||{};const kv=[...(SC.roaster?[['Roastery
 let SHDOC=null;
 // Where people land from a shared message.
 const SITE_URL='https://brew-bench.web.app/';
-const APPS=[['native','More','#8A6A55','M12 15V3 M7 8l5-5 5 5 M5 12v8h14v-8'],
-  ['whatsapp','WhatsApp','#25D366','M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z M9.5 9.2c.2 2.3 2.8 5 5.3 5.3l1-1.3-1.8-.9-.8.8c-1-.4-1.9-1.3-2.3-2.3l.8-.8-.9-1.8z'],
-  ['telegram','Telegram','#2AABEE','M20 5L3.5 11.4l5 1.8L18 7l-7.6 7.4.3 4.6 2.8-3 3.8 2.8z'],
-  ['sms','Messages','#34C759','M4 5h16v11H9l-5 4z'],
-  ['email','Email','#0A84FF','M3 6h18v12H3z M3 7l9 6 9-6']];
+const APPS=[['native','More','#8A6A55','share'],['whatsapp','WhatsApp','#25D366','whatsapp'],['telegram','Telegram','#2AABEE','telegram'],['sms','Messages','#34C759','sms'],['email','Email','#0A84FF','email']];
 // Chat-friendly text: headings become *bold* (WhatsApp and Telegram both show it as bold).
 // The link goes last and is never cut, so the other phone can always open it.
 function shareText(doc){const link=doc.link||SITE_URL,t=docText(doc,true).replace(/\nMade with The Brew Bench\n$/,'').trim().replace(/^#+\s*(.+)$/gm,'*$1*');
@@ -6637,7 +6669,7 @@ function openShareNow(doc){SHDOC=doc;
      '<div class="s3-look"><div class="seg scrollrow ntab sh-mode" role="group" aria-label="Card style">'+[['dark','Dark',ICO.moon],['light','Light',ICO.sun]].map(([k,n,ic])=>'<button type="button" data-shmode="'+k+'" aria-pressed="'+(CARD_STYLE.mode===k)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
      '<div class="shcols" role="group" aria-label="Card colours">'+shSwatches(doc)+'</div></div>'+
      '<div class="sh-acts"><button type="button" class="btn sh-go" data-sh="img">'+lIc('share')+'<span>Share image</span></button><button type="button" class="ib sh-save" data-sh="imgsave" aria-label="Save the image" title="Save the image">'+lIc('dl')+'</button></div>':'')+
-   '<h3 class="s3-lbl">Send to</h3><div class="s3-send">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="s3-app" style="--ac:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span>'+n+'</span></button>').join('')+'</div>'+
+   '<h3 class="s3-lbl">Send to</h3><div class="s3-send">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="s3-app" style="--ac:'+c+'">'+SXI[d]+'</span><span>'+n+'</span></button>').join('')+'</div>'+
    '<h3 class="s3-lbl">Save as</h3><div class="s3-fmt">'+
    '<button type="button" data-sh="pdf"><span class="s3-fi">'+ico('file','#B5533C')+'<span class="sh-pdfpv" aria-hidden="true"></span></span><span>PDF</span></button>'+
    '<button type="button" data-sh="copy"><span class="s3-fi">'+ico('copy','#C9964A')+'</span><span>Copy text</span></button>'+
@@ -6969,8 +7001,8 @@ function goLink(e){const b=e.target.closest('[data-go-p],[data-go-v],[data-go-k]
   if(b.dataset.goV){openVariety(b.dataset.goV);return true}
   if(d.open)d.close();if(b.dataset.goP)openProcess(b.dataset.goP);else if(b.dataset.goK)openWord(b.dataset.goK);else showTab(b.dataset.goT,false,true);return true}
 function openProcess(k){if(!PROCESSES[k])return;showTab('process');if(!inSel(PC,PROCESSES[k].cat)){PC=[];renderProcesses()}
-  requestAnimationFrame(()=>{const c=$('pc-'+k);if(!c)return;flashTo(c)})}
-// Scroll to a card and flash it. Cards further up can still change size as they render, so check again once the page settles.
+  const c=$('pc-'+k);if(c)flashTo(c)}
+// Scroll to a card and flash it, in the tap itself: scrolled a frame later, the page sliding away was carried off the screen. Cards further up can still change size as they render, so check again once the page settles.
 function flashTo(c){replay(c,'flash');c.scrollIntoView({block:'center'});setTimeout(()=>{const r=c.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)c.scrollIntoView({block:'center'})},400)}
 function renderWords(){
   ltSync('wlt',{on:WC.length>0,filter:selName(WC,k=>GCAT[k][0],'All words')});
@@ -7007,8 +7039,7 @@ $('wsearch').oninput=e=>{WQ=e.target.value;soon(renderWords)};
 $('wlt-f').onclick=()=>pickOne('Filter coffee words','word',[['all','All words']].concat(Object.entries(GCAT).map(([k,[n]])=>[k,n])),()=>WC,v=>{WC=v},renderWords,()=>GLOSSARY.filter(g=>inSel(WC,g[1])).length);
 // Open the Coffee words section on one word, expanded.
 function openWord(t){const g=GBY[t];if(!g)return;showTab('words');WC=[];WQ='';$('wsearch').value='';renderWords();
-  requestAnimationFrame(()=>{const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;wRel(c);c.classList.add('open');c.setAttribute('aria-expanded','true');
-    flashTo(c)})}
+  const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;wRel(c);c.classList.add('open');c.setAttribute('aria-expanded','true');flashTo(c)}
 // Coffee words, From seed to cup and the flavour wheel share as designed cards (and PDFs of them), like the story of
 // coffee: terms in bold over their meaning, the steps on a line of dots, the flavour families with their colours.
 // The lists stay for the text versions.
@@ -7051,7 +7082,7 @@ $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.
 // A path card: its name, steps, taste, and the processes on it.
 function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
   return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-h"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b></span><small>'+esc(b.s)+'</small><em><i aria-hidden="true">'+SXI.drop+'</i>'+esc(b.d)+'</em>'+
-    '<span class="fb2-f"><span class="fb2-n"><i aria-hidden="true">'+SXI.flask+'</i><span class="p2-dt"><b>'+(ks.length===1?'1 process':ks.length+' processes')+'</b><small>Open to see them</small></span></span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
+    '<span class="fb2-f"><span class="fb2-n"><i aria-hidden="true">'+SXI.flask+'</i><span class="p2-dt"><b>'+(ks.length===1?'1 process':ks.length+' processes')+'</b></span></span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
@@ -7094,17 +7125,16 @@ const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><s
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
 // A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes
 // (each note with the wheel's petal in its flavour family's colour), and an arrow; a tap opens the process.
-const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',barrelaged:'M7 4h10c1.6 2.6 1.6 13.4 0 16H7C5.4 17.4 5.4 6.6 7 4z M6.2 9h11.6 M6.2 15h11.6',
-  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',washed:'drop',honey:'sun',natural:'cherry',wethulled:'cog',anaerobic:'flask',extended:'hourglass',thermalshock:'flame',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
-const fxPath=ic=>/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]||ICO.flask);
+const FX_MI={monsooned:'rain',barrelaged:'barrel',
+  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',washed:'drop',honey:'sun',natural:'cherry',wethulled:'cog',anaerobic:'flask',extended:'hourglass',thermalshock:'flame',co2decaf:'bubbles',mcdecaf:'flask'};
 // One tile: a process (tappable, with an arrow) or a group of them (a heading tile, no arrow).
 const fxTile=n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';const K=!P&&n.kids&&n.kids.map(k=>PROCESSES[k.p]).find(Boolean),c=P?PCOL[P.cat]:K?PCOL[K.cat]:'#8A5A3B',name=P?P.name.replace(/\s*\(.*$/,''):n.g,line=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s||'');
-  const body='<span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||(P?'flask':/ingredient/i.test(n.g||'')?'leaf':'flask'))+'"/></svg></span>'+
+  const body='<span class="fx-mi" aria-hidden="true">'+SXI[FX_MI[n.p]||(!P&&/ingredient/i.test(n.g||'')?'leaf':'flask')]+'</span>'+
     '<span class="fx-mx"><b>'+esc(name)+'</b>'+(line?'<small>'+esc(line)+'</small>':'')+
     (P&&P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(bbReady(()=>tnColor)?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>';
   return P?'<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+c+'">'+body+FX_AR+'</button>':'<div class="fx-mt grp" style="--c:'+c+'">'+body+'</div>'};
 // A variation under its process: a slim row (a small disc in its colour, the name, what changes, an arrow).
-const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||'flask')+'"/></svg></span>'+
+const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true">'+SXI[FX_MI[n.p]||'flask']+'</span>'+
   '<span class="fx-vx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b>'+(n.r?'<small>'+esc(n.r)+'</small>':'')+'</span>'+FX_AR+'</button>'};
 const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>fxTile(n)+(n.kids&&n.kids.length?'<div class="fx-vars"><small>'+(n.kids.length===1?'One variation':'Variations')+'</small>'+n.kids.map(fxVar).join('')+'</div>':'')).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
@@ -7256,7 +7286,12 @@ function watchTitle(id,atTop){const ab=$('appbar');if(!ab)return;if(TIO&&TIO_T)T
 // The shell's writes come first and its one measurement (where the page title sits) last, so a tab switch lays the
 // page out once. top: scroll to the top first (a tab switch), so the title is measured where it will be.
 // The back button pops in when there's somewhere to go back to and shrinks away when there isn't (it used to vanish).
-function setBack(on){const b=$('ab-back');if(!b)return;clearTimeout(b._t);if(on){b.classList.remove('out');b.hidden=false;return}if(b.hidden)return;
+function setBack(on){const b=$('ab-back');if(!b||b.hidden===!on)return;clearTimeout(b._t);
+  // The profile button makes room for it, or takes its place back, at the pace of the page.
+  // Your greeting tucks away behind your picture on the way in (.tuck keeps it there until it has) and is uncovered on the way back.
+  const me=$('ab-me'),clip=['inset(0 calc(100% - 54px) 0 0 round 99px)','inset(-20px round 99px)'];me.classList.toggle('tuck',on&&!RM());
+  if(!RM()){const a=onDrawn(me.animate({transform:['translateX('+(on?-60:60)+'px)','none'],clipPath:on?clip.reverse():clip},{duration:360,easing:EASE_IN}));if(on)a.onfinish=a.oncancel=()=>me.classList.remove('tuck')}
+  if(on){b.classList.remove('out');b.hidden=false;return}
   // Gone at once (it used to fade for 160 ms, and the greeting that takes its place waited for it).
   b.hidden=true;b.classList.remove('out')}
 function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-title').textContent=TABNAMES[id]||'Brew Bench';requestAnimationFrame(fitTitle);setBack(NAVD>=1||!!(BNGROUP[id]&&BNGROUP[id]!==id));{const hw=document.querySelector('.herowrap');if(hw&&hw.classList.contains('on')!==(id==='dial'))hw.classList.toggle('on',id==='dial')}
@@ -7311,7 +7346,7 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   flag:w(F('M4.8 2.8h2v18.7h-2z')+F('M6.8 3.8h12l-2.6 4.6 2.6 4.6h-12z')+Lt('M6.8 3.8h6v9.2h-6z',.2)),
   info:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+Xf('M10.7 10.2h2.6v7.3h-2.6z')+Xf('M12 5.6a1.6 1.6 0 1 0 .01 0z')),
   trash:w(F('M5 7h14l-1.2 12.8a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z')+Lt('M5 7h7v14.6H8.2a2 2 0 0 1-2-1.8z',.2)+F('M3.5 4.4h17v2.2h-17z')+F('M9.5 2.4h5v2h-5z')+X('M10 10.5v7.5 M14 10.5v7.5',1.5)),
-  sliders:w(S('M3.5 7.5h17 M3.5 16.5h17',2)+F('M8.5 4.4a3.1 3.1 0 1 0 .01 0z')+F('M15.5 13.4a3.1 3.1 0 1 0 .01 0z')+Xf('M8.5 6.3a1.2 1.2 0 1 0 .01 0z M15.5 15.3a1.2 1.2 0 1 0 .01 0z',.9)),
+  sliders:w(F('M3.4 6.3h17.2a1.2 1.2 0 0 1 0 2.4H3.4a1.2 1.2 0 0 1 0-2.4z M3.4 15.3h17.2a1.2 1.2 0 0 1 0 2.4H3.4a1.2 1.2 0 0 1 0-2.4z')+F('M8.5 4.4a3.1 3.1 0 1 0 .01 0z')+F('M15.5 13.4a3.1 3.1 0 1 0 .01 0z')+Xf('M8.5 6.3a1.2 1.2 0 1 0 .01 0z M15.5 15.3a1.2 1.2 0 1 0 .01 0z',.9)),
   motion:w(F('M4.2 5.8h10a1.7 1.7 0 0 1 0 3.4h-10a1.7 1.7 0 0 1 0-3.4z')+F('M7.5 10.3h12.3a1.7 1.7 0 0 1 0 3.4H7.5a1.7 1.7 0 0 1 0-3.4z',.7)+F('M4.2 14.8h7.3a1.7 1.7 0 0 1 0 3.4H4.2a1.7 1.7 0 0 1 0-3.4z',.45)),
   palette:w(F('M12 2.8c5.2 0 9.2 3.6 9.2 8.1 0 3-2.3 4.5-4.6 4.5h-1.9a1.8 1.8 0 0 0-1.3 3.1c1 1 .3 2.7-1.4 2.7C6.8 21.2 2.8 17 2.8 12S6.8 2.8 12 2.8z')+Lt('M12 2.8C6.8 2.8 2.8 7 2.8 12s4 9.2 9.2 9.2z',.18)+Xf('M7.3 10.1a1.5 1.5 0 1 0 .01 0z M10.8 6.4a1.5 1.5 0 1 0 .01 0z M15.6 7.2a1.5 1.5 0 1 0 .01 0z M7.8 14.7a1.5 1.5 0 1 0 .01 0z')),
   download:w(F('M3 14h5l1.5 2.6h5L16 14h5v5.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 19.2z')+Lt('M3 14h5l1.5 2.6H12v4.8H5.2A2.2 2.2 0 0 1 3 19.2z',.2)+F('M10.7 2.8h2.6v6.6h3.2L12 14.2 7.5 9.4h3.2z')),
@@ -7372,6 +7407,34 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   target:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z',.35)+F('M12 6.5a5.5 5.5 0 1 0 .01 0z',.7)+F('M12 10a2 2 0 1 0 .01 0z')),
   outward:w(F('M12 9a3 3 0 1 0 .01 0z')+S('M12 5V2.8 M12 19v2.2 M5 12H2.8 M19 12h2.2 M7 7L5.4 5.4 M17 17l1.6 1.6 M17 7l1.6-1.6 M7 17l-1.6 1.6',2)+F('M12 2l-1.8 2.4h3.6z M12 22l1.8-2.4h-3.6z M2 12l2.4 1.8v-3.6z M22 12l-2.4-1.8v3.6z')),
   check:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M7.5 12.3l3 3 6-6.3',2.4,1)),
+  // The steps of a recipe, and what the share, journey, top 5 and add menus were missing.
+  pour:w(F('M5.9 11h8.2l1 8.2a1.5 1.5 0 0 1-1.5 1.7H6.4a1.5 1.5 0 0 1-1.5-1.7z M7.4 7.6h5.2v2.4H7.4z')+Lt('M5.9 11H10v9.9H6.4a1.5 1.5 0 0 1-1.5-1.7z',.2)+S('M14.4 14.2c2.8-.4 3.7-2.8 4.8-5.6l1.6-.6 M5 13.4c-2.3-.1-2.5 3.4-.6 3.8',1.9)),
+  stir:w('<g transform="rotate(45 13 10)">'+F('M13 .6c2.1 0 3.4 2 3.4 4.4s-1.3 4.2-3.4 4.2-3.4-1.8-3.4-4.2S10.9.6 13 .6z')+F('M11.9 8.6h2.2v10.2a1.1 1.1 0 0 1-2.2 0z')+'</g>'+S('M4 20.6c3.2 1.5 7.4 1.5 10.6 0',2.2)),
+  valve:w(F('M8.3 2.8h7.4a1.1 1.1 0 0 1 0 2.2h-2.5v2.2h-2.4V5H8.3a1.1 1.1 0 0 1 0-2.2z M6 7.2h12a1.2 1.2 0 0 1 1.2 1.2v3.2a1.2 1.2 0 0 1-1.2 1.2H6a1.2 1.2 0 0 1-1.2-1.2V8.4A1.2 1.2 0 0 1 6 7.2z M10.3 12.8h3.4v2.4h-3.4z')+F('M12 16.4c1.3 1.6 2.1 2.5 2.1 3.5a2.1 2.1 0 0 1-4.2 0c0-1 .8-1.9 2.1-3.5z')),
+  press:w(F('M7.6 2.5h8.8a1.1 1.1 0 0 1 0 2.2h-3.3v4.6h-2.2V4.7H7.6a1.1 1.1 0 0 1 0-2.2z')+F('M6 10.3h12l-1.2 9.6a1.7 1.7 0 0 1-1.7 1.5H8.9a1.7 1.7 0 0 1-1.7-1.5z')+Lt('M6 10.3h6v11.1H8.9a1.7 1.7 0 0 1-1.7-1.5z',.2)),
+  gift:w(F('M4 11.9h16v7.4a1.7 1.7 0 0 1-1.7 1.7H5.7A1.7 1.7 0 0 1 4 19.3z M3.5 7h17a.8.8 0 0 1 .8.8v3H2.7v-3a.8.8 0 0 1 .8-.8z')+Xf('M10.9 7h2.2v14h-2.2z',.75)+S('M12 6.6C10.8 3.5 7.2 2.5 7 4.5c-.1 1.7 2.6 2.1 5 2.1 2.4 0 5.1-.4 5-2.1-.2-2-3.8-1-5 2.1z',1.9)),
+  route:w(F('M5.2 14.1a3.4 3.4 0 1 0 .01 0z M18.8 3a3.4 3.4 0 1 0 .01 0z')+S('M8.4 17.5h4.9a3 3 0 0 0 0-6h-2.6a3 3 0 0 1 0-5.1h4.9',2.3)),
+  podium:w(F('M2.8 14.5H9V21H2.8z',.6)+F('M9 10.2h6V21H9z')+F('M15 16.2h6.2V21H15z',.6)+F('M12 1.9l1.15 2.35 2.55.35-1.85 1.8.45 2.55L12 7.75 9.7 8.95l.45-2.55L8.3 4.6l2.55-.35z')),
+  ribbon:w(F('M8.2 13.6 6 21.4l3.3-1.5 2.1 2.6 1.4-6.7z M15.8 13.6l2.2 7.8-3.3-1.5-2.1 2.6-1.4-6.7z',.65)+F('M12 2.3a6.9 6.9 0 1 0 .01 0z')+Xf('M12 5.2l1.25 2.5 2.75.4-2 1.9.5 2.7L12 11.4l-2.5 1.3.5-2.7-2-1.9 2.75-.4z',.95)),
+  voice:w(F('M4.3 8.2h3.9l4.3-3.6a.9.9 0 0 1 1.5.7v13.4a.9.9 0 0 1-1.5.7l-4.3-3.6H4.3a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1z')+S('M16.8 9.3a4 4 0 0 1 0 5.4 M19.2 6.7a7.7 7.7 0 0 1 0 10.6',2)),
+  buzz:w(F('M8.4 2.8h7.2A1.4 1.4 0 0 1 17 4.2v15.6a1.4 1.4 0 0 1-1.4 1.4H8.4A1.4 1.4 0 0 1 7 19.8V4.2a1.4 1.4 0 0 1 1.4-1.4z')+Xf('M8.7 5.2h6.6v11.2H8.7z',.4)+S('M3.6 8.5v7 M20.4 8.5v7',2)),
+  whatsapp:w(F('M12.1 2.8a9.1 9.1 0 0 0-7.9 13.6L2.9 21.2l4.9-1.3A9.1 9.1 0 1 0 12.1 2.8z')+Xf('M9.1 7.2l1.3 2.2-.9 1.2c.7 1.4 1.7 2.4 3.1 3.1l1.2-.9 2.2 1.3c-.2 1.4-1.3 2.2-2.5 2-3.2-.5-5.8-3.1-6.3-6.3-.2-1.2.6-2.4 1.9-2.6z',1)),
+  telegram:w(F('M20.9 3.5 3 10.5c-.8.3-.8 1.3.1 1.5l4.6 1.4 1.8 5.5c.2.7 1.1.9 1.6.3l2.5-2.8 4.7 3.4c.6.4 1.4.1 1.5-.6l2.5-14.5c.1-.9-.6-1.5-1.4-1.2z')+X('M8.2 13.2 17.6 7.3l-6.9 7.3',1.4,.95)),
+  sms:w(F('M5 3.6h14a2.2 2.2 0 0 1 2.2 2.2v9.2a2.2 2.2 0 0 1-2.2 2.2h-8.2L6 21.2v-4H5A2.2 2.2 0 0 1 2.8 15V5.8A2.2 2.2 0 0 1 5 3.6z')+Xf('M8 9.2a1.3 1.3 0 1 0 .01 0z M12 9.2a1.3 1.3 0 1 0 .01 0z M16 9.2a1.3 1.3 0 1 0 .01 0z',.95)),
+  email:w(F('M4.2 4.8h15.6a1.8 1.8 0 0 1 1.8 1.8v10.8a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.6a1.8 1.8 0 0 1 1.8-1.8z')+X('M4.4 7.4 12 13l7.6-5.6',1.7,.95)),
+  choc:w(F('M6.6 2.5h10.8A1.6 1.6 0 0 1 19 4.1v15.8a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19.9V4.1a1.6 1.6 0 0 1 1.6-1.6z')+Lt('M6.6 2.5H12v19H6.6A1.6 1.6 0 0 1 5 19.9V4.1a1.6 1.6 0 0 1 1.6-1.6z',.2)+X('M5 8.8h14 M5 15.2h14 M12 2.5v19',1.5,.9)),
+  bird:w(F('M3.3 16.6c3.4-.1 6-2.3 6.9-5.8C11.2 6.5 13.9 4.2 17 4.7c1.5.2 2.6 1 3.1 2.2l2.1.7-2.1 1.3c.2 6.6-5.1 11.7-12.2 11.3-1.7-.1-3.2-.5-4.2-1 1.7-.4 2.9-1.1 3.5-2-1.4.2-2.8 0-3.9-.6z')+Lt('M12.3 11c.9 3-.2 5.3-2.7 6.8 3.9.3 6.5-2.5 6.2-6.2z',.3)+Xf('M16.7 6.7a1 1 0 1 0 .01 0z',.95)),
+  archive:w(F('M4.2 3.8h15.6a1.2 1.2 0 0 1 1.2 1.2v3.2H3V5a1.2 1.2 0 0 1 1.2-1.2z')+F('M4.2 9.6h15.6v9.2a1.7 1.7 0 0 1-1.7 1.7H5.9a1.7 1.7 0 0 1-1.7-1.7z',.8)+Xf('M9.5 12.3h5v2h-5z')),
+  shield:w(F('M12 2.5l7.8 2.9v6c0 5-3.3 8.7-7.8 10.1-4.5-1.4-7.8-5.1-7.8-10.1v-6z')+Lt('M12 2.5v19c-4.5-1.4-7.8-5.1-7.8-10.1v-6z',.2)+X('M8.4 12.1l2.5 2.5 4.7-5',2,.95)),
+  doc:w(F('M6.5 2.5h7l5 5v12.4a1.6 1.6 0 0 1-1.6 1.6H6.5a1.6 1.6 0 0 1-1.6-1.6V4.1a1.6 1.6 0 0 1 1.6-1.6z')+Xf('M13.5 2.5l5 5h-5z',.5)+X('M8.3 12.5h7 M8.3 16h4.6',1.7,.95)),
+  copy:w(F('M9.8 8h9a1.7 1.7 0 0 1 1.7 1.7v9.6a1.7 1.7 0 0 1-1.7 1.7h-9a1.7 1.7 0 0 1-1.7-1.7V9.7A1.7 1.7 0 0 1 9.8 8z')+F('M5.2 3h9a1.7 1.7 0 0 1 1.7 1.7v1.5H9.3a3 3 0 0 0-3 3v6.8H5.2a1.7 1.7 0 0 1-1.7-1.7V4.7A1.7 1.7 0 0 1 5.2 3z',.55)),
+  advbox:w(F('M5.5 3.5h13A2.5 2.5 0 0 1 21 6v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6a2.5 2.5 0 0 1 2.5-2.5z')+X('M3.5 9.3h17 M3.5 14.8h17 M9 4v16 M15 4v16',1.5,.85)),
+  ties:w(F('M7.5 2.5l5 5.5H9.3v8H5.7V8H2.5z')+F('M16.5 21.5l-5-5.5h3.2V8h3.6v8h3.2z')),
+  up:w(F('M12 3.5l7.5 7.5h-5v9.5h-5V11h-5z')),
+  rows:w(F('M3.5 4.5H16a1.5 1.5 0 0 1 0 3H3.5a1.5 1.5 0 0 1 0-3z')+F('M3.5 10.5h17a1.5 1.5 0 0 1 0 3h-17a1.5 1.5 0 0 1 0-3z',.8)+F('M3.5 16.5H11a1.5 1.5 0 0 1 0 3H3.5a1.5 1.5 0 0 1 0-3z',.6)),
+  rain:w(F('M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8.5a3.3 3.3 0 0 1 0 6.5z')+S('M8.6 17.6l-1 2.6 M12.6 17.6l-1 2.6 M16.6 17.6l-1 2.6',2)),
+  barrel:w(F('M7 3.2h10c2.1 3 2.1 14.6 0 17.6H7C4.9 17.8 4.9 6.2 7 3.2z')+Lt('M7 3.2h5v17.6H7C4.9 17.8 4.9 6.2 7 3.2z',.2)+X('M5.8 8.3h12.4 M5.8 15.7h12.4',1.7,.9)),
+  bubbles:w(F('M8.8 11.2a4.7 4.7 0 1 0 .01 0z')+F('M15.6 3a3.7 3.7 0 1 0 .01 0z',.8)+F('M17.7 13.5a2.5 2.5 0 1 0 .01 0z',.6)),
   sun:w(F('M12 7a5 5 0 1 0 .01 0z')+Lt('M12 7a5 5 0 0 0 0 10z',.2)+S('M12 2v2.4 M12 19.6V22 M2 12h2.4 M19.6 12H22 M4.9 4.9l1.7 1.7 M17.4 17.4l1.7 1.7 M4.9 19.1l1.7-1.7 M17.4 6.6l1.7-1.7',2))}})();
 // Two more solid pictures in the same style: upload (a tray with the arrow going up) and a die.
 SXI.upload='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h5l1.5 2.6h5L16 14h5v5.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 19.2z" fill="currentColor"/><path d="M3 14h5l1.5 2.6H12v4.8H5.2A2.2 2.2 0 0 1 3 19.2z" style="fill:var(--icl,#fff)" fill-opacity=".2"/><path d="M10.7 13V7.6H7.5L12 2.8l4.5 4.8h-3.2V13z" fill="currentColor"/></svg>';
@@ -7382,8 +7445,8 @@ SXI.dice='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 
 try{if(typeof GXI==='object'&&GXI.cmp)SXI.compare=GXI.cmp.replace('<svg ','<svg class="sxi" ')}catch(e){}
 const SX_D=(()=>{const m=new Map(),n=d=>String(d||'').replace(/\s+/g,' ').trim(),put=(d,k)=>{if(d&&SXI[k])m.set(n(d),k)};
   const L=typeof LI==='object'?LI:{},I=typeof ICO==='object'?ICO:{};
-  [['share','share'],['mark','bookmark'],['del','trash'],['dl','download'],['ul','upload'],['dice','dice'],['edit','pencil'],['bulb','bulb'],['book','book'],['cam','camera'],['phone','phone'],['reset','repeat']].forEach(([k,x])=>put(L[k],x));
-  [['info','info'],['wheel','wheel'],['hourglass','hourglass'],['trophy','trophy'],['phone','phone'],['bulb','bulb']].forEach(([k,x])=>put(I[k],x));
+  [['share','share'],['mark','bookmark'],['del','trash'],['dl','download'],['ul','upload'],['dice','dice'],['edit','pencil'],['bulb','bulb'],['book','book'],['cam','camera'],['phone','phone'],['reset','repeat'],['log','clipboard'],['gift','gift'],['arch','archive'],['bkup','shield']].forEach(([k,x])=>put(L[k],x));
+  [['info','info'],['wheel','wheel'],['hourglass','hourglass'],['trophy','trophy'],['phone','phone'],['bulb','bulb'],['book','book'],['moon','moon'],['sun','sun']].forEach(([k,x])=>put(I[k],x));
   [['M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5','share'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5.2 M12 7.8h.01','info'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','info'],
    ['M4 7h9M17 7h3M4 17h3M11 17h9','sliders'],['M4 7h9M17 7h3M4 17h3M11 17h9 M15 5v4 M9 15v4','sliders'],['M4 7h11M4 12h8M4 17h5M18 6v12M15 15l3 3 3-3','sortd'],
    ['M8 4h8v5a4 4 0 0 1-8 0z M8 5.5H5.5a2.5 2.5 0 0 0 2.6 4 M16 5.5h2.5a2.5 2.5 0 0 1-2.6 4 M12 13v4 M8.5 20.5h7 M9.5 17h5l1 3.5h-7z','trophy'],
@@ -7393,7 +7456,16 @@ const SX_D=(()=>{const m=new Map(),n=d=>String(d||'').replace(/\s+/g,' ').trim()
    ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2','wheel'],
    ['M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7','people'],['M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6','trophy'],
    ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8','gauge'],['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M3.5 12h17 M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z','globe'],
-   ['M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4','calendar'],['M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','bag'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17','wheel'],['M9 4H5v16h4 M15 4h4v16h-4 M12 2v20','compare'],['M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.3 15h9.4','flask']].forEach(([d,k])=>put(d,k));
+   ['M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4','calendar'],['M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','bag'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17','wheel'],['M9 4H5v16h4 M15 4h4v16h-4 M12 2v20','compare'],
+   ['M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z','cup'],['M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5','store'],['M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z','pin'],
+   ['M12 7v5l3 2 M12 3a9 9 0 1 0 9 9 M21 4v5h-5','clock'],['M12 7v5l3 2 M12 3a9 9 0 1 1-9 9 M3 4v5h5','hourglass'],['M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z','star'],
+   ['M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12','trash'],['M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5','trash'],['M5 6h14 M5 10.5h14 M5 15h9 M5 19.5h6','clipboard'],
+   ['M3.5 9c2.8-2.6 5.7 2.6 8.5 0s5.7 2.6 8.5 0 M3.5 15c2.8-2.6 5.7 2.6 8.5 0s5.7 2.6 8.5 0','swirl'],['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5','sun'],
+   ['M6 3h8l4 4v14H6z M14 3v4h4 M9 13h6 M9 17h4','doc'],['M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M12 12v6','doc'],['M9 9h11v11H9z M5 15H4V4h11v1','copy'],
+   ['M5 4h14l-5 8v6h-4v-6z M9 20h6','dripper'],['M4 5h16l-6 8v4h-4v-4z','dripper'],['M5 5h14l-2.5 14h-9z M9.2 5l.9 14 M14.8 5l-.9 14','funnel'],['M12 3c3.5 4.5 6 7.7 6 10.5a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 3z','drop'],
+   ['M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z','wrench'],['M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z','bulb'],
+   ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z','target'],['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','globe'],
+   ['M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.3 15h9.4','flask']].forEach(([d,k])=>put(d,k));
   if(L.timer)put(L.timer,'stopwatch');if(L.bag)put(L.bag,'bag');return {get:d=>m.get(n(d))}})();
 function sxSwap1(s){const p=s.firstElementChild;if(!p||p.tagName.toLowerCase()!=='path'||s.closest('.pgraph,.tm-ring,.brew-art,.gp-art,.knob'))return;const k=SX_D.get(p.getAttribute('d'));if(!k)return;
   const t=document.createElement('template');t.innerHTML=SXI[k];const n=t.content.firstElementChild;const cl=s.getAttribute('class');if(cl)n.setAttribute('class','sxi '+cl);
@@ -7491,7 +7563,8 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // A change of look (light/dark, season, accent, vibe) cross-fades from the old colours to the new instead of snapping (the owner wants it).
 // Each button on the page would start a colour change of its own (31 of them on Settings), which themeSwap then ends at once: starting and
 // ending them took longer than the fade. For the fade they keep only their movement.
-function lookSwap(fn){const go=()=>{const l=[...curSec().querySelectorAll('button')].filter(b=>!b.style.transitionProperty);l.forEach(b=>{b.style.transitionProperty='transform,translate,scale'});
+let noMove=()=>{}; // ends the shared movement (below) for this tap: what follows has its own
+function lookSwap(fn){noMove();const go=()=>{const l=[...curSec().querySelectorAll('button')].filter(b=>!b.style.transitionProperty);l.forEach(b=>{b.style.transitionProperty='transform,translate,scale'});
     setTimeout(()=>l.forEach(b=>b.style.removeProperty('transition-property')),450);fn()};
   if(RM()||document.hidden||!document.startViewTransition||anyOpen()){go();return}try{document.startViewTransition(go)}catch(e){go()}}
 // The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
@@ -7613,7 +7686,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // A reminder tile: its picture big at the top, its title with its switch, and its time (or a tag) under them.
   const remT=(icon,c,title,sw,below)=>'<div class="st-rem" style="--rc:'+c+'"><span class="st-rem-i">'+(SXI[icon]||svgI(ICO[icon]))+'</span><div class="sl"><span class="mt"><b>'+title+'</b></span>'+sw+'</div>'+(below?'<div class="st-rem-b">'+below+'</div>':'')+'</div>';
   // A row that opens a page on the website.
-  const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('open')+'</i></span></a>';
+  const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></span></a>';
   const qt=(k,n,d)=>[SXI[{gear:'cog',log:'pencil',guide:'book'}[k]]||svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
   // The top, as a wallet's: one dark panel with you (your face, the greeting and your name, to your profile), your cups
   // as the big figure, Gear, Brew log and Guide as round buttons under it, and your coffees and trophies as two tiles.
@@ -7667,9 +7740,9 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
       // A redraw keeps each strip where you'd scrolled it (picking Seasons sent the Vibe strip back to its start).
       si.querySelectorAll(q).forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i]})}}
   seg('st-mode',[['light',SPK(SXI.sun,'Light')],['dark',SPK(SXI.moon,'Dark')],['auto',SPK(SXI.half,'Auto')]],()=>t,v=>lookSwap(()=>setMode(v)));
-  seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
+  seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>lookSwap(()=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
     // New text size: the strip you tapped stays under your finger, and every strip highlight is measured again.
-    scrollBy(0,st.getBoundingClientRect().top-y0);document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
+    scrollBy(0,st.getBoundingClientRect().top-y0);document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))}));
   $('st-rtime')&&($('st-rtime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){REMIND.t=e.target.value;save('bb-remind',REMIND);await scheduleReminders();toast('Your coffee of the day arrives at '+REMIND.t)}});
   $('st-ltime')&&($('st-ltime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){LEARN.t=e.target.value;save('bb-learn',LEARN);await scheduleFacts();toast('Your coffee fact arrives at '+LEARN.t)}});
   if($('st-season'))seg('st-season',[['auto',SPK(SXI.half,'Auto')],...SEASONS.map(k=>[k,SPK({winter:SXI.snow,spring:SXI.flower,summer:SXI.sun,autumn:SXI.leaf}[k]||ICO.leaf,k.replace(/^./,c=>c.toUpperCase()))])],()=>SEASONS.includes(UI.season)?UI.season:'auto',v=>lookSwap(()=>{UI.season=v;saveUI();applyUI();renderSettings(1);if(window.renderBeanHero)try{renderBeanHero()}catch(e){}}));
@@ -7708,7 +7781,7 @@ for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{
 // The highlight behind the current nav button glides to the next one.
 // Every part of the bundled fonts is read in at start-up (each covers some letters and signs). One read in later, when a
 // sheet first showed a sign from it, made the browser lay out every bit of text in the app again: ~70 ms on a phone.
-try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
+try{if(document.fonts)for(const f of document.fonts)if(/Inter|Albert/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
 // A tap on the bar answers at once: its button lights up and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
 let NAV_R=0,NAV_T=0;
@@ -7723,7 +7796,7 @@ function gsResults(q){const f=fold(q.trim());if(f.length<2)return[];const rank=(
   if(window.BEANS_OK)take('Roasteries',roasteries().map(r=>({n:r.name,s:r.list.length+' coffee'+(r.list.length===1?'':'s'),ic:'store',go:()=>openRoaster(r.name)})));
   // Your brews: by coffee, notes or settings; a tap shows the log filtered to that coffee.
   take('Your brews',LOG.filter(l=>l&&(l.coffee||l.notes)).slice(0,400).map(l=>({n:l.coffee||String(l.notes).slice(0,40),s:[fmtDate(l),String(l.settings||'').split(',')[0]].filter(Boolean).join(' · '),m:(l.notes||'')+' '+(l.settings||''),ic:'log',tab:1,
-    go:()=>{showTab('log');LF.q=l.coffee||'';const qi=$('lf-q');if(qi)qi.value=LF.q;renderLogList();setTimeout(()=>{const x=$('l-list');if(x)x.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})},120)}})));
+    go:()=>{showTab('log');LF.q=l.coffee||'';const qi=$('lf-q');if(qi)qi.value=LF.q;renderLogList();$('l-list').scrollIntoView({block:'start'})}})));
   take('Recipes',RECIPES.map((r,i)=>({n:r.name,s:[(BREWERS[r.b]||{}).name,r.by].filter(Boolean).join(' · '),m:(r.by||'')+' '+((BREWERS[r.b]||{}).name||''),ic:'cup',go:()=>openRecipe(i)})));
   take('Origins',Object.entries(ALLO()).map(([k,o])=>({n:o.name,s:(REG[o.reg]||{}).name||'',m:(o.subs||[]).join(' '),fl:flagOf(k),tab:1,go:()=>{showTab('map');selectOrigin(k,true)}})));
   take('Varieties',V.map(v=>({n:v.name,s:(FAM[v.fam]||{}).name||'',m:(v.notes||[]).join(' '),ic:'leaf',go:()=>openVariety(v.id)})));
@@ -7750,8 +7823,8 @@ function openSearchNow(){const d=$('vd');delete d.dataset.bean;let G=[];
   $('gs-q').oninput=redraw;$('gs-res').onclick=e=>{const c=e.target.closest('[data-gq]');if(c){$('gs-q').value=c.dataset.gq;redraw();$('gs-q').focus();return}
     if(e.target.closest('[data-gsclr]')){try{localStorage.removeItem(GS_K)}catch(x){}redraw();return}
     const gb=e.target.closest('[data-gb]');if(gb){openBean(gb.dataset.gb);return}
-    const gt=e.target.closest('[data-gt]');if(gt){d.close();setTimeout(()=>showTab(gt.dataset.gt),60);return}
-    const b=e.target.closest('[data-gs]');if(!b)return;const x=G.flatMap(g=>g[1])[+b.dataset.gs];if(!x)return;remember($('gs-q').value);if(x.tab){d.close();setTimeout(x.go,60)}else x.go()};
+    const gt=e.target.closest('[data-gt]');if(gt){d.close();showTab(gt.dataset.gt);return}
+    const b=e.target.closest('[data-gs]');if(!b)return;const x=G.flatMap(g=>g[1])[+b.dataset.gs];if(!x)return;remember($('gs-q').value);if(x.tab){d.close();x.go()}else x.go()};
   redraw();
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0;setTimeout(()=>{const i=$('gs-q');if(i)i.focus()},MQ('(pointer: coarse)')?350:60)}
 $('ab-search').onclick=openSearch;
@@ -8156,49 +8229,89 @@ function openSpeed(){const d=$('vd');
   showDlg(d);d.scrollTop=0}
 {let n=0,t0=0;document.querySelector('#settings > h2').addEventListener('click',()=>{const now=Date.now();if(now-t0>3000)n=0;t0=now;if(++n>=5){n=0;openSpeed()}})}
 
-// When a tab or a choice inside a page changes what the page shows (the Brew log's Overview / History / Friends, Gear's
-// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in where it's a small part of the
-// screen: a short rise, the blocks one after another, solid from the first frame. A whole section is simply there (SMALLMOVE). One rule for every section rather than each switch on its own, so none is left snapping.
-// Sheets, pages and the views that already have their own entrance aren't touched; Reduce motion turns it off.
-{const TAB='[role="group"] button,.seg button,.ntab button,[data-lt],[data-gtab],[data-bv],[role="tab"],[data-z="rand"]';
-  const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  // The blocks of a page, looking inside the one that holds the tapped control (the tabs often share a box with what they
-  // switch: taken whole, that box was skipped and the new content snapped in).
-  const blocks=(root,btn)=>{const out=[],bar=btn.closest('.seg,[role="group"],[role="tablist"],.ntab,.lf-top')||btn;
-    const walk=(p,d)=>{for(const e of p.children){if(/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName)||e===bar)continue;if(e.contains(bar)){if(d<4)walk(e,d+1);continue}out.push(e)}};walk(root,0);return out};
-  document.addEventListener('click',e=>{if(RM())return;const btn=e.target.closest(TAB);if(!btn||btn.closest('.bottomnav,#bg-views,.vd-head'))return;
-    const root=btn.closest('.vd-body')||btn.closest('main section');if(!root||!root.isConnected)return;
-    const before=new Map(blocks(root,btn).map(b=>[b,vis(b)])),changed=new Set();
-    const mo=new MutationObserver(ms=>{for(const m of ms)for(let n=m.target.nodeType===1?m.target:m.target.parentElement;n&&n!==root;n=n.parentElement)changed.add(n)});
-    mo.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','data-lt','data-f','aria-hidden']});
-    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root,btn),vh=innerHeight,mv=[];
-      for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
-        if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
-        const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        mv.push(b)}
-      if(onScreen(mv)<=SMALLMOVE)mv.forEach((b,i)=>onDrawn(b.animate([{transform:'translate3d(0,14px,0) scale(.985)'},{transform:'none'}],{duration:340,delay:Math.min(i,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})))})},true)}
-// A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
-// size instead of jumping: its old size is noted at the tap and it eases to the new one.
-{const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
-  document.addEventListener('click',e=>{if(RM())return;const t=e.target.closest('[aria-expanded],.cw-h');if(!t||t.matches(NOT)||t.closest('.vd-head'))return;
-    const cand=[t,t.parentElement].filter(x=>x&&x!==document.body&&!/^(SECTION|MAIN|DIALOG)$/.test(x.tagName)),was=cand.map(x=>[x.offsetWidth,x.offsetHeight]);
-    requestAnimationFrame(()=>{for(let i=0;i<cand.length;i++){const x=cand[i];if(!x.isConnected)continue;const [w0,h0]=was[i],w1=x.offsetWidth,h1=x.offsetHeight;
-      const dh=Math.abs(h1-h0)>4,dw=Math.abs(w1-w0)>4;if(!dh&&!dw)continue;if(x.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))break;
-      const k={overflow:'clip'},a={...k},b={...k};if(dh){a.height=h0+'px';b.height=h1+'px'}if(dw){a.width=w0+'px';b.width=w1+'px'}
-      x.animate([a,b],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});break}})},true)}
+// Whatever a tap changes on the page or sheet you're on moves, the same way everywhere ("make sure it is including every section in the
+// app... I don't want those sudden appears", the owner, Dec 31): what's new slides in from the side, as a page does, and what it pushed along
+// glides to its new place. A new section, filter or view needs nothing for it. (Before this, anything over half the screen simply appeared: moved
+// as it was being drawn, it stuttered. Now it's held on its first frame until the phone has drawn it, as pages are, then moved by the chip.)
+// A card or a section that opens in place is uncovered as what's below it glides down. (Its height was eased, which laid the page out on every frame.)
+// What's on screen is noted at the tap; each time the app changes the page in the next moment, before that is drawn, the two are compared.
+{const BAR='.seg,.ntab,.chips,[role="group"],[role="tablist"]',LEAF='svg,img,button,canvas,input,select,textarea,p,h1,h2,h3,h4,h5,h6',HOLD='#toast,.fab,.vd-head',MOVE={duration:360,easing:'cubic-bezier(.2,.9,.3,1)'};
+  const box=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}},bar=e=>e.matches(BAR)&&e.offsetHeight<160,
+    leaf=(e,b)=>b.h<=48||!e.firstElementChild||e.matches(LEAF),name=(e,b)=>bar(e)?'bar '+(e.id||e.className):b.h>innerHeight?Symbol():e.tagName+e.textContent, // (a long list isn't read through: it's looked into)
+    kind=e=>e.tagName+e.id+'.'+(e.classList[0]||''),root=()=>openDialogs().pop()||curSec(),painted=e=>{const c=getComputedStyle(e);return c.backgroundColor!=='rgba(0, 0, 0, 0)'||c.backgroundImage!=='none'};
+  const num=x=>String(x).replace(/[\d.,]+/g,'#'),title=e=>{const h=e.querySelector('h2,h3,h4,b');return h?num(h.textContent):''};
+  let old=null,run=[],from=1,until=0,due=0,inFrame=0,calm=false,hot=new Set(); // (hot: what the app just changed, and all it sits in)
+  const top=r=>r===curSec()?scrollY:r.scrollTop;
+  // Where everything on the screen, and half a screen above and below it, is now.
+  const note=r=>{const at=new Map(),by=new Map(),all=[],H=innerHeight,walk=p=>{for(const e of p.children){const b=box(e);if(!b.h||!shown(e))continue;b.e=e;b.p=p;if(b.y>1.5*H||b.y+b.h<-H/2){b.k=kind(e);at.set(e,b);all.push(b);continue}b.t=name(e,b);b.k=kind(e);at.set(e,b);if(b.t!==e.tagName&&!by.has(b.t))by.set(b.t,b);all.push(b);b.l=leaf(e,b);if(!b.l&&!bar(e))walk(e)}};walk(r);old={r,at,by,all,s:top(r),dy:0,mv:0}};
+  // The parts of p on the screen now, as few as say it: new, moved by x and y, or neither. A plain box whose parts all do the same counts as one.
+  const parts=(p,card,pe=p)=>{const out=[],used=new Set(),H=innerHeight,W=innerWidth;for(const e of p.children){const b=box(e),o=old.at.get(e);if(!b.h||b.y>=H&&!(o&&o.y<H&&o.y+o.h>0)||b.y+b.h<=0||b.x>=W||b.x+b.w<=0||!shown(e))continue;
+      const st=getComputedStyle(e);if(/fixed|sticky/.test(st.position)||e.matches(HOLD)||own(e)){out.push({e});continue} // (own: it's moving by itself, as the map does when it zooms)
+      // (Drawn again with something changed in it, it's still the same card or list, only what changed in it moves; and a number that changed is still
+      // the same number. A big card with another name on it is another card: the next grinder's dial.)
+      const t=name(e,b),lf=leaf(e,b),k1=kind(e),
+        was=o||old.all.find(q=>q.k===k1&&q.t===t&&t!==e.tagName)||old.by.get(t)||old.all.find(q=>q.k===k1&&Math.abs(q.x-b.x)<3&&Math.abs(q.w-b.w)<3&&Math.abs(q.y-b.y)<60&&(lf?q.t&&num(q.t)===num(t):b.h<200||title(q.e)===title(e)||!painted(e)));if(!was){out.push({e,b,card,add:1});continue}used.add(was);
+      const x=was.x-b.x,y=was.y-b.y,far=Math.abs(x)>3||Math.abs(y)>3,paint=painted(e),grew=b.h-was.h,seen=was.y<H&&was.y+was.h>0,u=far?{e,b,x,y:seen?y:Math.max(-H,Math.min(H,y)),off:!seen}:{e};
+      // (A box that holds two cards, one of them hidden, reads the same whichever shows: what was just changed is looked into.)
+      if(!was.t||bar(e)||was.t===t&&Math.abs(grew)<3&&!hot.has(e)){out.push(u);continue}
+      // A card or a text that got longer where it stands is uncovered downward, at the pace of what it pushes down.
+      if(grew>12&&(lf?!e.matches('svg,img,canvas'):paint)){out.push({...u,b,cut:grew});if(lf||was.l)continue;if(far){out.push(...parts(e,1,was.e).filter(v=>v.add));continue}}
+      else if(lf){out.push(u);continue}
+      else if(paint&&far){out.push(u,...parts(e,1,was.e).filter(v=>v.add));continue}
+      const k=parts(e,card||paint,was.e),k0=k[0];if(k0&&!paint&&k.every(u=>u.add))out.push({e,b,card,add:1});
+      else if(k0&&!paint&&k.every(u=>u.y!=null&&Math.abs(u.x-k0.x)<2&&Math.abs(u.y-k0.y)<2))out.push({e,b,x:k0.x,y:k0.y,off:k.every(u=>u.off)});else out.push(...(k0?k:[{e}]))}
+    // Tiles that changed column as the grid filled up again glide as one block under what opened, not each across the others.
+    const m=out.filter(u=>u.y!=null&&!u.cut),c=m.find(u=>Math.abs(u.x)>3&&Math.abs(u.y)>3),o=c&&out.find(u=>u.cut),y=c&&(o?-o.cut:c.y);if(c)for(const u of m){u.x=0;u.y=y}
+    // A list filtered or sorted anew, some of its rows gone and others come, slides in as a whole.
+    const g=out.filter(u=>u.y!=null);if(g.length){const ks=new Set(g.map(u=>kind(u.e))),like=out.filter(u=>u.b&&ks.has(kind(u.e)));if(like.filter(u=>u.add).length+old.all.filter(q=>q.p===pe&&q.y<H&&q.y+q.h>0&&!used.has(q)&&ks.has(q.k)).length>1)for(const u of like){u.add=1;u.card=card;delete u.y;delete u.cut}}
+    return out};
+  const shown=e=>!e.checkVisibility||e.checkVisibility(),own=e=>e.getAnimations().some(a=>/running|paused/.test(a.playState)&&a.effect.getKeyframes().some(k=>k.transform||k.translate||k.height));
+  const look=()=>{due=0;const r=old&&old.r;if(!r)return;if(r!==root()||r.matches('.going,.vd-turn,.closing,.dlg-pre')||r.getAnimations().length)return stop();
+    const W=innerWidth,d=top(r)-old.s,jump=old.mv?0:d,dy=old.dy+d-jump;if(dy)for(const q of old.at.values())q.y-=dy;old.dy=0;old.s+=d;let l=parts(r);
+    // Something new put in above what it pushes down is uncovered at the same pace, never drawn over it. (Anything else small and new just shows. So do the words that
+    // go with a − or +: only what it opens or pushes down moves.)
+    const cut=(h,d)=>['inset(-20px -20px '+h+'px -20px)',h>d?'inset(-20px -20px '+(h-d)+'px -20px)':'inset(-20px)'],over=u=>u.add&&l.some(v=>v.y<0&&v.b.y>=u.b.y+u.b.h-2&&v.b.y+v.y<u.b.y+u.b.h);
+    l=l.filter(u=>over(u)||u.cut||(u.add?!calm&&u.b.w*u.b.h>5000:u.y!=null&&(!calm||Math.abs(u.y)>3)));hot=new Set();if(!l.length){old.stale=1;return}
+    // What was off the screen before goes along with what moved on it; when nothing on it did, it's new here, and comes in like
+    // the rest of what's new. (With nothing new, a tall card closed: what was under it rises.)
+    if(!calm&&l.some(u=>u.add)&&!l.some(u=>u.y!=null&&!u.off))l=l.map(u=>u.off?{e:u.e,b:u.b,add:1}:u);
+    // Taken far up or down the page to something new: the whole page comes in, as a tab's does.
+    if(Math.abs(jump)>120&&r===curSec()&&l.some(u=>u.add))l=[{e:r,b:{w:W},add:1}];
+    l=l.filter(u=>!own(u.e)&&getComputedStyle(u.e).transform==='none');note(r);
+    // What opens goes no further than the foot of the screen, in the same time: a long list, most of its way out of sight, was simply there.
+    const D=innerHeight-Math.min(...l.map(u=>u.cut?u.b.y+(u.y||0)+u.b.h-u.cut:over(u)?u.b.y:u.y<0?u.b.y+u.y:innerHeight));
+    // (In a card that's being uncovered, the card does it for all that's in it: hidden twice, it was a blank box while the phone drew it.
+    // What glides in it keeps pace with its edge by moving as the edge does: the chip alone would carry it a frame ahead, and the edge cut it.
+    // A whole grid of tiles is left to the chip: seventeen of them moved by the app lost frames.)
+    const inCut=u=>l.some(v=>v.cut&&v.e!==u.e&&v.e.contains(u.e)),few=l.filter(u=>u.y!=null&&inCut(u)).length<4,go=l.map(u=>{const x=u.add?from*(u.card||u.b.w<W*.6?24:W*.14):u.x,held=inCut(u),h=u.cut||over(u)&&!held&&u.b.h,a=u.e.animate({...(u.add||u.y!=null?{transform:['translate3d('+x+'px,'+(u.y||0)+'px,0)',u.y<-D?'translate3d(0,'+(u.y+D)+'px,0)':'none']}:{}),...(h?{clipPath:cut(h,D+Math.min(0,u.y||0))}:held&&few&&u.y!=null?{clipPath:['inset(-99px)','inset(-99px)']}:{})},MOVE);a.pause();return a});
+    run.push(...go);const start=()=>go.forEach(a=>a.playState==='paused'&&a.play());l.some(u=>u.add||u.cut)?afterShown(start):start()}; // (only closing up: nothing new to draw first)
+  const stop=noMove=()=>{old=null;until=0;mo.disconnect()};
+  // (A change made as a frame is being put together is compared at once: the next frame would be one too late.)
+  const got=ms=>{for(const m of ms)for(let t=m.target;t&&!hot.has(t);t=t.parentNode)hot.add(t);if(ms.length)due=1},mo=new MutationObserver(ms=>{got(ms);if(inFrame)look()}),after=new MessageChannel();after.port1.onmessage=()=>{inFrame=0};
+  const tick=()=>{if(!old)return;if(old.r!==root())return stop(); // (another page or a sheet is sliding in: nothing runs beside it)
+    inFrame=1;after.port2.postMessage(0);const s0=old.s;if(due)look();if(!old)return;
+    // A page still scrolling smoothly carries everything with it: that's not a move of its own.
+    const s=top(old.r);old.dy+=s-old.s;old.s=s;old.mv=s-s0;if(old.stale&&s!==s0)note(old.r);if(performance.now()<until)requestAnimationFrame(tick);else stop()};
+  // (One touch can click twice, on the taste pad say: what the first one changed is still to be compared with what was there before it.)
+  const watch=dir=>{got(mo.takeRecords());if(due&&old&&old.r===root())return;for(const a of run)a.cancel();run=[];stop();if(RM()||document.hidden)return;const r=root();if(!r||r.getAnimations().length)return;from=dir;note(r);until=performance.now()+900;due=0;hot=new Set();
+    mo.observe(r,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open']});requestAnimationFrame(tick)};
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role="tab"]');calm=!!b&&b.matches(window.STEPS);if(!b)return watch(1);if(b.closest('.bottomnav,#bg-views'))return stop();
+    const g=b.closest(BAR),l=g?[...g.querySelectorAll('button,[role="tab"]')]:[],on=l.findIndex(x=>/true/.test([x.getAttribute('aria-pressed'),x.getAttribute('aria-selected'),x.getAttribute('aria-current')]));watch(on>l.indexOf(b)?-1:1)},true);
+  addEventListener('popstate',()=>{if(old)until=performance.now()+900;else watch(-1)},true)}
 // Press feedback, the same everywhere: what you press dips under your finger and springs back when you let go. It moves
 // the separate scale property with the Web Animations API, so it never replaces an element's own transitions or
 // transform, and the graphics chip draws it. Nothing moves with reduced motion; a scroll or a drag lets it go.
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
-  // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro).
+  // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro, a recipe's row).
+  // Start brewing is the foot of its card, edge to edge: only its round play button dips, or the foot would come off the card.
   // Not on the rating beans (they pop on their own). A coffee's card, a passport stamp and a Top 5 place dip too: left out
   // (their sheet was meant to cover them at once, the card "lit" meanwhile), a quick tap on one showed nothing at all for
   // the moment before its sheet came up, as the new cards' own colours hide the lit row.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
-  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const c=e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
+  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{TAPDIP=e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const o=e.target.closest&&e.target.closest('.rr-open'),c=o?o.closest('.rcard'):e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||(e.target.closest('.dr-go')||{}).lastElementChild||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});

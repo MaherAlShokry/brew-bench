@@ -28,4 +28,15 @@ await settle();await p.evaluate(()=>sync(false));
 const recs=()=>Object.keys(at(['users','u1','data','col','bb-myrecipes'])||{});
 ok('in the shared log, your own recipe goes to the account',recs().includes('qarmine1'),recs());
 ok('in the shared log, Alex’s recipe is not copied into your account',!recs().includes('qarfriend1'),recs());
+// (A sync already running makes sync() return at once, so wait for it first.)
+const again=async()=>{await settle();await p.evaluate(()=>sync(false));await settle()};
+// An older version had put Alex's recipe in the account. Leaving it out now isn't deleting it: it stays there, while a
+// recipe you do delete still goes.
+await settle();const old=await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('bb-myrecipes')),o={};for(const x of l){const t=JSON.stringify(x);o[x.id]=t;SHADOW.h['c|bb-myrecipes|'+x.id]=fnv(t)}return o});
+setPath(['users','u1','data','col','bb-myrecipes','qarfriend1'],{t:1,d:old.qarfriend1});
+await again();
+const rec=id=>at(['users','u1','data','col','bb-myrecipes',id])||{};
+ok('Alex’s recipe an older version put in the account isn’t deleted from it',rec('qarfriend1').d===old.qarfriend1&&!rec('qarfriend1').del,rec('qarfriend1'));
+await p.evaluate(()=>{localStorage.setItem('bb-myrecipes',JSON.stringify(JSON.parse(localStorage.getItem('bb-myrecipes')).filter(x=>x.id!=='qarmine1')))});await again();
+ok('a recipe of yours you delete still goes from the account',!!rec('qarmine1').del,rec('qarmine1'));
 ok('no errors',!errs.length,errs);await b.close()})();

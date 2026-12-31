@@ -13,7 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.util.LruCache;
 
 /**
- * The pictures inside the notifications, drawn in the app's look (its espresso and cream, Bricolage Grotesque): an icon tile (a coffee's colour or a fact's topic with
+ * The pictures inside the notifications, drawn in the app's look (its espresso and cream, Albert Sans): an icon tile (a coffee's colour or a fact's topic with
  * its icon), a tasting note's dot, the brew's step ring ("2/5") and its bar split into the recipe's steps. Each is drawn
  * once and kept, so a brew's notification, redrawn every second, only draws again when something on it changed.
  */
@@ -166,12 +166,12 @@ final class NotifViews {
         return bm;
     }
 
-    /** The app's typeface, Bricolage Grotesque at its heaviest, for the ring's "2/5" (the system's before Android 8). */
+    /** The app's typeface, Albert Sans at its heaviest, for the ring's "2/5" (the system's before Android 8). */
     private static Typeface FACE;
 
     static Typeface face(Context ctx) {
         if (FACE == null) {
-            try { if (android.os.Build.VERSION.SDK_INT >= 26) FACE = ctx.getResources().getFont(R.font.bricolage_heavy); } catch (Exception ignored) { }
+            try { if (android.os.Build.VERSION.SDK_INT >= 26) FACE = ctx.getResources().getFont(R.font.albert_heavy); } catch (Exception ignored) { }
             if (FACE == null) FACE = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
         }
         return FACE;

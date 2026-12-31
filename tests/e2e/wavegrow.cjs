@@ -2,7 +2,7 @@
 // each sheet; one at the very bottom made the scroll area taller on every frame of the slide, and the phone redrew and
 // re-layered the sheet and the page under it each frame (the timer opened at twice main's cost). Sheets and page turns
 // now move as one piece (#381: each moving block split the page into extra layers on the phone, which popped in).
-// Every sheet must slide in with its scroll area the same size on every frame, every page must rise in, and a page
+// Every sheet must slide in with its scroll area the same size on every frame, every page must slide in whole, and a page
 // turned inside the sheet must settle in the same way.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
@@ -32,9 +32,9 @@ const flows=[...['beans','dial','recipes','log','explore','settings','variety','
   ['the calendar',"openCal('calbk1')"],['a family branch','openFlowBranch(0)']];
 let moved=0;
 for(const [n,f] of flows){let r;try{r=await watch(f)}catch(e){ok(n+' opens',false,e.message.slice(0,120));continue}
-  if(/ page$/.test(n))ok(n+' is there at once',!r.rose);
-  // (A sheet that fills the screen is a page: there at once. The rest rise.)
-  else{ok(n+(r.now?' is there at once':' slides in'),r.slid===!r.now,r);if(r.slid||r.now)moved++}
+  if(/ page$/.test(n))ok(n+' slides in, moved as one',r.rose);
+  // (A sheet that fills the screen is a page and slides in from the side. The rest rise.)
+  else{ok(n+(r.now?' slides in from the side':' rises'),r.slid===!r.now,r);if(r.slid||r.now)moved++}
   await p.waitForTimeout(300);await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(350)}
 // A page turned inside the sheet (one recipe to another) settles in, its scroll area keeping its size.
 await p.evaluate(()=>openRecipe(0));await p.waitForTimeout(900);const t=await watch('openRecipe(1)');

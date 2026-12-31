@@ -9,8 +9,8 @@
   const P={
     // The page's drawing ahead in quiet moments.
     idle:v=>v?off('cvDrawIdle',function(){}):on('cvDrawIdle'),
-    // The pour from one page to the next, and into a full sheet.
-    still:v=>{v?off('pour',function(){return function(){}}):on('pour');v?off('pourIn',function(){}):on('pourIn')},
+    // The slide from one page to the next.
+    still:v=>{v?off('slide',function(){return function(){}}):on('slide')},
     // Shadows, blurs, filters.
     flat:v=>S('flat',v?R+'*,'+R+'*::before,'+R+'*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important}':''),
     // Icons drawn through a mask; pictures; drawings; words.

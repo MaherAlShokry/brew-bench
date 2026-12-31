@@ -3,7 +3,7 @@
 //   - Beans, a Drinking now card's round "Brew" button on the card colour: 1.2–1.9:1;
 //   - Explore, the "Did you know" / word rows on the dark feature card: 1.0–2.0:1;
 //   - Settings, the Gear / Brewer… tiles on the dark band: 1.0–2.0:1;
-//   - coffee page, "Set what's left" and the round "Take it off the bag" button on the dark bag card: 1.0–2.6:1;
+//   - coffee page, "Set what's left" and the round "Take off a cup" button on the dark bag card: 1.0–2.6:1;
 //   - recipe page, the bookmark on the brown header and the round − / + steppers on the dark pill: 1.0–2.3:1;
 //  dark, every look: coffee page "Set what's left", honey ring on the cream card, 1.6–2.1:1; Settings "Download for
 //  Android", honey ring on the honey card, 1.0–1.7:1.
@@ -36,7 +36,7 @@ const ring=async(p,sel,shot)=>{const okf=await p.evaluate(sel=>{const top=[...do
   for(const [fm,fo,fi] of S)for(let t=.4;t<=.601;t+=.02){const m=px(...fm(t)),o=px(...fo(t)),q=px(...fi(t));if(!m)continue;n++;if(Math.abs(m[0]-i.oc[0])+Math.abs(m[1]-i.oc[1])+Math.abs(m[2]-i.oc[2])<60)cs.push(Math.max(o?CR(m,o):1,q?CR(m,q):1))}
   cs.sort((x,y)=>x-y);return {shown:+(cs.length/n).toFixed(2),contrast:cs.length?+cs[Math.floor(cs.length*.1)].toFixed(2):0}};
 const CASES=[['Beans, Drinking now card "Brew" button',"goTab('beans')",'.bnc-go'],['Explore, "Did you know" row',"goTab('explore')",'.xh-fact'],['Settings, Gear tile',"goTab('settings')",'button.bf'],
-  ['coffee page "Set what\'s left"',"openBean(BEANS[0].id)",'#bd-left'],['coffee page "Take it off the bag"',"openBean(BEANS[0].id)",'#bd-cup'],['recipe page bookmark',"openRecipe(0)",'.favbtn'],['recipe page "Less coffee" stepper',"openRecipe(0)",'.ib.sm'],
+  ['coffee page "Set what\'s left"',"openBean(BEANS[0].id)",'#bd-left'],['coffee page "Take off a cup"',"openBean(BEANS[0].id)",'#bd-cup'],['recipe page bookmark',"openRecipe(0)",'.favbtn'],['recipe page "Less coffee" stepper',"openRecipe(0)",'.ib.sm'],
   ['Settings "Download for Android"',"goTab('settings')",'#st-getapk']];
 for(const [theme,vibe,season] of [['light','roastery','auto'],['light','pure','auto'],['dark','roastery','auto']]){const {c,p}=await page(theme,vibe,season);
   for(const [name,open,sel] of CASES){const dk=theme==='dark';if(dk&&!/Set what|Download/.test(name))continue;if(!dk&&/Download/.test(name))continue;

@@ -1,10 +1,10 @@
-// Sheets open light: while a page sheet slides in, its sections past the first screen wait (vd-lite), and once it is
+// On a wide screen sheets open light: while one slides in, its sections past the first screen wait (vd-lite), and once it is
 // in, everything is drawn and the fact tiles are fitted, as before. The brew settings reader is cached but answers
 // exactly as before, and the diary dates read the same.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
-const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const p=await b.newPage({viewport:{width:900,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
 await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(1200);
@@ -24,6 +24,10 @@ await p.waitForTimeout(1000);
 const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');
   const fitted=f?(!f.querySelector('b.nw')||f.style.getPropertyValue('--bfs')!==''):true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
 ok('once it is in, every section is drawn and the fact tiles are fitted',!c.lite&&c.all&&c.fitted,c);
+await p.evaluate(()=>history.back());await p.waitForTimeout(800);
+// A held section is left as it was: with an empty class on it, a section title came out grey and smaller than the one before it.
+await p.evaluate(()=>openVariety('geisha'));await p.waitForTimeout(1500);const h3=await p.evaluate(()=>[...document.querySelectorAll('#vd .vd-body>h3')].map(h=>[h.textContent.trim().slice(0,20),getComputedStyle(h).color,getComputedStyle(h).fontSize,h.hasAttribute('class')]));
+ok('the section titles of a page all look the same, held or not',h3.length>2&&h3.every(x=>x[1]===h3[0][1]&&x[2]===h3[0][2]),h3);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 // Letting go at the end of the slide restyles only what was held: keyed on the sheet's own class over a bare
 // :nth-child, it restyled every element of the sheet (~300 for a recipe page, which holds nothing).

@@ -31,10 +31,10 @@ const ADV=()=>{localStorage.setItem('bb-advent',JSON.stringify([{id:'cal1',name:
   await p.evaluate(()=>$('vd').close());
   // #428 #429 #435 Gear in dark winter: the "set by you" chip reads, the dial card is dark, the cards follow the season.
   await p.evaluate(()=>{showTab('gear');gearTab('set')});await p.waitForTimeout(800);
-  const g=await p.evaluate(()=>{{const t=document.querySelector('#gear .gx-tune');if(t&&!t.querySelector('.gs-each>summary i')){const d=document.createElement('details');d.className='gs-each';d.innerHTML='<summary><i>1 set by you</i></summary>';t.appendChild(d)}}const ch=document.querySelector('#gear .gx-tune .gs-each>summary i'),cd=document.querySelector('#gear .gx-tune'),co=cd&&cd.querySelector('.gx-kb>button:last-child span');
-    return {chip:ch?[__rgb(getComputedStyle(ch).color),__bg(ch)]:null,card:cd&&__bg(cd),kc:cd&&__rgb(getComputedStyle(cd).getPropertyValue('--kc')),coarser:co&&__rgb(getComputedStyle(co).backgroundColor),cherry:__rgb(getComputedStyle(document.documentElement).getPropertyValue('--cherry'))}});
+  const g=await p.evaluate(()=>{{const t=document.querySelector('#gear .gx-tune');if(t&&!t.querySelector('.gs-each>summary i')){const d=document.createElement('details');d.className='gs-each';d.innerHTML='<summary><i>1 set by you</i></summary>';t.appendChild(d)}}const ch=document.querySelector('#gear .gx-tune .gs-each>summary i'),cd=document.querySelector('#gear .gx-tune'),[fi,co]=cd?[...cd.querySelectorAll('.gx-kb>button span')]:[];
+    return {chip:ch?[__rgb(getComputedStyle(ch).color),__bg(ch)]:null,card:cd&&__bg(cd),kc:cd&&__rgb(getComputedStyle(cd).getPropertyValue('--kc')),coarser:co&&getComputedStyle(co).backgroundColor,finer:fi&&getComputedStyle(fi).backgroundColor,cherry:__rgb(getComputedStyle(document.documentElement).getPropertyValue('--cherry'))}});
   if(g.chip){const L=g.chip.map(lum),cr=(Math.max(...L)+.05)/(Math.min(...L)+.05);ok('#428 "set by you" chip reads (4.5:1)',cr>=4.5,{cr,g})}
-  ok('#435 the Grind card takes the season colour',g.kc===g.cherry||/electric/.test(g.kc),g);ok('#435 Coarser in the card colour',g.coarser===g.kc,g);ok('#435 the Grind card is a dark surface in dark',g.card&&lum(g.card)<.08,g);
+  ok('#435 the Grind card takes the season colour',g.kc===g.cherry||/electric/.test(g.kc),g);ok('#480 Finer and Coarser share one disc (replaces #435: Coarser in the card colour)',!!g.coarser&&g.coarser===g.finer&&g.coarser!=='rgba(0, 0, 0, 0)',g);ok('#435 the Grind card is a dark surface in dark',g.card&&lum(g.card)<.08,g);
   await p.evaluate(()=>gearTab('dials'));await p.waitForTimeout(700);
   const dl=await p.evaluate(()=>{const d=document.querySelector('#gear .gx-dial')||document.querySelector('#gear [data-gpanel="dials"] .gx-tune, #gear [data-gpanel="dials"] details.card');return d?__bg(d):null});
   ok('#429 the dial card is dark in dark theme',dl&&lum(dl)<.08,dl);
@@ -44,17 +44,17 @@ const ADV=()=>{localStorage.setItem('bb-advent',JSON.stringify([{id:'cal1',name:
   // #430 #431 the Advent box: headroom for a 5's label, labels sized to their slot, tracks ending together, doors still
   // to come without a date, best and lowest as ratings, ties in one card.
   await p.evaluate(()=>{showTab('beans');ABTAB='rate';openCal('cal1')});await p.waitForTimeout(900);
-  const a=await p.evaluate(()=>{const s=document.querySelector('#vd-in .ab-chart svg'),vb=s&&s.getAttribute('viewBox').split(' ').map(Number);const bv=[...document.querySelectorAll('#vd-in .ab-bv')].map(t=>t.getBBox());
+  const a=await p.evaluate(()=>{const s=document.querySelector('#vd-in .ab-chart>svg'),vb=s&&s.getAttribute('viewBox').split(' ').map(Number);const bv=[...document.querySelectorAll('#vd-in .ab-bv')].map(t=>t.getBBox());
     let lap=0;for(let i=1;i<bv.length;i++)if(bv[i].x<bv[i-1].x+bv[i-1].width-.5&&Math.abs(bv[i].y-bv[i-1].y)<6)lap++;
     const tr=[...document.querySelectorAll('#vd-in .ab-dr2 .ab-db')].map(x=>Math.round(x.getBoundingClientRect().right));
     const fut=[...document.querySelectorAll('#vd-in .ab-grid .adv-door.fut')].map(d=>d.querySelector('small')?1:0);
-    const best=document.querySelector('#vd-in .ab-rdoor.hi');
+    const best=[...document.querySelectorAll('#vd-in .ab-rstats>*')].find(x=>/Best/.test(x.textContent));
     return {vb,top:bv.length?Math.min(...bv.map(x=>x.y)):0,lap,tr:[...new Set(tr)],fut,best:best&&best.textContent}});
   ok('#430 chart leaves room above the bars',a.vb&&a.vb[1]===-14&&a.top>=-14,a);ok('#430 no two bar labels collide',a.lap===0,a);ok('#430 every rating track ends at one place',a.tr.length===1,a);
-  ok('#431 doors still to come show no date',a.fut.length>0&&!a.fut.some(Boolean),a.fut);ok('#431 best door shown as its rating and door',/^5Door 1$/.test(a.best||''),a.best);
+  ok('#431 doors still to come show no date',a.fut.length>0&&!a.fut.some(Boolean),a.fut);ok('#431 best door shown as its rating and door (#452: a ring like the other figures)',/^5BestDoor 1$/.test((a.best||'').replace(/\s+/g,' ').replace(/ ?(Best|Door) ?/g,(m,w)=>w==='Door'?'Door ':w)),a.best);
   await p.evaluate(()=>{ABTAB='top';openCal('cal1')});await p.waitForTimeout(800);
-  const t=await p.evaluate(()=>{const w=document.querySelector('#vd-in .ab-ties');if(!w)return null;const r=[...w.querySelectorAll('.ab-tie')];return {n:r.length,radius:r.map(x=>getComputedStyle(x).borderRadius),card:getComputedStyle(w).overflow}});
-  ok('#431 ties are rows in one card',t&&t.n>0&&t.radius.every(x=>x==='0px')&&t.card==='hidden',t);
+  const t=await p.evaluate(()=>{const w=document.querySelector('#vd-in .ab-card.ab-ties');if(!w)return null;const r=[...w.querySelectorAll('.ab-tie')];return {n:r.length,radius:r.map(x=>getComputedStyle(x).borderRadius),in:r.every(x=>{const a=x.getBoundingClientRect(),b=w.getBoundingClientRect();return a.left>=b.left+12&&a.right<=b.right-12&&a.bottom<=b.bottom&&a.height>=44})}});
+  ok('#431 ties are rows in one card',t&&t.n>0&&t.radius.every(x=>x==='0px')&&t.in,t);
   await p.evaluate(()=>$('vd').close());
   // #432 compare: photos at card size and loaded, one value for rows that match, a chevron on the back chip, the buttons clear the notes.
   await p.evaluate(()=>openBeanCmp(BEANS[0].id,BEANS[1].id));await p.waitForTimeout(900);
@@ -65,11 +65,11 @@ const ADV=()=>{localStorage.setItem('bb-advent',JSON.stringify([{id:'cal1',name:
   await p.evaluate(()=>$('vd').close());
   // #433 the coffee page: bag cards are dark in dark, the line says "some" for 1 of 3, the heading is a section heading, the marks are explained.
   await p.evaluate(()=>{const x=BEANS.find(b=>b.flavours&&LOG.some(l=>l.snap&&l.snap.bean&&l.snap.bean.id===b.id&&flOf(l).length));x.bags=[{on:'2026-09-01',off:'2026-09-25',g:250}];openBean(x.id)});await p.waitForTimeout(1000);
-  const k=await p.evaluate(()=>{const bc=document.querySelector('#vd-in .bmb-c'),h=[...document.querySelectorAll('#vd-in h3')].find(x=>/cups vs the bag/.test(x.textContent)),hb=document.querySelector('#vd-in .cvb-h');
-    return {bag:bc&&__bg(bc),h:h&&h.className,line:hb&&hb.textContent,key:(document.querySelector('#vd-in .cvb-key')||{}).textContent}});
+  const k=await p.evaluate(()=>{const bc=document.querySelector('#vd-in .bg4-c'),h=[...document.querySelectorAll('#vd-in h3')].find(x=>/cups vs the bag/.test(x.textContent)),hb=document.querySelector('#vd-in .cv3-h');
+    return {bag:bc&&__bg(bc),h:h&&h.className,line:hb&&hb.textContent,key:[...document.querySelectorAll('#vd-in .bd-nc .vx-nt')].map(e=>(e.querySelector('small')||{}).textContent||'')}});
   ok('#433 earlier bag card is dark in dark',k.bag&&lum(k.bag)<.08,k);ok('#433 "Your cups vs the bag" is a section heading',k.h==='bd-sh',k);
   const mm=/(\d+) of (\d+) on the bag/.exec(k.line||'');if(mm){const h=+mm[1],n=+mm[2];ok('#433 the line matches the count',h===n?/everything/.test(k.line):h*2>=n?/most of it/.test(k.line):h?/some of it/.test(k.line):/Not tasted/.test(k.line),k.line)}
-  ok('#433 the marks are explained',/found/.test(k.key||'')&&/not yet/.test(k.key||''),k.key);
+  ok('#433 the marks are explained: each note says how you taste it',k.key.length>1&&k.key.every(x=>x.length>2)&&k.key.some(x=>/^(Found|Close|Not yet)$/.test(x)),k.key);
   await p.evaluate(()=>$('vd').close());
   // #434 Over time: the number of cups only, a key, scale labels, and no fade over the profile's tab row (it fits).
   await p.evaluate(()=>{MXT='time';openMe()});await p.waitForTimeout(1000);

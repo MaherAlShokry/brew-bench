@@ -5,9 +5,9 @@
 // The colours are set per card by its style (see cardStyle): INK is the text, MUTED the quieter text, PANE and CHIP the
 // backings that text sits on. Dark is the default; a light card swaps them all.
 const BC={W:920,PAD:56,BG1:'#211A16',BG2:'#16110E',INK:'#FFF8EE',MUTED:'rgba(255,248,238,.8)',LINE:'rgba(255,248,238,.16)',HONEY:'#E2B07E',LIGHT:false,PANE:'rgba(22,17,14,.9)',CHIP:'rgba(44,35,30,.86)'};
-// Titles, numbers and labels in the app's display face (Bricolage Grotesque), loaded ahead so the first card has it.
-Object.defineProperty(BC,'D',{get(){return '"Bricolage Grotesque",'+(BC.F||'sans-serif')}});
-try{document.fonts&&document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})}catch(e){}
+// Titles, numbers and labels in the app's display face (Albert Sans), loaded ahead so the first card has it.
+Object.defineProperty(BC,'D',{get(){return '"Albert Sans",'+(BC.F||'sans-serif')}});
+try{document.fonts&&document.fonts.load('800 40px "Albert Sans"').catch(()=>{})}catch(e){}
 // No gradients on the cards: any gradient asked for paints as one flat colour (its first stop), here and in the painter.
 const BC_FLAT=`(P=>{if(!P||P.__flat)return;P.__flat=1;for(const m of ['createLinearGradient','createRadialGradient','createConicGradient']){const f=P[m];if(!f)continue;P[m]=function(...a){const g=f.apply(this,a),add=g.addColorStop.bind(g);let c=null;g.addColorStop=(o,col)=>{if(c===null)c=col;add(o,c)};return g}}})`;
 try{(0,eval)(BC_FLAT)(window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype);if(window.OffscreenCanvasRenderingContext2D)(0,eval)(BC_FLAT)(OffscreenCanvasRenderingContext2D.prototype)}catch(e){}

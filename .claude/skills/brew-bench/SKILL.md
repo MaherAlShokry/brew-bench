@@ -89,16 +89,36 @@ This work must never reach the main app.
 - `android.yml` builds on every branch; only dev's working branch publishes `brew-bench-test.apk` to the `test-build` release (other branches' APKs are the `brew-bench-apk` artifact). That is the
   separate "Brew Bench Test" app, which is fine to update. Never create or edit any other release.
 
+### Before a release (only when the owner asks to prepare one; publishing still needs their yes)
+
+The test app starts with demo data and no account, so it never shows what an update does to someone's own data. Check
+that with release builds (`tools/build.py --app`, without `--test`), main's and ours, served in turn at one address:
+
+- fill main with a year of data and photos, swap ours in, and compare every `bb-*` key and photo; then swap main back;
+- the same signed in, with a second phone still on main, in a shared log, and after a change of name: nothing in the
+  account may turn into a deletion (`del`). Leaving something out of the sync is not deleting it (Dec 29: friends'
+  recipes an older version had uploaded were being deleted from the account);
+- when a shared record moves to a new key, take the old one down (Dec 29: the shelf shared by an older version stayed up
+  under the person's name, even with sharing off);
+- links, backups and `#tab` addresses made by main still open; a new install is empty; the website's update offer works.
+
 ## Design language
 
 Keep every screen in one visual system. When something "doesn't look like the design language", it usually broke one
 of these rules:
 
-- **Font:** Bricolage Grotesque everywhere.
+- **Font:** Albert Sans everywhere (Dec 31: the owner asked for the look of Aperçu, a paid font, and picked this one). Its digits
+  differ in width, so a number that changes in place needs `font-variant-numeric: tabular-nums` (`tools/tnum.py` adds them).
 - **Palette:** espresso, cream and honey. Use the CSS tokens in `src/template.html` (`--honey`, `--honey-ink`,
   `--line`, …); don't hard-code colours.
 - **Buttons follow the season colours.** Use the accent tokens; never hard-coded caramel or honey on a button.
 - **Icons:** solid (filled), never line icons.
+  - Kept as strokes on purpose: arrows, chevrons, ×, tick, +, −, search, progress rings, sort and filter lines, and the
+    five measures in "In the cup" with its Target cup twin (design's set, #336).
+  - The solid set is `SXI` in `app.js`. A line drawing left anywhere is swapped by adding one row to `SX_D` (keyed by the
+    drawing's own path), which covers every page that draws it; don't swap it on one screen.
+- **An icon on a coloured disc:** on an accent disc it is `--esp2`, in both themes. On a disc that is espresso in light
+  and the pale accent in dark it is `--disc-ink`. Cream on those discs vanished in dark (#478, #482, #483, #490).
 - **No gradients**, anywhere.
 - **Sentence case** for every label, title and button.
 - No subtitles on buttons or tabs unless they carry real information.
@@ -139,7 +159,7 @@ of these rules:
   rule that styles every row of that kind (`:is(#bg-views,…).ntab…>button`), and check each row it reaches.
 - **Two numbers side by side get captions** (place in the year vs your rating); one icon per action (Back up, Restore and
   Download each their own); an icon-only button whose meaning isn't obvious (Compare) gets a clearer picture.
-- **`--body` and `--display` are the same font** (Bricolage). Swapping one for the other changes nothing; a glyph
+- **`--body` and `--display` are the same font** (Albert Sans). Swapping one for the other changes nothing; a glyph
   problem (the "Q" tail) is the font's and goes to the owner/design, not a font-variable swap.
 - **Share cards are one family** (`src/brewcard.js`, Dec 21 round #436–#438). Every card, the flavour wheel and
   profile images included (`fwCardImg`), is a `bcHeroCard` hero + body + `bcFoot` footer (divider, credit, season).
@@ -164,7 +184,8 @@ Every change must look right in:
 
 - light and dark,
 - all four seasons (spring, summer, autumn, winter),
-- widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps.
+- widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps. The page is scaled to 0.92, so a
+  320 px phone is about 347 CSS px and a 360 px one about 391: a rule meant for 320 phones needs `max-width:360px`.
 
 Things learned on Dec 22:
 - Focus rings show only while a keyboard drives (`html.kbd`, set by Tab and cleared by a tap; it mirrors `KEYNAV`).
@@ -192,22 +213,26 @@ Things learned on Dec 22:
 Every action answers with motion: taps, the bottom bar's highlight, small sheets, expanding rows, values changing, items
 arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out) and never janky.
 
-**A page pours in (Dec 24).** Every change of page is the same: the new page runs down over the one you leave behind a front of coffee
-with its crema, 0.34 s; back runs it up. Tabs, pages inside a section, Beans' views and every sheet that fills the screen (`pour()`,
-`pourIn()` in `src/app.js`). The owner: "I wanted a better transition animation and not the shaking of elemnts."
-- **Neither page moves, fades or changes size.** The box round one of them travels with the front, and what's in it travels the other way by
-  as much, so it stands still; both on the graphics chip. `tests/e2e/pour.cjs` holds it part way on 34 pages and sheets and compares
-  where everything is, to 1.5px, with before and after. Never slide, fade or dim the page itself: on Android's own web view that lost
-  599 ms of frames a tab change (87 without).
-- Nothing waits for it: the new page is in place in the first frame, as before (`pagesnow.cjs`), and the front starts at once.
-- **A new page or full sheet needs nothing**: a page goes through `showTab`, a sheet through `showDlg`. Something else that swaps a whole view
-  calls `const go=pour(what you leave, back, where the view starts)` before the change and `go()` after it.
-- What it adds to the page you leave must be set on that one element, never passed down to what's inside: count with `speedgate.cjs`.
-- Only the pages' own drawings stay still. Nothing on a page moves by itself as it opens (see tried.md).
-- What it costs (Android speed lab, no graphics chip, so every frame of any movement counts as lost): a tab 420 ms with it, 82 without,
-  538 in main; the longest gap 265, 75 and 265. About the small moves it replaced (381/186), which the owner's phone drew at a steady
-  8.3 ms a frame. The first frame is the dear one: both pages are drawn in it. Nothing else may land in that frame or during the front.
-- Still as they were: a full sheet slides away as it closes, a page turned inside a sheet, smaller sheets.
+**Pages slide, as in the old app (Dec 31).** The owner sent a recording of main: "I love this animation and transition from the old app. Can we
+use these instead of the ones that are here now? But with the amazing performance and no stuttering." It replaced the pour (Dec 24). Don't bring
+the pour back, and don't "improve" these:
+- A tab: the new page glides the last 14% in from the side of the tab you tapped, 0.36 s. A page inside a section slides in from the right over
+  the one it came from, which eases 18% to the left, 0.34 s; back, it slides away to the right, 0.28 s. A sheet that fills the screen does the
+  same (`bb-page`, `bb-page-out`). A view of Beans comes from 14px. Smaller sheets still rise from the foot of the screen.
+- **A new page or full sheet needs nothing**: a page goes through `showTab` (`slide()` in `src/app.js`), a sheet through `showDlg`. A new view of
+  Beans calls `bvSlide`.
+- **Why it doesn't stutter like the old one** (which laid out or painted on nearly every frame): only whole pages move, by `transform`, on the
+  graphics chip. The move is held on its first frame until the phone has drawn what moves (`afterShown`), then let go. The page on show keeps a
+  layer of its own (`will-change:opacity` on `.pgon`), as does an open full sheet (`dialog.dlg-now[open]`): dropping it as they landed made the
+  phone draw the whole page again (the timer: 50 ms, now 0). Never set an inherited property on a moving page: a custom property on it
+  restyled all 2,351 elements inside.
+- **How the two pages sit** (`slide()`): the one you leave is lifted out of the layout before the change (`.going`, placed from `main`, which clips
+  it) and stays exactly as drawn. Note where it was scrolled to before that: the document gets shorter, and Back came to a spot 180 px higher.
+  The page's paper is on its `::before`, never on the page: Chrome lays a moving page with a drop-down in it out again on every frame the app
+  runs, and a page that paints anything itself is then redrawn whole (Brew: 275 ms lost, 44 with the paper apart).
+  The old app dimmed the page underneath; ours doesn't: one more full screen for the chip on every frame.
+- Nothing else on a page moves by itself as it opens (see tried.md), and nothing may land during the slide.
+- `tests/e2e/slides.cjs` holds every page and sheet part way: the right way, in one piece, solid, nothing left behind.
 
 **The opening plays until the app is ready (Dec 24).** The scene used to end after 1.3 s and stand still for up to 8 s while pages were drawn
 underneath ("the animation stucks. Let it play until the app is ready to be open"). Its ring now goes round and the season goes on
@@ -215,15 +240,24 @@ drifting, on the chip, until then; the ring closes as the app opens. Anything th
 work can't stop. `tests/e2e/splashplay.cjs` watches the real screen.
 
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
-- `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
-  `[aria-expanded]` and `.cw-h` clicks. They answer ordinary taps, so everyday rows and tabs behave alike. They are not the
-  answer when the owner asks for a **new** animation: that needs an idea the app doesn't have yet (see tried.md;
-  `oldmotion.cjs` fails on a removed animation or one of the same five movements under a new name).
+- **Everything a tap changes moves, by one shared rule (Dec 31).** "Make sure the animations are including everything. I don't want those sudden
+  appears... make sure it is including every section in the app." `watch` / `look` in `src/app.js` note what's on the screen at the tap and
+  compare as the app changes it, before it's drawn: what's new slides in from the side, what it pushed glides to its new place, a card that
+  opens is uncovered downward, a list filtered or sorted anew slides in whole. **A new section, filter, tab or card needs nothing for it.**
+  Don't give one an entrance of its own: two at once on the same thing was the flash when a brew was opened.
+- A − or + slides nothing in: only what it opens or pushes down moves (`window.STEPS` in `src/select.js` lists those buttons; add a new one there,
+  it's the vibration's list too). Closing a tall card lifts what was under it, even from below the screen.
+- Change the page inside the tap itself. A `setTimeout` or `requestAnimationFrame` before the change, or before a scroll that goes with it, shows
+  as a second jump (Explore's word of the day was blank for 0.1 s). Closing a sheet to go to a page: close it, then change the page at once.
+- Never animate a height. It lays the page out on every frame. Use `clip-path` on what opens and `transform` on what's below (the shared rule does).
+- `tests/e2e/nopop.cjs` holds each movement on its first frame: nothing may have jumped or appeared. Add a line to its list for a new section.
+- When the owner asks for a **new** animation, that needs an idea the app doesn't have yet (see tried.md; `oldmotion.cjs` fails on a removed
+  animation or one of the same five movements under a new name).
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet settles down from just above,
-  each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at the other.
+- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet glides its last 14% in from the side,
+  as a tab does, each as one piece and never pale.
 - After something has opened, leave it alone. A coffee page ran a 1.1 s zoom on its photo, faded the full photo in at
   0.6 s, laid out its lower sections in the middle of the slide and dropped the old photo at 0.9 s; each redrew the page,
   so it took a second to settle (now 0.4). Swap a picture in place, already decoded, with no fade; draw what's below the
@@ -323,6 +357,9 @@ it was "not registered" (Dec 24). A drawing that hangs over the card's edge coun
 
 A flag in a tile much wider than a flag goes through `wideFlag()`: the whole flag at its own shape, its stripes carried on to both
 edges. Cropped to fill, Colombia lost its red. `tests/e2e/wideflag.cjs` counts the colours of every origin's flag.
+- Every − and + ticks once under the finger (the owner asked, Dec 30). A new one goes in the `STEP` list in `src/select.js`, never
+  with a vibration of its own; `tests/e2e/brewcalm.cjs` checks each.
+- A picker draws the page first and slides away after (`closeDrawn`). A block that changes with a dial goes through `drawParts`.
 
 ## Back button
 
@@ -337,6 +374,9 @@ One back is always one step (Dec 22 recordings):
 - A tap outside a sheet runs the sheet's own backdrop handler and the app's outside-tap closer together, so a back can
   arrive after the sheet has started closing. That back is the closing sheet's step (the popstate guard for
   `openDialogs(true)` with `.closing`), never the page's: it dropped you from Brew log to Coffees.
+- × on a page opened inside a sheet steps back one page, like back does; it doesn't shut the sheet under it (#499).
+- A tap that lands while a sheet is still pouring in isn't a tap outside it: a quick second tap closed what the first
+  one opened (#487).
 - Test with a real tap outside (`page.touchscreen.tap` on the dimmed area), the app's back (`bbBack()`) and
   `history.back()`; `tests/e2e/backstep2.cjs` does all three.
 
@@ -404,6 +444,8 @@ the screenshot after them against the screenshot before.
     `relatedNodes` before changing a colour.
   - When a test pins a design value that the owner or design changed (a shape, a size), update the test to the new
     spec and say so in the commit; never loosen it to accept both.
+- Run the full suite on a frozen copy of the build (copy the tree, serve the copy on 8099), so `src/` stays free to work
+  in for the half hour it takes. Keep other servers off 8097: `swoff` starts its own there and fails if it's taken.
 - For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
   or `FAIL`.
 
@@ -477,6 +519,22 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
 - **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.
   A canvas read back (`toDataURL`, `toBlob`) asks for `willReadFrequently`, or the page waits for the chip.
+- **The first frame builds a program for every kind of shape in it, and Android's main thread waits for them.** On web views before
+  Chrome 110 that was 3-6 s in one go, and past 5 s Android says the app isn't responding (#476). There the shadows, the icons and the
+  other drawings join one after another under the opening scene (the script in the head of `template.html`, `oldview.cjs`). Every new
+  shadow size, pill shape and outlined (stroked) drawing on the Brew page adds to that frame, on new phones too: outlines are over half
+  of it on today's Chrome. The Android 12 job times each first opening with and without the steps (`tools/coldopens.sh`): the longest
+  freeze went from 3.8-5.2 s to 0.9-1.7 s on its emulator (the app itself: 0.9-3 s, from 3.9-5.8).
+  - **Time it with Android's animations on.** With them off (CI's default) the web view asks for less motion, the opening scene isn't
+    played, and a second 5 s freeze didn't show. And the first page opened after the app was 2-3 s slow to begin: open a blank one before comparing.
+  - To see what a first frame spends its time on, take parts out **in the head and with enough weight** (`tools/coldpages.py`). Rules put
+    at the end of the page arrived after the first frame and "showed" that drawing cost nothing; a plain `*{…!important}` loses to ours.
+  - An Android freeze is explained by the main thread's own stack (`watchMain()` in `AppFlowsTest`), not by guessing from our code.
+- **An old web view drops a colour it doesn't know, and the panel with it (#500).** Mixes (`color-mix()`, from Chrome 111) and shades made
+  from another colour (`oklch(from …)`, from 119) are put into plain colours as the page starts, by the last script in the head of
+  `template.html` (`oldcolours.cjs`). So write them in the stylesheet as usual; one made in code goes through `bbMix(…)`. Any other new
+  colour feature needs the same care: look at the main screens in Chromium 91, light and dark, and compare each text's contrast with a
+  current browser's. An `<output>` laid over its box needs `width:100%` there too.
 - **Nothing loops for ever on an open screen.** A 12 px breathing dot had the phone drawing the whole screen for as long as
   the timer was open. Give a decoration 2 to 5 rounds, then rest.
 - **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in
@@ -706,12 +764,17 @@ What made the first tab visits slower than main, and the rule each one gave:
 
 What made opening a coffee slower than main, and the rule each one gave:
 
-- **One press effect per element.** The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
+- **One press effect per element.** (Broken again on Dec 23 by the hold in `tapOpen`, and by `:active` on recipe rows: `slidework` counts them now.) The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
   add an `:active{transform:…}` to an element it already dips: with both, Chrome ran them on the main thread and
   repainted the page and the Beans shelf on every frame of the tap, which also held back the coffee page's build (it
   waits for a frame). `layersane` checks the coffee card and settings row. On the Explore tiles the pair measured fine,
   so the other `:active` rules stay until a tap is measured slow.
-- **Sections held back while a page sheet slides in are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
+- **While a page slides in, the app must rest (Dec 29).** The slide runs on the graphics chip, but anything else that moves or changes
+  meanwhile wakes the app, and then it restyles, lays out and redraws the page on every frame (20 of 20, twice main's work for a coffee).
+  `slidework.cjs` counts those frames. What woke it: sections held back during the slide (so a phone's full pages hold nothing now), two
+  press animations on one card, a press still going under the arriving page, a scroll-driven animation on the header that slides, and
+  the header's colour fade. New motion on a page's header or on a card that opens a page: check it with that test.
+- On a wide screen, where sheets still slide up: **sections held back meanwhile are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
   and `vdTrim` first shows every held section that starts on the first screen. Held as `content-visibility:auto`,
   Chrome drew each one within half a screen of the edge a frame later, and each moved the page under it: a repaint of
   the whole sheet, its sticky header and its dock in each of its first frames. `sheetlite` checks both halves.

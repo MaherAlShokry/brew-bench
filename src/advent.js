@@ -68,7 +68,9 @@ function advHTML(){const m=new Date().getMonth();
     '<div class="adv-list">'+list.map(advCard).join('')+'</div>'+
     // Two or more rated: ranked, so boxes from different roasteries (and years) can be compared at a glance.
     (rk.length>1?'<div class="adv-rank"><b class="adv-rkh">Your calendars ranked</b>'+rk.map((x,i)=>'<button type="button" class="adv-rr" data-adv="'+x.c.id+'"><span class="adv-rn">'+(i+1)+'</span><span class="adv-rt"><b>'+esc(x.c.roaster||calName(x.c))+'</b><small>'+esc([x.c.roaster&&x.c.name?x.c.name:'',String(x.c.year)].filter(Boolean).join(' · '))+'</small></span><span class="adv-r">'+beanSVG+x.sc.v.toFixed(1)+'</span></button>').join('')+'</div>':'')}
-const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.8h17M9.2 4v16M14.8 4v16"/></svg>';
+const advBoxSVG=SXI.advbox;
+// The header of a card in the calendar's lower sections: a solid icon and the title, a tag on the right, a line under it.
+const abCardH=(ic,t,sub,tag)=>'<div class="ab-cardh"><h4>'+SXI[ic]+t+'</h4>'+(tag||'')+(sub?'<small>'+sub+'</small>':'')+'</div>';
 
 // A calendar's page: the box at a glance, your review of it, every door, and the best of what was inside.
 function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;const d=$('vd'),s=calStats(c),t=calToday(c),sc=calScore(c,s),rk=calRanked(),pos=rk.findIndex(x=>x.c.id===c.id),back=o&&o.back;
@@ -112,40 +114,40 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const col=i=>{const b=rk[i],r=i+1,pl='<span class="vh">'+['','1st','2nd','3rd'][r]+' place, '+MEDALN[r]+'. </span>';if(!b)return '<span class="t5-col t5-c'+r+' empty" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span><span class="t5-blk">'+pl+'<b class="t5-nm">Door to rate</b><em class="t5-no" aria-hidden="true">'+r+'</em></span></span>';
         return '<button type="button" class="t5-col t5-c'+r+'" data-bean="'+b.id+'" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span>'+(r===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'')+t5pl(tv(b))+
           '<span class="t5-blk">'+pl+'<b class="t5-nm">'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+'</small><span class="bcl-rt ab-prt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><em class="t5-no" aria-hidden="true">'+r+'</em></span></button>'};
-      const w=rk[0],hm=rk.slice(3,6);
+      const w=rk[0],hm=rk.slice(3,6),pill=v=>'<span class="bcl-rt">'+beanSVG+String(v).replace('.5','½')+'</span>';
       // Coffees rated the same: the earlier door comes first, and you can put one above the other (kept with the calendar).
       const tp=rk.slice(0,6).map((b,i)=>i&&b.rating===rk[i-1].rating?[rk[i-1],b]:null).filter(Boolean);
-      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(a))+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i><span><b>'+esc(beanTitle(b))+'</b><small>Move above '+esc(beanTitle(a))+'</small></span></button>').join('')+'</div></div>':'';
+      const ties=tp.length?'<div class="ab-card ab-ties">'+abCardH('ties','Tied ratings','Rated the same? The earlier door comes first. Tap one to put it above.')+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(a))+'">'+pill(b.rating)+'<span><b>'+esc(beanTitle(b))+'</b><small>Move above '+esc(beanTitle(a))+'</small></span><i class="ab-up" aria-hidden="true">'+SXI.up+'</i></button>').join('')+'</div>':'';
       const topP=rk.length?'<div class="ab-t5"><div class="t5"><div class="t5-stage" style="--rc:'+regCol(w.origin)+'"><span class="t5-bg" aria-hidden="true">'+(realO(w)?bpScene(w.origin,'t5-scene'):'')+'</span>'+
           '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+ties+
-        (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div></div>'
+        (hm.length?'<div class="ab-card ab-hml">'+abCardH('ribbon','Honourable mentions')+hm.map((b,i)=>'<button type="button" class="ab-hmr" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span><b>'+esc(beanTitle(b))+'</b><small>'+(i+4)+'th · Door '+b.cal.d+'</small></span>'+pill(b.rating)+'</button>').join('')+'</div>':'')+'</div></div>'
         :'<p class="ab-cap">Rate the coffees behind the doors to see your top coffees here.</p>';
-      const T=(k,ic,l)=>'<button type="button" data-abt="'+k+'" aria-pressed="'+(ABTAB===k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+l+'</span></button>';
+      const T=(k,ic,l)=>'<button type="button" data-abt="'+k+'" aria-pressed="'+(ABTAB===k)+'">'+SXI[ic]+'<span>'+l+'</span></button>';
       const taste=notes.length?'<div class="yn-plate ab-wheel">'+noteWheelSVG(notes)+'</div><div class="tn-chips yn-chips ab-chips">'+notes.slice(0,12).map(w=>{const n=tnLeaf(w);return npill(n?n.n:w,n?n.c:tnColor(w),'tn-x')}).join('')+'</div>':'<p class="hint">Add the tasting notes of the coffees behind the doors to see the box’s flavours.</p>';
-      const origins='<div class="ab-os">'+[...om.entries()].sort((a,b)=>b[1].n-a[1].n).map(([o,x])=>'<div class="ab-o" style="--rc:'+regCol(o)+'"><span class="ab-of">'+flagOf(o)+'</span><b>'+esc(originName(o))+'</b><small>'+x.n+' door'+(x.n===1?'':'s')+'</small>'+(x.r.length?'<span class="bcl-rt">'+beanSVG+(x.r.reduce((a,v)=>a+v,0)/x.r.length).toFixed(1)+'</span>':'')+'</div>').join('')+'</div>'+
-        (pm.size?'<div class="ab-ps">'+[...pm.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<span class="bcl-ch"><b>'+n+'</b> '+esc(shortName(PROCESSES[k].name).replace(/\s*\(.*\)$/,''))+'</span>').join('')+'</div>':'');
+      const drs=n=>n+' door'+(n===1?'':'s'),bar=(n,mx)=>'<span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+drs(n)+'</b></div>';
+      const origins=(om.size?'<div class="ab-card ab-os">'+[...om.entries()].sort((a,b)=>b[1].n-a[1].n).map(([o,x])=>'<div class="ab-or"><span class="ab-of">'+flagOf(o)+'</span><span><b>'+esc(originName(o))+'</b><small>'+drs(x.n)+'</small></span>'+(x.r.length?'<span class="bcl-rt">'+beanSVG+(x.r.reduce((a,v)=>a+v,0)/x.r.length).toFixed(1)+'</span>':'')+'</div>').join('')+'</div>':'')+
+        (pm.size?'<div class="ab-card ab-dist ab-pdist">'+abCardH('bean','Process')+[...pm.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n],i,all)=>'<div class="ab-dr2"><span class="ab-pk">'+esc(shortName(PROCESSES[k].name).replace(/\s*\(.*\)$/,''))+'</span>'+bar(n,all[0][1])).join('')+'</div>':'');
       // Ratings: the box in figures (its average, the best and the lowest door, how many rated), each door so far as a
       // bar against the box's average, how many doors got each rating, and the box against all your other coffees.
       const rated=bs.filter(([,b])=>b.rating),fr=v=>String(v).replace('.5','½');
       const rates=!rated.length?'<p class="ab-cap">Rate the coffees behind the doors to see how the box is going.</p>':(()=>{
         const avg=rated.reduce((a,[,b])=>a+b.rating,0)/rated.length,hi=rated.reduce((m,x)=>x[1].rating>m[1].rating?x:m),lo=rated.reduce((m,x)=>x[1].rating<m[1].rating?x:m);
-        // In figures, as the box's own card: the average and how many are rated as rings, the best and the lowest as their
-        // doors (the number on a door tile).
-        const ring=(p,v)=>'<span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(p)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+v+'</b></span>';
-        const door=([n,b],cls)=>'<span class="ab-rdoor'+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+fr(b.rating)+'</b><em>Door '+n+'</em></span>';
-        const cell=(vis,k,lab)=>'<span class="ab-st" role="img" aria-label="'+lab+'"><span class="ab-v">'+vis+'</span><small>'+k+'</small></span>';
-        const figs='<div class="ab-stats ab-rstats">'+cell(ring(avg/5*100,avg.toFixed(1)),'average','Average '+avg.toFixed(1))+cell(door(hi,'hi'),'best','Best: door '+hi[0]+', '+hi[1].rating)+
-          cell(door(lo),'lowest','Lowest: door '+lo[0]+', '+lo[1].rating)+cell(ring(rated.length/s.open*100,rated.length),'rated','Rated '+rated.length+' of '+s.open)+'</div>';
-        // The doors so far (to today, or the last one opened), the average as a dashed line across them.
+        // In figures: four rings of one size, honey for a rating, the look's own colour for how many are rated.
+        const ring=(p,v,cls)=>'<span class="ab-ring'+(cls||'')+'" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(p)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+v+'</b></span>';
+        const cell=(vis,k,sub,lab)=>'<span class="ab-st" role="img" aria-label="'+lab+'"><span class="ab-v">'+vis+'</span><small>'+k+'<em>'+sub+'</em></small></span>';
+        const figs='<div class="ab-stats ab-rstats">'+cell(ring(avg/5*100,avg.toFixed(1)),'Average','of 5','Average '+avg.toFixed(1))+cell(ring(hi[1].rating/5*100,fr(hi[1].rating)),'Best','Door '+hi[0],'Best: door '+hi[0]+', '+hi[1].rating)+
+          cell(ring(lo[1].rating/5*100,fr(lo[1].rating)),'Lowest','Door '+lo[0],'Lowest: door '+lo[0]+', '+lo[1].rating)+cell(ring(rated.length/s.open*100,rated.length,' acc'),'Rated','of '+s.open,'Rated '+rated.length+' of '+s.open)+'</div>';
+        // The doors so far (to today, or the last one opened), the average as a dashed line across them. Each bar says its
+        // rating while they are few: past 12 the figures ran into each other.
         const last=Math.max(t||0,...bs.map(([d])=>d)),nn=Math.min(c.n,Math.max(last,6)),W=300,H=120,bw=W/nn,ay=H-avg/5*H;
-        const chart='<div class="ab-chart"><svg viewBox="0 -14 '+W+' '+(H+32)+'" style="--bvs:'+Math.min(10,bw*.56).toFixed(1)+'px" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
+        const chart='<div class="ab-card ab-chart">'+abCardH('bars','Door by door','','<span class="ab-avt"><i></i>Average '+avg.toFixed(1)+'</span>')+'<svg viewBox="0 -14 '+W+' '+(H+32)+'" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
           Array.from({length:nn},(_,i)=>{const b=s.doors.get(i+1),r=b&&b.rating||0,w=Math.min(bw*.62,26),x=i*bw+(bw-w)/2;
-            return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+Math.min(w/2,8).toFixed(1)+'" class="ab-bar'+(b===hi[1]?' top':'')+'"/><text x="'+(x+w/2).toFixed(1)+'" y="'+(H-r/5*H-5).toFixed(1)+'" class="ab-bv">'+fr(r)+'</text>':
+            return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+Math.min(w/2,8).toFixed(1)+'" class="ab-bar'+(b===hi[1]?' top':'')+'"/>'+(nn>12?'':'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-r/5*H-5).toFixed(1)+'" class="ab-bv">'+fr(r)+'</text>'):
               '<rect x="'+x.toFixed(1)+'" y="'+(H-6)+'" width="'+w.toFixed(1)+'" height="6" rx="3" class="ab-nr"/>')+'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'" class="ab-tx'+(i+1===t?' now':'')+'">'+(i+1)+'</text>'}).join('')+
           '<line x1="0" x2="'+W+'" y1="'+ay.toFixed(1)+'" y2="'+ay.toFixed(1)+'" class="ab-avl"/></svg></div>';
         // How many doors got each rating, best first.
         const steps=[...new Set(rated.map(([,b])=>b.rating))].sort((a,b)=>b-a),mx=Math.max(...steps.map(v=>rated.filter(([,b])=>b.rating===v).length));
-        const dist='<div class="ab-dist">'+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span><span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+n+' door'+(n===1?'':'s')+'</b></div>'}).join('')+'</div>';
+        const dist='<div class="ab-card ab-dist">'+abCardH('rows','How the doors rated')+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span>'+bar(n,mx)}).join('')+'</div>';
         // The box against your other advent calendars (their averages), head to head as two doors: this box's photo behind
         // one, your best other calendar's behind the other. With no other rated calendar there's nothing to set it against.
         const others=calRanked().filter(x=>x.c.id!==c.id),oa=others.length?others.reduce((a,x)=>a+x.sc.v,0)/others.length:0,dd=oa?avg-oa:0;
@@ -156,8 +158,8 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
           '<div class="ab-vsr"><span class="ab-vc">'+vd(pic(c),'This box',avg.toFixed(1),up||same?'win':'')+'</span>'+
             '<span class="ab-vm" role="img" aria-label="'+(same?'Level':(up?'Up ':'Down ')+Math.abs(dd).toFixed(1))+'"><i>vs</i><b class="'+(same?'':up?'up':'dn')+'">'+(same?'=':(up?'+':'−')+Math.abs(dd).toFixed(1))+'</b></span>'+
             '<span class="ab-vc">'+vd(pic(ob),others.length===1?esc(String(ob.year)):'Others',oa.toFixed(1),!up&&!same?'win':'')+'</span></div></div>':'';
-        return figs+chart+'<p class="ab-cap ab-legend"><i></i>The dashed line is the box’s average</p>'+'<h4 class="ab-sh">How the doors rated</h4>'+dist+vs})();
-      return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M5.6 13.6h1.8v5.8H5.6z M11.1 5.2h1.8v14.2h-1.8z M16.6 9.6h1.8v9.8h-1.8z','Ratings')+'</div>'+
+        return figs+chart+dist+vs})();
+      return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','trophy','Top coffees')+T('taste','wheel','Tastes')+T('orig','globe','Origins')+T('rate','bars','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     '<button type="button" class="ab-rm" id="adv-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12"/></svg><span>Remove this calendar</span></button></div>';
@@ -175,9 +177,8 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       if(ADVAR[c.id]!==r){ADVAR[c.id]=r;try{localStorage.setItem('bb-advar',JSON.stringify(ADVAR))}catch(e){}}}};
     if(ADVAR[c.id]){band.style.aspectRatio=ADVAR[c.id];band.classList.add('fit')}
     band.addEventListener('load',()=>{fit();head.classList.add('no-tr');past();requestAnimationFrame(()=>requestAnimationFrame(()=>head.classList.remove('no-tr')))},true);fit();
-    // Once collapsed it stays so until the name is 16px clear: the smaller title shortens the header by about 9px, and
-    // without that margin the two states took turns every frame (the flicker in the calendar and its doors).
-    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const nm=$('vd-in').querySelector('.ab-nm')||band,on=(band.classList.contains('fit')||sc.scrollTop>0)&&nm.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+(head.classList.contains('ab-past')?16:0);if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
+    // The header is one height either way (68px), so filling it in moves nothing and the two states can't take turns.
+    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const nm=$('vd-in').querySelector('.ab-nm')||band,on=(band.classList.contains('fit')||sc.scrollTop>0)&&nm.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
     sc.addEventListener('scroll',past,{passive:true});d._abPast=past;requestAnimationFrame(past)}else d._abPast=null}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};

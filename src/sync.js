@@ -32,9 +32,10 @@ let SHADOW=load('bb-syncshadow',null),SYNC_AT=+load('bb-syncat',0)||0,SYNC_ERR='
 const syncOn=()=>!!(window.PROFILE_OK&&ACCT&&SYNC_DB);
 const syncBase=()=>SYNC_DB.replace(/\/+$/,'');
 // The lists as stored, keyed by id. Brews and recipes other people added to a shared log are never copied into your
-// account, in the log or after leaving it (#209, #265).
-function localList(k){let a;try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}if(!Array.isArray(a))a=[];const m=new Map();
-  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)&&!(k==='bb-log'&&!ownLog(x))&&!(k==='bb-myrecipes'&&!ownRec(x)))m.set(x.id,JSON.stringify(x));return{a,m}}
+// account, in the log or after leaving it (#209, #265). (held: what's left out for that reason. It's still here, so it isn't a
+// deletion: older versions had put your friends' recipes, and yours from under an earlier name, in the account.)
+function localList(k){let a;try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}if(!Array.isArray(a))a=[];const m=new Map(),held=new Set();
+  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)){if(k==='bb-log'&&!ownLog(x)||k==='bb-myrecipes'&&!ownRec(x))held.add(x.id);else m.set(x.id,JSON.stringify(x))}return{a,m,held}}
 // One item, three ways. Returns 'push', 'pull' or '' (nothing to do), and settles the shadow when both already agree.
 // The last agreed copy of each coffee and recipe is kept too, so when one was changed in two places the two
 // changes can be put together field by field: tasting notes added on the phone and a brew that updated the bag on the
@@ -74,7 +75,7 @@ async function sync(apply){if(!syncOn())return false;if(SYNC_BUSY){SYNC_MORE=Mat
     for(const k of SYNC_COLS){RAW[k]=localStorage.getItem(k);const L=localList(k),RC=(R.col&&R.col[k])||{},pre='c|'+k+'|';
       const ids=new Set([...L.m.keys(),...Object.keys(RC).filter(i=>SYNC_ID.test(i)),...Object.keys(H).filter(x=>x.startsWith(pre)).map(x=>x.slice(pre.length))]);
       const sets=new Map(),dels=new Set();
-      for(const id of ids){const l=L.m.has(id)?L.m.get(id):null,r=txt(RC[id]),bt=SYNC_BASE_COLS.includes(k)&&SHADOW.b?SHADOW.b[pre+id]:null;
+      for(const id of ids){if(L.held.has(id))continue;const l=L.m.has(id)?L.m.get(id):null,r=txt(RC[id]),bt=SYNC_BASE_COLS.includes(k)&&SHADOW.b?SHADOW.b[pre+id]:null;
         // Changed here and in the account since the last sync: put the two together field by field. This needs the page
         // to reload afterwards, so it waits for a sync that can (until then nothing is sent, and nothing is lost).
         if(l!=null&&r!=null&&bt&&H[pre+id]!==undefined&&fnv(l)!==H[pre+id]&&fnv(r)!==H[pre+id]&&l!==r){if(!apply)continue;

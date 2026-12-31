@@ -24,7 +24,7 @@ import org.json.JSONObject;
 
 /**
  * Drinking now and Your shelf, drawn in the app's own look: its colours as it looks now (light or dark, the house or the
- * season's, flat, no glow), Bricolage Grotesque, a heading with the bean on a disc and its name in sentence case,
+ * season's, flat, no glow), Albert Sans, a heading with the bean on a disc and its name in sentence case,
  * "Drinking now" in large type with "now" in the accent, counts as frosted pills, and a frosted panel with a row per bag
  * (its photo, name, roastery and origin, a freshness tag with its coloured dot, your rating in beans, and a ring for
  * what's left in the bag).
@@ -120,7 +120,7 @@ final class ShelfArt {
 
     static int a(int c, float alpha) { return (Math.round(Color.alpha(c) * alpha) << 24) | (c & 0xFFFFFF); }
 
-    /** The app's typeface, Bricolage Grotesque, at three weights (from res/font); the system's before Android 8. */
+    /** The app's typeface, Albert Sans, at three weights (from res/font); the system's before Android 8. */
     private static android.content.res.Resources RES;
     private static final Typeface[] FACES = new Typeface[3];
 
@@ -128,7 +128,7 @@ final class ShelfArt {
         int k = weight >= 800 ? 2 : weight >= 600 ? 1 : 0;
         if (RES != null && Build.VERSION.SDK_INT >= 26) {
             try {
-                if (FACES[k] == null) FACES[k] = RES.getFont(k == 2 ? R.font.bricolage_heavy : k == 1 ? R.font.bricolage_bold : R.font.bricolage_medium);
+                if (FACES[k] == null) FACES[k] = RES.getFont(k == 2 ? R.font.albert_heavy : k == 1 ? R.font.albert_bold : R.font.albert_medium);
                 return FACES[k];
             } catch (Exception ignored) { }
         }

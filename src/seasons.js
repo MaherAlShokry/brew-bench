@@ -115,7 +115,7 @@ var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#
   spring:['Spring brights','Light, floral, clean pour-overs','#3E8A4F',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
   summer:['Summer coolers','Iced and flash brews','#C2571F',r=>ICED(r)],
   autumn:['Autumn comfort','Rounder, sweeter, more body','#A9481F',r=>!ICED(r)&&/Immersion|Valve|Flat/.test((BREWERS[r.b]||{}).type||'')]};
-function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe():yearSeason(),c=SSN_COL[k];if(!c)return;SCOL[1]=SSN_ICON[k]+' '+c[0];SCOL[2]=c[1];SCOL[3]=c[2];SCOL[4]=c[3]}
+function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe():yearSeason(),c=SSN_COL[k];if(!c)return;SCOL[1]=c[0];SCOL[2]=c[1];SCOL[3]=c[2];SCOL[4]=c[3];SCOL[5]={winter:'snow',spring:'flower',summer:'sun',autumn:'leaf'}[k]}
 // A new season with Seasons on Auto says so once: "Winter is here".
 function seasonArrive(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const k=liveVibe(),y=new Date().getFullYear(),key=k+(k==='winter'&&new Date().getMonth()<2?y-1:y);
   let seen='';try{seen=localStorage.getItem('bb-ssn-seen')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('bb-ssn-seen',key)}catch(e){}

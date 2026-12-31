@@ -7,7 +7,7 @@
     android:layout_height="match_parent">
     <ImageView android:id="@+id/q_art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Quick brew" />
     <FrameLayout android:id="@+id/q_clkbox" android:layout_width="match_parent" android:layout_height="match_parent">
-        <Chronometer android:fontFamily="@font/bricolage_heavy" android:id="@+id/q_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textStyle="bold" android:fontFeatureSettings="tnum" android:visibility="gone" />
+        <Chronometer android:fontFamily="@font/albert_heavy" android:id="@+id/q_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textStyle="bold" android:fontFeatureSettings="tnum" android:visibility="gone" />
     </FrameLayout>
     <!-- The dock's tap areas: while brewing, its cream button (pause or resume) and the round Next at its end; otherwise
          the round recipe button at its start and the cream button (start the brew, or log it once done). -->

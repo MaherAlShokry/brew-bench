@@ -52,6 +52,8 @@ public class MainActivity extends BridgeActivity {
                 return (!webReady && t < 2000) || (WidgetPlugin.hold && t < 3500);
             });
             sp.setOnExitAnimationListener(v -> {
+                // The page's own opening scene starts now that it can be seen.
+                try { getBridge().getWebView().evaluateJavascript("window.bbSceneGo&&bbSceneGo()", null); } catch (Exception ignored) { }
                 try { v.getView().animate().alpha(0f).setDuration(220).withEndAction(v::remove).start(); } catch (Exception e) { v.remove(); }
             });
         }

@@ -17,12 +17,12 @@ for(const theme of ['light','dark']){const c=await b.newContext({viewport:{width
     for(const sh of s.querySelectorAll('path,circle,rect,line,polyline,polygon,ellipse')){const k=getComputedStyle(sh);if(k.display==='none')continue;let bb;try{bb=sh.getBBox()}catch(e){continue}
       const filled=k.fill!=='none'&&+k.fillOpacity>.3&&!/rgba\([^)]*, 0\)/.test(k.fill),stroked=k.stroke!=='none'&&parseFloat(k.strokeWidth)>0;if(!filled&&!stroked)continue;
       const a=Math.max(bb.width,1)*Math.max(bb.height,1);if(a>area){area=a;best=filled?'solid':'line'}}return best}});
-  // 1. Brew page: Grinder scales | Grind settings
+  // 1. Brew page: one way to your grinder's settings (it was two links to the same page), with a solid icon
   await p.evaluate(()=>{goTab('dial');for(const d of document.querySelectorAll('#dial details.dstep'))d.open=true});await p.waitForTimeout(500);
-  const a=await p.evaluate(()=>{const l=[...document.querySelectorAll('#dial .linkbtn')];return l.map((e,i)=>{e.setAttribute('data-qa','lk'+i);return {t:e.textContent.trim(),style:QSTYLE('[data-qa="lk'+i+'"] svg')}})});
-  ok(theme+': Brew page, Grinder scales and Grind settings use the same icon style',a.length===2&&a[0].style===a[1].style,a);
-  await p.locator('#dial .linkbtn').first().evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(300);
-  await p.locator('#dial .linkbtn').first().evaluate(e=>e.parentElement.parentElement.setAttribute('data-qa','lkrow'));await p.locator('[data-qa="lkrow"]').screenshot({path:'qa-iconmix-tune-'+theme+'.png'});
+  const a=await p.evaluate(()=>{const l=[...document.querySelectorAll('#dial .dsec [data-gearto],#dial .dtune [data-gearto]')];return l.map((e,i)=>{e.setAttribute('data-qa','lk'+i);return {t:e.textContent.trim(),style:QSTYLE('[data-qa="lk'+i+'"] svg')}})});
+  ok(theme+': Brew page, Tune it: one Grind settings button, its icon solid',a.length===1&&a[0].t==='Grind settings'&&a[0].style==='solid',a);
+  await p.locator('#dial .dgs').evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(300);
+  await p.locator('#dial .dgs').screenshot({path:'qa-iconmix-tune-'+theme+'.png'});
   // 2. Passport cover
   await p.evaluate(()=>{goTab('beans');document.querySelector('#bg-views [data-v="passport"]').click()});await p.waitForSelector('#beans .pp-h .pp-em svg');await p.waitForTimeout(500);
   const pp=await p.evaluate(()=>({emblem:QSTYLE('#beans .pp-h .pp-em svg'),share:QSTYLE('#beans .pp-h .pp-share2 svg'),tab:QSTYLE('#bg-views [data-v="passport"] svg')}));

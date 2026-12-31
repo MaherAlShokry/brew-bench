@@ -32,14 +32,14 @@ const checks=[
     p=>p.evaluateHandle(()=>document.querySelector('#explore .cday2 .cd-day'))],
   ['dock','coffee page dock "Hario V60"',[['spring','dark'],['summer','dark'],['autumn','dark'],['winter','dark']],async p=>{await p.evaluate(()=>openBean('guj1x2345'))},
     p=>p.evaluateHandle(()=>document.querySelector('#vd-in .bd-dock .dk-tx small'))],
-  ['offbag','coffee page "off the bag"',[['spring','dark'],['summer','dark'],['autumn','dark'],['winter','dark']],async p=>{await p.evaluate(()=>openBean('guj1x2345'))},
-    p=>p.evaluateHandle(()=>document.querySelector('#vd-in .bm-tx>small .bm-x'))]];
+  ['offbag','coffee page "Take off a cup"',[['spring','dark'],['summer','dark'],['autumn','dark'],['winter','dark']],async p=>{await p.evaluate(()=>openBean('guj1x2345'))},
+    p=>p.evaluateHandle(()=>document.querySelector('#bd-cup b'))]];
 for(const [key,what,looks,go,find] of checks)for(const [k,[s,t]] of looks.entries()){const shot=k===looks.length-1;const {c,p}=await open(s,t,shot?2:1);
   await go(p);await p.waitForTimeout(1400);const h=await find(p),el=h.asElement();const name='Seasons '+s+' '+t+': '+what;
   ok(name+' is shown',!!el);if(!el){await c.close();continue}
   await el.evaluate(e=>e.scrollIntoView({block:'center',inline:'center'}));await p.waitForTimeout(400);
   const tx=(await el.textContent()).trim(),cr=await contrast(p,el);
   ok(name+' (“'+tx+'”) is at least 4.5:1',cr>=4.5,{contrast:cr});
-  if(shot){const box=await el.evaluateHandle(e=>e.closest('.hon-rk,.rps-grid,.cday2,.bd-dock,.bm-dock,.bd-more')||e);await box.asElement().screenshot({path:'borderline-'+key+'.png'})}
+  if(shot){const box=await el.evaluateHandle(e=>e.closest('.hon-rk,.rps-grid,.cday2,.bd-dock,.bd-acts')||e);await box.asElement().screenshot({path:'borderline-'+key+'.png'})}
   ok(name+': no page errors',!p.errs.length,p.errs);await c.close()}
 await b.close()})();

@@ -24,6 +24,9 @@ the same mistake.
 Also gone: the block wave (`czWave`, a page's blocks moving in one by one), the page dimmed while the next one got ready
 (`navWait`), the whole page rising after a hold at 1%.
 
+**The pour** (Dec 24 to 31: the new page ran down over the old one behind a front of coffee). The owner asked for the old app's slides instead,
+so whole pages slide sideways again. That's their own request, not one of the "new" animations above: `slide()`, `bb-page`, `bvSlide()`.
+
 101 of the 158 animations in the app on Dec 23 are still one of those five. They stay (small things, already approved), but a
 request for a **new** animation is never answered with a sixth-name version of them. `tests/e2e/oldmotion.cjs` checks what
 an animation does and fails on it. Start from what the thing is: coffee pours, fills, drips, blooms, steams and settles; a stamp
@@ -35,7 +38,7 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 |---|---|
 | Making the app's own code faster, round after round (Dec 10-23) | The time was in drawing, not in code. The owner felt no change. |
 | Hiding the wait: a dimmed page, a fade, a hold before moving | Each made the wait longer (599 ms lost a tab change with them, 87 without). |
-| Shorter or gentler page animations | A whole page moving is the cost, not its length. |
+| Shorter or gentler page animations | A whole page moving is the cost, not its length. (Dec 31: true only while the app draws during it. Held until drawn and on a layer it keeps, a slide needs no drawing.) |
 | Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
 | Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
 | Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
@@ -47,16 +50,72 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
 | Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
 | Starting a page's small move three frames after the page, so the tap's own frame stays free | More frozen time here (1,878 → 2,393 ms over 15 taps), and no better on Android (tabs: 441 ms lost, 381 with the page's first frame). |
+| Letting a sliding page drop its layer as it lands (the timer, a tab) | The phone draws all of it again: 50 ms after the timer landed. It keeps the layer (`will-change:opacity`). |
+| Dimming the page underneath as another slides over it (its `opacity`, then a veil of paper over it) | A see-through page is drawn in two passes, a third of every frame; the veil is one more full screen (lost: Gear 119 → 84 ms, Varieties 165-247 → 114-142). On a cream page nobody saw the difference. |
+| Starting a slide at once, without waiting for the new page to be drawn (as the old app did) | The same time lost, but in the middle of the move instead of before it; on a phone the page then comes in with parts missing. |
+| Hiding parts of a page to find what makes its slide slow (Varieties: pictures, strips, layers, foot) | 80-110 ms whichever part went: it's one full page to draw, not one culprit. |
+| A custom property on a sliding page, for the width of its margin | Inherited, so all 2,351 elements in it were restyled as it landed (33 ms). A fixed-width `::before` does it for nothing. |
 | A page transition with the new page's own colour covering the rest (the pour, first version) | Cheap, but the screen is blank for 80 ms: a flash on a cream page. The page you leave has to stay on show. |
 | The page you leave kept on show with a style rule for its blocks (`.going>*`) | The rule restyled all 1,000-2,800 elements in it, twice a tap: 2-3 times the work of a tab. Move the blocks you can see from code instead (95-215 elements). An inherited property on it (`pointer-events`, a custom property) does the same. |
 | The browser's own page transitions (`startViewTransition`) for tabs | The change happens a frame or two later, and too much of the app expects a page to be there as soon as it's asked for. |
 | Moving one drawing a page, not two to five | The same on Android (tabs: 367 against 381 ms): the cost is the frames, not what's in them. |
 | A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
+| Android 12's freeze on opening (#476): stopping the opening scene's safety exit, or splitting the scene's own first frame | The scene isn't the cause: the same stall without it. |
+| Hiding the whole page under the opening scene and showing it in one step | The same burst, only later. |
+| Letting the parts join one frame apart | The old web view draws a few frames ahead, so they landed together in half the rounds (0.5-2.6 s). They join eight frames apart now. |
+| Counting those steps from the first frame on the screen; making the scene a hair see-through; no scene at all | No better than counting from the start (0.9-1.5 s against 0.9-1.7). |
+| Casting the bottom bar's shadow from a plain rectangle | Worse: 30 programs to build instead of 26. |
+| Letting go of a coffee's held-back sections after the slide instead of during it | Worse: while they're held, the browser lays them out again on every frame (21 of 21, against 9 with nothing held). `display:none` and other sizes for them: the same. |
+| Keeping the page's header and body as separate layers after the slide, to save the redraw as it ends | 164 against 168 ms lost through a graphics chip: nothing. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
+| Brew page (Dec 30): rebuilding a whole block when one number in it changes | 324 parts swapped per dial step, scenes and buttons included. `drawParts` changes only what differs (8-14). |
+| Brew page: sliding a marker with `transform` or `translate` | Each slide splits the page into separate surfaces and joins them again: longer frames at its start and end. It moves with `left`, on a surface of its own (`will-change`, `contain`). |
+| Brew page: dropping the small dip of a pressed button | It does make 14 surfaces come and go, but without it a tap lost the same (55 against 61 ms). The dip stays. |
+| Closing a picker first and drawing the page after (or both at once) | The slide skipped (up to 136 ms). Draw first, then slide: `closeDrawn` (58 ms). |
+| Opening scene: getting the app ready while the logo builds | 62% of its frames lost. The logo has the chip to itself (`sp-alone`), then the ring takes one step between two jobs (`bbBeat`). |
+| Opening scene: the ring's first step together with the page being shown under it | That step always skipped (110-167 ms). The step comes first, then the page (18-41 ms). |
+| Opening scene: waiting for a dozen calm-or-not frames between jobs | On a slow phone that's seconds each. The wait ends after 0.6 s. |
+| Opening scene: the ring's moves taken out of the 600 ms for getting pages ready | On a slow phone Explore's third page was left for the second tap (`inkahead` failed on GitHub). Only the work counts now (`rung` in `inkHold`). |
+| Words on top of a ring or picture that has a layer of its own (`will-change`) | Each word became a layer too, up to 400 x 590 px (`layersane` 15 to 19). Put the ring over the words (`z-index:1;pointer-events:none`): same look, no extra layer. |
+| Measuring two builds in the lab with one saved browser state | The state belongs to one address and one build: the other opened with no coffees, or as a first opening. One each (`port` + `BUILD_ID`), and warm the graphics side first (a phone keeps its programs). |
+| A button that is a direct part of a coffee's page styled with `all:unset` | It also drops `contain` and the hold on lower sections, so it was drawn while the page slid in. Reset only its look. |
+| Two vibrations for one −/+ (a dial's slider and its button) | On Android the second cancels the first, and under 20 ms many motors don't move: nothing was felt. One tick per press, from one list (`STEP` in select.js), with the phone's own click effect. A new −/+ goes in that list; `brewcalm` checks each. |
+| "A whole section is simply there": anything new over half the screen shown at once, to save the phone work | The owner saw every one of them: "some sections, they just appear out of a sudden" (Dec 31). Hold it on its first frame until the phone has drawn it, then move it. The wait isn't noticed; a jump is. |
+| Heights eased open (`[aria-expanded]`, `details`, notes, the dial's steps) | The page was laid out on every frame, and it fought the shared movement: the card flashed. Uncover with `clip-path`, glide what's below. |
+| A page turned in a sheet that fades up from pale | Held on its first frame while it was drawn, it looked washed out. Solid from the start. |
+| Comparing words to tell whether a box changed | A box holding two cards, one hidden, reads the same whichever shows (Gear's dials just swapped). What the app touched is looked into. |
 
 ## Looks the owner had removed
 
 Gradients anywhere. The circle behind country flags. The strip of sections on Explore's pages and Championships. Subtitles on
 buttons and tabs. Season drawings outside cards and the Brew page. Neon tiles. Line icons. Android's own clock for the reminder
 time. Coffee cards on the profile (milestone badges instead). Reset grind and Pin to widget at the foot of a coffee. The map
-opening from a coffee's photo.
+opening from a coffee's photo. The Start brewing panel as a row of
+small tags with a cup stepper squeezed beside the button, and then as a dark box inside the card with a − 1 cup + capsule in it;
+Agitation in a grey track with a full-width Grind settings button under it; two links (Grinder scales, Grind settings) to one page. On a coffee's
+page, lower half: capsules with − and + at each end, square tiles, and a plain list with its icons in discs away from the words.
+
+A form at the foot of a coffee's page (label, number, − +, wide button, dividers), however well aligned; flavour notes as a two-column
+list with filled dots (both Dec 30, turned down twice). The upper half of that page is what the owner likes: build from its parts (`.bf` tiles
+through `factCard`, the `--fr`/`--frs` surface, the `.vx-nt` flavour cards) and set an amount in `askSheet`, not on the page.
+
+A redesign that keeps every part where it was reads as "the old design, just reskinned" (Dec 30). Ask first where each thing belongs
+(cups beside the numbers they change, a settings button beside the heading it's about, Start as the foot of its card), reuse the
+page's own controls and columns, and only then colour it. Measure the left and right edges of every part against its neighbours.
+
+A tile that holds one thing with its words at the left: its right half is bare and it "feels empty" (Dec 30, "I said this numerous times").
+One icon, number or name per tile sits in the middle of it, stacked (picture, number, name), and a number that has a ring goes inside the ring.
+A strip of cards is as tall as its longest text, so one long text leaves a hole in every other card: fold the long one ("Read more") and share
+the spare room out. Photo cards, cards of sentences and list rows stay left. `tilecentre` checks all of it.
+
+`clip-path` is drawn by the app, a `transform` glide by the graphics chip, so on a busy phone a card's edge falls behind what glides under it (Dec 31).
+Give the two or three things that must keep pace with the edge a do-nothing clip of their own; on a whole grid (17 word tiles) it cost 50 ms of frames.
+Something small can vanish in one frame too: the greeting beside your picture did, on every page opened inside a section, and only an unbroken video
+of real taps showed it. Watch one after every motion change, from the first page to the last.
+- **Measuring inside a slide (Dec 31):** `getBoundingClientRect` gives the size on screen, scaled by any slide in progress. The origins map
+  resizes as it zooms, so its touch areas were set from the half-way size, one zoom behind. Use `clientWidth` for an element that may be moving.
+- **A new font's digits (Dec 31):** check their widths before swapping. Albert Sans has no fixed-width digits (the "1" is half a "4"), so the clock
+  would twitch; `tools/tnum.py` adds them. Use them only where a number changes in place: on a still number they leave a gap ("1 2 origins").
+- **Fails on GitHub, passes here (Dec 31):** not noise when it fails twice there. A tip fitted on one line on GitHub's machine and on two here, and
+  only the one-line tip popped in. Change the width (320 to 430) before the speed: a slower computer never showed it.
+- **A thinner font lowers contrast (Dec 31):** same colours, same size, but small text on a coloured card fell from 4.72 to 4.50. Use weight 500 there.
