@@ -1,0 +1,11 @@
+/* P5: the five tips as one list that fills the sheet; no carousel, no dots */
+#vd .gk-tips.gk2{display:flex!important;flex-direction:column!important;gap:10px!important;overflow:visible!important;margin:0!important;padding:0 10px!important;scroll-snap-type:none!important;transform:none!important}
+#vd .gk-tips.gk2>.gk-tip{display:grid!important;grid-template-columns:48px 1fr;column-gap:14px;align-items:start;width:auto!important;min-width:0!important;flex:none!important;padding:14px 16px!important;min-height:0!important;margin:0!important}
+#vd .gk-tips.gk2 .gk-pl{width:48px!important;height:48px!important;margin:0!important;position:static!important}
+#vd .gk-tips.gk2 .gk-tx{position:static!important;margin:0!important;padding:0!important;width:auto!important}
+#vd .gk-tips.gk2 .gk-tx b{font-size:var(--h-card)!important}
+#vd .gk-dots{display:none!important}
+#vd .gk2-h{padding-bottom:4px}
+#vd .gk-tips.gk2>.gk-tip{grid-template-columns:56px 1fr!important;padding:12px 14px!important}
+#vd .gk-tips.gk2 .gk-pl{width:56px!important;height:56px!important;transform:none!important;box-sizing:border-box}
+#vd .gk-tips.gk2{gap:8px!important}

@@ -1,0 +1,17 @@
+/* P1: one control row under the Beans tabs; Log a brew becomes the head of the timeline */
+.mk1-row{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.mk1-row #l-tabs{flex:1;min-width:0;margin:0}
+.mk1-row .lh-acts{display:flex;gap:6px;flex:none}
+.mk1-new .mk1-b{background:none!important;box-shadow:none!important;border:2px dashed color-mix(in srgb,var(--accent) 60%,transparent)!important;padding:0!important}
+.mk1-new #l-new{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 14px;cursor:pointer;color:var(--ink)}
+.mk1-new #l-new>span{display:flex;flex-direction:column;gap:3px}
+.mk1-new #l-new b{font:800 var(--h-card)/1.15 var(--display)}
+.mk1-new #l-new small{font:500 var(--fs-sm)/1.2 var(--body);color:var(--muted)}
+.mk1-new .mk1-dot{background:var(--surface)!important;border:2px dashed color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:none!important}
+.mk1-new .mk1-dot *{display:none}
+.mk1-new #l-new{background:none!important;box-shadow:none!important;color:var(--ink)!important;border:0!important;min-height:72px!important;justify-content:flex-start!important}
+.mk1-new #l-new i{flex:none;width:44px!important;height:44px!important;border-radius:50%;background:var(--accent)!important;color:var(--esp2)!important;display:grid!important;place-items:center;margin:0!important}
+.mk1-new #l-new i svg{color:var(--esp2)!important;fill:currentColor}
+.mk1-row{margin-top:8px}
+.mk1-new #l-new i svg,.mk1-new #l-new i svg *{stroke:var(--esp2)!important}
+.mk1-row{margin-top:-10px!important}

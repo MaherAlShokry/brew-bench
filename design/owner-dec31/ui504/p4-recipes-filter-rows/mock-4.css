@@ -1,0 +1,4 @@
+/* P4: brewer chips move under "Brew by kind" as "By brewer"; Champions leaves the kinds (it is a tab already) */
+#rhome .cups>[data-cup=champ]{display:none!important}
+#rhome .mk4-h{margin-top:18px}
+#rhome .rshelf{margin-top:6px}

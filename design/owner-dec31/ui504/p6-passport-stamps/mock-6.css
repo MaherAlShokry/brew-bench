@@ -1,0 +1,4 @@
+/* P6: stamps as solid as in dark, in both themes; "Still to discover" flags at their own shape, no disc */
+.pp-st img{mix-blend-mode:normal!important;opacity:1!important;background:#EFE4D2!important;border-radius:50%!important;box-shadow:0 0 0 1px var(--hair)}
+.pp-sc{width:auto!important;height:44px!important;border:0!important;background:none!important;border-radius:0!important;margin-bottom:8px!important}
+.pp-sc .flg{width:auto!important;height:36px!important;max-width:60px;border-radius:5px!important;object-fit:contain!important;box-shadow:0 0 0 1px var(--hair)}

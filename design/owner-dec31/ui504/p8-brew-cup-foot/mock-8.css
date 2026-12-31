@@ -1,0 +1,10 @@
+/* P8: flavour tiles share the row; plans get names; only changed numbers are highlighted */
+#o-chips .ntrow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;padding-right:0!important}
+#o-chips .vx-nt{width:auto!important;min-width:0!important;max-width:none!important}
+.oplan-o .mk8-t{display:block;font:800 var(--h-card)/1.2 var(--display);margin:0 0 10px;color:inherit}
+.oplan-m:has(em.same) b{color:inherit!important;opacity:.6}
+#o-chips .ntrow{width:100%!important;margin:0!important;box-sizing:border-box}
+#o-chips{overflow:visible!important;margin-right:0!important;padding-right:0!important}
+.oplan-o .mk8-t{text-align:left;align-self:stretch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#o-chips{margin:0!important}
+#o-chips .ntrow{padding:2px 0 4px!important}
