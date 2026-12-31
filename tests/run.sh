@@ -36,7 +36,7 @@ one() {
 export -f one; export E2E OUT
 # Tests that time things (pauses on screen, freezes) run one at a time after the rest, on a quiet machine: run
 # alongside others they measure the other tests' load as much as the app.
-TIMED="cardwork pdfwork stress widgetopen slowdraw"
+TIMED="cardwork pdfwork stress widgetopen slowdraw splashplay"
 par=$(printf '%s\n' $T | grep -vxF -f <(printf '%s\n' $TIMED) || true)
 ser=$(printf '%s\n' $T | grep -xF -f <(printf '%s\n' $TIMED) || true)
 res=$( { [ -n "$par" ] && printf '%s\n' $par | xargs -P "${JOBS:-6}" -I{} bash -c 'one {}'; [ -n "$ser" ] && printf '%s\n' $ser | xargs -P 1 -I{} bash -c 'one {}'; } )

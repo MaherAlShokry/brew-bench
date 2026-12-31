@@ -116,3 +116,6 @@ of real taps showed it. Watch one after every motion change, from the first page
   resizes as it zooms, so its touch areas were set from the half-way size, one zoom behind. Use `clientWidth` for an element that may be moving.
 - **A new font's digits (Dec 31):** check their widths before swapping. Albert Sans has no fixed-width digits (the "1" is half a "4"), so the clock
   would twitch; `tools/tnum.py` adds them. Use them only where a number changes in place: on a still number they leave a gap ("1 2 origins").
+- **Fails on GitHub, passes here (Dec 31):** not noise when it fails twice there. A tip fitted on one line on GitHub's machine and on two here, and
+  only the one-line tip popped in. Change the width (320 to 430) before the speed: a slower computer never showed it.
+- **A thinner font lowers contrast (Dec 31):** same colours, same size, but small text on a coloured card fell from 4.72 to 4.50. Use weight 500 there.

@@ -4,7 +4,7 @@
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 const ok=(n,v,x)=>{console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));if(!v)process.exitCode=1};
-const open=async rm=>{const c=await b.newContext({viewport:{width:412,height:915},hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:rm?'reduce':'no-preference'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+const open=async(rm,W=412)=>{const c=await b.newContext({viewport:{width:W,height:915},hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:rm?'reduce':'no-preference'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-tips','99')});
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seedbig.cjs'));await p.reload();await p.waitForFunction(()=>typeof showTab==='function'&&window.BEANS_OK);await p.waitForTimeout(2500);
   await p.evaluate(()=>{const an=Element.prototype.animate;window.HELD=[];
@@ -22,8 +22,9 @@ const T=[['Gear, the other grinder\'s dial',"showTab('gear');gearTab('dials')",'
   ['Profile, another part','openMe()','#vd-in .seg button[aria-pressed=false]'],
   ['Origins map, a country',"showTab('map')",'#map [data-o]'],['Origins map, in harvest now',"showTab('map')",'#map [data-ss]'],
   ['Log a brew, how it tasted','openLogForm()','#lsheet .tm-tseg button']];
-{const {c,p}=await open(false);
-for(const [n,set,sel] of T){await p.evaluate(s=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());(0,eval)(s)},set);await p.waitForTimeout(1100);
+// (430: wide enough for the taste tip to fit on one line, where it simply appeared.)
+for(const [W,l] of [[412,T],[430,T.slice(-1)]]){const {c,p}=await open(false,W);
+for(const [t,set,sel] of l){const n=W===412?t:t+' ('+W+' wide)';await p.evaluate(s=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());(0,eval)(s)},set);await p.waitForTimeout(1100);
   const at=await p.evaluate(async sel=>{const e=[...document.querySelectorAll(sel)].find(x=>x.checkVisibility()&&x.getBoundingClientRect().height);if(!e)return null;e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,500));HELD.length=0;window.HOLD=1;window.WAS=SPOTS();const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]},sel);
   if(!at){ok(n+': found',false);continue}
   await p.touchscreen.tap(...at);await p.waitForTimeout(350);

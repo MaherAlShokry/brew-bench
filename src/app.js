@@ -8271,7 +8271,7 @@ function openSpeed(){const d=$('vd');
     // Something new put in above what it pushes down is uncovered at the same pace, never drawn over it. (Anything else small and new just shows. So do the words that
     // go with a − or +: only what it opens or pushes down moves.)
     const cut=(h,d)=>['inset(-20px -20px '+h+'px -20px)',h>d?'inset(-20px -20px '+(h-d)+'px -20px)':'inset(-20px)'],over=u=>u.add&&l.some(v=>v.y<0&&v.b.y>=u.b.y+u.b.h-2&&v.b.y+v.y<u.b.y+u.b.h);
-    l=l.filter(u=>over(u)||u.cut||(u.add?!calm&&u.b.h>=40&&u.b.w*u.b.h>5000:u.y!=null&&(!calm||Math.abs(u.y)>3)));hot=new Set();if(!l.length){old.stale=1;return}
+    l=l.filter(u=>over(u)||u.cut||(u.add?!calm&&u.b.w*u.b.h>5000:u.y!=null&&(!calm||Math.abs(u.y)>3)));hot=new Set();if(!l.length){old.stale=1;return}
     // What was off the screen before goes along with what moved on it; when nothing on it did, it's new here, and comes in like
     // the rest of what's new. (With nothing new, a tall card closed: what was under it rises.)
     if(!calm&&l.some(u=>u.add)&&!l.some(u=>u.y!=null&&!u.off))l=l.map(u=>u.off?{e:u.e,b:u.b,add:1}:u);
