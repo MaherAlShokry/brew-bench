@@ -8,7 +8,7 @@ import android.graphics.RectF;
 import org.json.JSONArray;
 
 /**
- * The notifications' words in the app's own type (Bricolage Grotesque) and colours. Android draws an app's notification
+ * The notifications' words in the app's own type (Albert Sans) and colours. Android draws an app's notification
  * text in the phone's font whatever the layout asks for, so each block of text is drawn here as a picture at its natural
  * size (shown 1:1, never stretched), and the layout around it (frosted panels, discs, the dock) stays real views that fit
  * any phone. The clocks stay Android's own: they tick by themselves, the app running or not.

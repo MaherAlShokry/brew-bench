@@ -107,7 +107,8 @@ that with release builds (`tools/build.py --app`, without `--test`), main's and 
 Keep every screen in one visual system. When something "doesn't look like the design language", it usually broke one
 of these rules:
 
-- **Font:** Bricolage Grotesque everywhere.
+- **Font:** Albert Sans everywhere (Dec 31: the owner asked for the look of Aperçu, a paid font, and picked this one). Its digits
+  differ in width, so a number that changes in place needs `font-variant-numeric: tabular-nums` (`tools/tnum.py` adds them).
 - **Palette:** espresso, cream and honey. Use the CSS tokens in `src/template.html` (`--honey`, `--honey-ink`,
   `--line`, …); don't hard-code colours.
 - **Buttons follow the season colours.** Use the accent tokens; never hard-coded caramel or honey on a button.
@@ -158,7 +159,7 @@ of these rules:
   rule that styles every row of that kind (`:is(#bg-views,…).ntab…>button`), and check each row it reaches.
 - **Two numbers side by side get captions** (place in the year vs your rating); one icon per action (Back up, Restore and
   Download each their own); an icon-only button whose meaning isn't obvious (Compare) gets a clearer picture.
-- **`--body` and `--display` are the same font** (Bricolage). Swapping one for the other changes nothing; a glyph
+- **`--body` and `--display` are the same font** (Albert Sans). Swapping one for the other changes nothing; a glyph
   problem (the "Q" tail) is the font's and goes to the owner/design, not a font-variable swap.
 - **Share cards are one family** (`src/brewcard.js`, Dec 21 round #436–#438). Every card, the flavour wheel and
   profile images included (`fwCardImg`), is a `bcHeroCard` hero + body + `bcFoot` footer (divider, credit, season).
@@ -239,15 +240,24 @@ drifting, on the chip, until then; the ring closes as the app opens. Anything th
 work can't stop. `tests/e2e/splashplay.cjs` watches the real screen.
 
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
-- `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
-  `[aria-expanded]` and `.cw-h` clicks. They answer ordinary taps, so everyday rows and tabs behave alike. They are not the
-  answer when the owner asks for a **new** animation: that needs an idea the app doesn't have yet (see tried.md;
-  `oldmotion.cjs` fails on a removed animation or one of the same five movements under a new name).
+- **Everything a tap changes moves, by one shared rule (Dec 31).** "Make sure the animations are including everything. I don't want those sudden
+  appears... make sure it is including every section in the app." `watch` / `look` in `src/app.js` note what's on the screen at the tap and
+  compare as the app changes it, before it's drawn: what's new slides in from the side, what it pushed glides to its new place, a card that
+  opens is uncovered downward, a list filtered or sorted anew slides in whole. **A new section, filter, tab or card needs nothing for it.**
+  Don't give one an entrance of its own: two at once on the same thing was the flash when a brew was opened.
+- A − or + slides nothing in: only what it opens or pushes down moves (`window.STEPS` in `src/select.js` lists those buttons; add a new one there,
+  it's the vibration's list too). Closing a tall card lifts what was under it, even from below the screen.
+- Change the page inside the tap itself. A `setTimeout` or `requestAnimationFrame` before the change, or before a scroll that goes with it, shows
+  as a second jump (Explore's word of the day was blank for 0.1 s). Closing a sheet to go to a page: close it, then change the page at once.
+- Never animate a height. It lays the page out on every frame. Use `clip-path` on what opens and `transform` on what's below (the shared rule does).
+- `tests/e2e/nopop.cjs` holds each movement on its first frame: nothing may have jumped or appeared. Add a line to its list for a new section.
+- When the owner asks for a **new** animation, that needs an idea the app doesn't have yet (see tried.md; `oldmotion.cjs` fails on a removed
+  animation or one of the same five movements under a new name).
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet comes from 24px to the side,
-  each as one piece.
+- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet glides its last 14% in from the side,
+  as a tab does, each as one piece and never pale.
 - After something has opened, leave it alone. A coffee page ran a 1.1 s zoom on its photo, faded the full photo in at
   0.6 s, laid out its lower sections in the middle of the slide and dropped the old photo at 0.9 s; each redrew the page,
   so it took a second to settle (now 0.4). Swap a picture in place, already decoded, with no fade; draw what's below the

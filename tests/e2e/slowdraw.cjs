@@ -15,7 +15,7 @@ const cases=[
   ['the recipe sheet',"showTab('recipes')","openRecipe(0)",'#vd-in',1,390],
   ['the Log a brew sheet',"showTab('log')","openLogForm()",'#lsheet .lsh-in',1,390],
   ['the recipe sort sheet',"showTab('recipes')","openRSort()",'#sel-in',1,'up'],
-  ['a page turn inside the sheet (one recipe to another)',"showTab('recipes');setTimeout(()=>openRecipe(0),50)","openRecipe(1)",'#vd-in',1,24]];
+  ['a page turn inside the sheet (one recipe to another)',"showTab('recipes');setTimeout(()=>openRecipe(0),50)","openRecipe(1)",'#vd-in',1,58]];
 (async()=>{const b=await chromium.launch();const errs=[];const dec=await b.newPage();
 for(const [name,setup,act,tgt,after,way] of cases){
   const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2.6,serviceWorkers:'block'});

@@ -28,7 +28,7 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
 <title>The Brew Bench: a coffee field guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Albert+Sans:wght@400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
 /* House espresso and cream, as tokens: the default look keeps them; each season puts its own deep panel colour and its
    light ink in their place, so dark panels, cream pills and their text follow the season (drawings keep their colours). */
@@ -54,8 +54,8 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
   --ocean:#EDF2EA; --land:#E8DCC9; --belt:rgba(201,150,74,.10);
   --shadow:0 1px 0 rgba(92,64,40,.04),0 8px 24px rgba(92,64,40,.07);
   /* San Francisco on Apple devices, Inter (bundled, very close to it) everywhere else. */
-  --display:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
-  --body:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
+  --display:"Albert Sans","Inter",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
+  --body:"Albert Sans",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
   box-sizing:border-box;
   padding-top:var(--sa-top); padding-bottom:var(--sa-bottom);
 }
@@ -587,7 +587,7 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 /* "Explore 4 processes" with a drawn chevron on the middle of the text; it turns over when the list is open. */
 .fbr[aria-expanded="true"]{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
 .fbranch{grid-auto-flow:row dense}
-.fbx{grid-column:1/-1;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:var(--r-sm);padding:12px;animation:pop-in var(--dur-2) var(--ease-out)}
+.fbx{grid-column:1/-1;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:var(--r-sm);padding:12px}
 .fbx-h{margin:0 0 10px}.fbx-h b{display:block;font-family:var(--display)}.fbx-h .hint{display:block;margin:2px 0 0;font-size:.82rem}
 .ptree{display:grid;gap:8px}
 .ptree.kids{margin-top:6px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--c) 45%,var(--line))}
@@ -2190,7 +2190,7 @@ button.pm.empty{cursor:pointer}
 .pp-k svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;margin-right:7px;vertical-align:-3px}
 /* Counting up: the first time the cover comes into view its bars and ring fill with the numbers. */
 @keyframes ppBar{from{transform:scaleX(0)}}@keyframes ppRing{from{stroke-dasharray:0 100}}
-i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
+i.rl{font-style:inherit}
 /* The pages: warm paper with a faint dot grid, the stamps inked on it. */
 .passport{--pp-p1:#F6EDDF;--pp-p2:#FBF6EE;--pp-dot:rgba(120,80,40,.13)}
 :root[data-theme="dark"] .passport{--pp-p1:#E2D4BE;--pp-p2:#EAE0CF;--pp-dot:rgba(90,60,30,.17)}
@@ -2906,7 +2906,6 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .l-sharebtn{position:relative;flex:none;width:52px;height:52px}.l-sharebtn svg{width:22px;height:22px}
 .l-sharebtn .l-live{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 2px var(--paper);display:none}.l-sharebtn.live .l-live{display:block}
 .l-fold{margin:0 0 16px}
-@keyframes l-unfold{from{transform:translateY(-8px)}to{transform:none}}.l-unfold{animation:l-unfold var(--dur-3) var(--ease,var(--ease-out)) both}
 /* The palate and the brews' slider are on the log's first screen and always drawn: skipped while the page was
    warmed out of sight, their flavour wheels (300 shapes each) were all laid out in the first frame of opening it.
    The slides beside the first, out of sight to the sides, are drawn as you swipe to them (painting all of them in the
@@ -3526,7 +3525,6 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 :root{--dur-in:220ms;--ease-in:cubic-bezier(.2,.8,.3,1)}
 .logentry.just-saved{animation:just-saved .42s var(--spring) both}
 @keyframes just-saved{0%{transform:scale(.96);box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 0%,transparent)}55%{transform:scale(1.012);box-shadow:0 0 0 4px color-mix(in srgb,var(--leaf) 28%,transparent)}100%{transform:none}}
-.lst-bestc,.dhist,.lpat,.tm-usebest{animation:pop-in var(--dur-in) var(--ease-in) both}
 @media (prefers-reduced-motion:reduce){.logentry.just-saved,.lst-bestc,.dhist,.lpat,.tm-usebest{animation:none}}
 /* What works for you: a section like the others (its heading, then a card of facts like the stats above it). */
 .lpat{margin-top:22px}.lpat .bfacts{margin:0}.lpat .bf b{font-size:var(--fs-md)}.lpat .bf-sub{display:block;margin-top:2px}
@@ -10621,7 +10619,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root #selsheet .selgrp h4 span{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,#E2B866 26%,var(--surface));font:800 .78rem/1.2 var(--display)!important;color:var(--ink)!important}
 :root:root:root:root:root:root:root:root #selsheet .selgrp h4::before{display:none!important}
 :root:root:root:root:root:root:root:root #selsheet .selopt{display:flex!important;align-items:center;gap:12px;min-height:50px;margin:2px 0;padding:6px 14px!important;border:0!important;border-radius:var(--r-sm)!important;background:none!important;font:600 1rem/1.25 var(--display)!important;color:var(--ink)!important}
-:root:root:root:root:root:root:root:root #selsheet .selopt>span:not(.so-fl){flex:1;min-width:0}
+:root:root:root:root:root:root:root:root #selsheet .selopt>span:not(.so-fl,.cs-oi){flex:1;min-width:0}
 :root:root:root:root:root:root:root:root #selsheet .so-fl{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;font-size:1.3rem;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 :root:root:root:root:root:root:root:root #selsheet .so-fl :is(img,svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root #selsheet .selopt[aria-selected="true"]{background:var(--esp)!important;color:#FFF3E3!important}
@@ -17235,8 +17233,8 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #ab-me .me-tx>*{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #ab-me{min-width:0;flex:0 1 auto}
 /* With the back arrow showing (a page inside a section), your pill is just your picture: no name cut short */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me .me-tx{display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me{padding-right:var(--me-pad,4px)!important;gap:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me:not(.tuck) .me-tx{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me:not(.tuck){padding-right:var(--me-pad,4px)!important;gap:0!important}
 
 /* Names and short lines that were cut with an ellipsis at narrow widths wrap instead. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .yc-hc>b{-webkit-line-clamp:3!important;line-clamp:3;overflow-wrap:anywhere}
@@ -17448,14 +17446,6 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score{margin:4px -20px 0!important;border-radius:0 0 var(--r-xl) var(--r-xl)!important;padding:16px 20px 20px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band{margin:-16px -20px 18px!important;border-radius:0 0 var(--r-xl) var(--r-xl)!important;box-shadow:none!important;outline:0!important;border:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic img{box-shadow:none!important;outline:0!important;border:0!important}
-
-/* Open/close sections (All the dials, Brewer and grinder, a recipe's steps...) glide open and shut instead of snapping:
-   the content's height eases to its size and fades in. Where the phone can't do this they open as before. */
-@media (prefers-reduced-motion:no-preference){
-:root:not([data-motion="reduced"]) :is(details,div.dx){interpolate-size:allow-keywords}
-:root:not([data-motion="reduced"]) details::details-content,:root:not([data-motion="reduced"]) div.dx>.dxc{block-size:0;opacity:0;overflow-y:clip;transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .22s ease-out,content-visibility .32s allow-discrete}
-:root:not([data-motion="reduced"]) details[open]::details-content,:root:not([data-motion="reduced"]) div.dx.open>.dxc{block-size:auto;opacity:1}}
-
 /* Brew log: search, filter, sort and download on one row (the History line above it is gone). */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log #l-filter:not([hidden]){display:flex!important;align-items:center;gap:8px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log #l-filter>:not(.lh-acts){flex:1 1 auto;min-width:0}
@@ -17847,12 +17837,6 @@ dialog.dlg-now{--dim:.38s}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate.lg>img{inset:0!important;margin:auto!important;width:84%!important;height:62%!important;object-fit:contain!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate.lg.lg-fill>img{width:100%!important;height:100%!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .bcc-rate svg .bc,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rcf2-rt svg .bc{fill:none!important;stroke:#F3D58E!important;stroke-width:1.8!important;stroke-linecap:round}
-@media (prefers-reduced-motion:no-preference){
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep{interpolate-size:allow-keywords;overflow:clip;transition:block-size .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease-out,display .3s allow-discrete}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep:not([open]){display:none;block-size:0;opacity:0}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep[open]{block-size:auto;opacity:1}
-@starting-style{:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep[open]{block-size:0;opacity:0}}
-}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card:active{filter:brightness(.96)}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card[aria-expanded="true"] :is(.ds-pic,.ds-ic){color:color-mix(in srgb,var(--accent) 60%,var(--pop-ink))!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card[aria-expanded="true"] svg .bc{stroke:color-mix(in srgb,var(--pop-ink) 14%,var(--pop))!important}

@@ -1,11 +1,11 @@
 // Offline support. The app opens straight from its saved copy, so it starts at once even on a weak signal, and the
 // saved copy is refreshed in the background. When a newer version has been saved, open pages are told, so they can
 // offer to reload. events.json (upcoming finals) is the one file that tries the network first, since it is live news.
-const CACHE = 'brew-bench-v8';
+const CACHE = 'brew-bench-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
   './vendor/fonts.css', './vendor/jspdf.umd.min.js', './vendor/world-map.json',
   './vendor/fonts/inter-latin-opsz-normal.woff2', './vendor/fonts/inter-latin-ext-opsz-normal.woff2',
-  './vendor/fonts/bricolage-grotesque-latin-opsz-normal.woff2', './vendor/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2'];
+  './vendor/fonts/albert-sans-latin-wght-normal.woff2', './vendor/fonts/albert-sans-latin-ext-wght-normal.woff2'];
 // Every flag too, so the Origins map and coffee pages show them offline (#271): the ready-drawn pictures the pages use
 // (.webp, @l.webp for the Origins cards) and the drawings the share cards use (.svg). Best effort: a missing flag never blocks install.
 // Keep in sync with vendor/flags (tests/e2e/qa-offlineflags.cjs checks the map offline).

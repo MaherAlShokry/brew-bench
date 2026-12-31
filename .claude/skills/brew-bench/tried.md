@@ -80,6 +80,10 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Measuring two builds in the lab with one saved browser state | The state belongs to one address and one build: the other opened with no coffees, or as a first opening. One each (`port` + `BUILD_ID`), and warm the graphics side first (a phone keeps its programs). |
 | A button that is a direct part of a coffee's page styled with `all:unset` | It also drops `contain` and the hold on lower sections, so it was drawn while the page slid in. Reset only its look. |
 | Two vibrations for one −/+ (a dial's slider and its button) | On Android the second cancels the first, and under 20 ms many motors don't move: nothing was felt. One tick per press, from one list (`STEP` in select.js), with the phone's own click effect. A new −/+ goes in that list; `brewcalm` checks each. |
+| "A whole section is simply there": anything new over half the screen shown at once, to save the phone work | The owner saw every one of them: "some sections, they just appear out of a sudden" (Dec 31). Hold it on its first frame until the phone has drawn it, then move it. The wait isn't noticed; a jump is. |
+| Heights eased open (`[aria-expanded]`, `details`, notes, the dial's steps) | The page was laid out on every frame, and it fought the shared movement: the card flashed. Uncover with `clip-path`, glide what's below. |
+| A page turned in a sheet that fades up from pale | Held on its first frame while it was drawn, it looked washed out. Solid from the start. |
+| Comparing words to tell whether a box changed | A box holding two cards, one hidden, reads the same whichever shows (Gear's dials just swapped). What the app touched is looked into. |
 
 ## Looks the owner had removed
 
@@ -103,3 +107,12 @@ A tile that holds one thing with its words at the left: its right half is bare a
 One icon, number or name per tile sits in the middle of it, stacked (picture, number, name), and a number that has a ring goes inside the ring.
 A strip of cards is as tall as its longest text, so one long text leaves a hole in every other card: fold the long one ("Read more") and share
 the spare room out. Photo cards, cards of sentences and list rows stay left. `tilecentre` checks all of it.
+
+`clip-path` is drawn by the app, a `transform` glide by the graphics chip, so on a busy phone a card's edge falls behind what glides under it (Dec 31).
+Give the two or three things that must keep pace with the edge a do-nothing clip of their own; on a whole grid (17 word tiles) it cost 50 ms of frames.
+Something small can vanish in one frame too: the greeting beside your picture did, on every page opened inside a section, and only an unbroken video
+of real taps showed it. Watch one after every motion change, from the first page to the last.
+- **Measuring inside a slide (Dec 31):** `getBoundingClientRect` gives the size on screen, scaled by any slide in progress. The origins map
+  resizes as it zooms, so its touch areas were set from the half-way size, one zoom behind. Use `clientWidth` for an element that may be moving.
+- **A new font's digits (Dec 31):** check their widths before swapping. Albert Sans has no fixed-width digits (the "1" is half a "4"), so the clock
+  would twitch; `tools/tnum.py` adds them. Use them only where a number changes in place: on a still number they leave a gap ("1 2 origins").
