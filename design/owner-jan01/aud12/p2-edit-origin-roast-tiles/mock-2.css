@@ -1,0 +1,19 @@
+/* Origin tile built like the Roast tile beside it: label, value, then its controls in one row at the foot. */
+#vd #bf4-orig{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:14px!important;border-radius:28px!important;box-shadow:none!important;gap:0!important}
+#vd #bf4-orig>.bf4-ob{order:0;margin:0!important;padding:0!important;position:relative;z-index:1}
+#vd #bf4-orig .bf4-vrow{margin-top:13px!important}
+#vd #bf4-orig .bf4-sv{font:800 24px/24px var(--display)!important;letter-spacing:normal;padding:0!important;height:24px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block!important}
+#vd #bf4-orig>.mk-ctl{order:1;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:4px;margin-top:auto;padding-top:15px;position:relative;z-index:1}
+#vd #bf4-orig .mk-ctl #bf4-ofl{width:44px!important;height:32px!important;border-radius:10px!important;display:grid!important;place-items:center;margin:0!important}
+#vd #bf4-orig .mk-ctl #bf4-ofl img{width:30px!important;height:21px!important}
+#vd #bf4-orig .mk-ctl #be-addo{position:static!important;margin:0!important}
+/* The origin drawing runs the whole width of the tile; only the tile's own edge crops it. */
+#vd #bf4-orig>.bf4-sc{left:0!important;right:0!important;width:auto!important;bottom:0!important;height:57px!important}
+#vd #bf4-orig>.bf4-sc svg{width:100%!important;height:100%!important}
+#vd #bf4-orig>.bf4-sc{-webkit-mask-image:none!important;mask-image:none!important}
+#vd #bf4-orig>.bf4-sc svg{overflow:visible!important}
+#vd .bf6-roast>.bf5-hs{justify-content:flex-start!important;gap:0!important}
+#vd .bf6-roast #bf3-roastv{margin-top:15px!important}
+#vd .bf6-roast #be-roast{margin-top:auto!important;padding-top:15px}
+#vd #bf4-orig .mk-ctl #bf4-ofl{order:0!important}
+#vd #bf4-orig .mk-ctl #be-addo{order:1!important}
