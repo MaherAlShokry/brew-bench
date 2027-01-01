@@ -67,6 +67,10 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Casting the bottom bar's shadow from a plain rectangle | Worse: 30 programs to build instead of 26. |
 | Letting go of a coffee's held-back sections after the slide instead of during it | Worse: while they're held, the browser lays them out again on every frame (21 of 21, against 9 with nothing held). `display:none` and other sizes for them: the same. |
 | Keeping the page's header and body as separate layers after the slide, to save the redraw as it ends | 164 against 168 ms lost through a graphics chip: nothing. |
+| A box as tall as the page behind it (its paper, Dec 31), with or without a shadow, or the page's own background | The phone draws the whole screen again each time the page grows or shrinks by a pixel: rows filled in below, a card opening (every frame). One plain sheet the size of the screen (`#pg-paper`) moves under the page on top instead: a slide's repeat visits lose a third less, opening a brew 1-7 ms instead of 30-74. |
+| That paper as the shadow of a box parked 6,000-30,000 px above the page | No redraws, but the page's surface became huge: repeat visits lost more (Processes 105 to 180 ms). |
+| Switching off the drawing of rows below the screen (`cvDrawIdle`) | The same redraws: it only made the page change size. |
+| Leaving out the cut-out of a section whose foot is off the screen, as a card in it opens | Under a finger the card's text then simply appeared. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 | Brew page (Dec 30): rebuilding a whole block when one number in it changes | 324 parts swapped per dial step, scenes and buttons included. `drawParts` changes only what differs (8-14). |
 | Brew page: sliding a marker with `transform` or `translate` | Each slide splits the page into separate surfaces and joins them again: longer frames at its start and end. It moves with `left`, on a surface of its own (`will-change`, `contain`). |
@@ -129,3 +133,6 @@ of real taps showed it. Watch one after every motion change, from the first page
 - **A season scene shorter than its card (Dec 31):** `max-height:62%` (and strips of 34, 42 and 64 px) sliced the mountains off in a straight line.
   The owner: "Why the graphic is cut and not covering the full card". A scene is as tall as it's drawn, up to the whole card; only the card's own
   edge may crop it. `dec31.cjs` checks it.
+A card is a few pixels smaller while a finger presses it: what compares places before and after a tap must not take that for a move (Dec 31).
+The build reads a comment right before a rule with several selectors as part of it: no `:root` and no commas in one (Dec 31).
+Measure two builds one after the other, several times over: side by side they fight over the processor and both read slow (Dec 31).

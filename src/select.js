@@ -254,7 +254,23 @@ uiScan(document.body);
 // a new one goes in STEP.
 {const PICK='.seg>button,.chips button[aria-pressed],.swatch,.vibe,.logopick,.favbtn,.fc-o,.le-arr,.tm-ctl button,.sw,[role=switch],.colshelf button,.lst',
   STEP=window.STEPS='.stepper button,.rng-b,.ask-b,.re-pm,.tp-face button,[data-tq],.bl-st button,[data-kstep],[data-nstep],[data-dcups],[data-gmstep],[data-gall],[data-ls],[data-acs]';
-  document.addEventListener('click',e=>{if(!e.isTrusted)return;const app=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),b=e.target.closest&&e.target.closest(app?PICK+','+STEP:STEP);if(b&&!b.disabled)tapBuzz()},true)}
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;const app=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),b=e.target.closest&&e.target.closest(app?PICK+','+STEP:STEP);if(b&&!b.disabled)tapBuzz()},true);
+  // Hold any of them (the sliders have their own) and it keeps going, faster the longer you hold, until you lift, move off or it
+  // reaches its end. Each step presses the button, found again if the press redrew it; the lift doesn't count as one more.
+  let t=0,n=0,P=null,held=false;const stop=()=>{clearTimeout(t);P=null};
+  document.addEventListener('pointerdown',e=>{stop();held=false;let b=e.target.closest&&e.target.closest(STEP);if(!b||e.button||b.disabled||b.matches('.rng-b,[data-tq],[data-ap]'))return;
+    const q=[...b.attributes].filter(a=>a.name==='id'||a.name==='aria-label'||a.name.startsWith('data-')).map(a=>'['+a.name+'="'+CSS.escape(a.value)+'"]').join('');P={x:e.clientX,y:e.clientY};n=0;
+    const go=()=>{if(!b.isConnected)b=q&&document.querySelector(q);if(!b||b.disabled)return stop();held=true;b.click();tapBuzz(4);n++;
+      t=setTimeout(go,b.closest('#dial')?110:n<6?140:n<20?70:35)};t=setTimeout(go,420)},true);
+  document.addEventListener('pointermove',e=>{if(P&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>8)stop()},{passive:true});
+  for(const k of ['pointerup','pointercancel'])document.addEventListener(k,stop,true);
+  document.addEventListener('contextmenu',e=>{if(P)e.preventDefault()});
+  addEventListener('click',e=>{if(held&&e.isTrusted&&e.detail){held=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+// A number field takes a keypad's comma, and Arabic digits, for what they are: "15,5" is 15.5 (a type="number" field dropped the comma
+// and read 155). Its value being changed here keeps the browser from sending its own "change", so leaving the field sends it.
+document.addEventListener('input',e=>{const i=e.target;if(!/^(decimal|numeric)$/.test(i.inputMode||''))return;
+  let v=i.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[,٫]/g,'.');if(i.classList.contains('num'))v=v.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');
+  if(v===i.value)return;const at=i.selectionStart-i.value.length+v.length;i.value=v;i.setSelectionRange(at,at);i.addEventListener('blur',()=>i.dispatchEvent(new Event('change',{bubbles:true})),{once:true})},true);
 // When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
 // on the page shown is placed again at its option, so none is left where the old font put it.
 // (Placed in the next frame, never inside the font event: measuring the strips there, while the browser was handing

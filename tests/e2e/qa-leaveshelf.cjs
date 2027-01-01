@@ -16,7 +16,7 @@ const phone=async seed=>{const c=await b.newContext({viewport:{width:360,height:
   await p.route(u=>u.href.startsWith('https://fake-db.test'),route);await p.route(u=>!u.href.startsWith('http://localhost')&&!u.href.startsWith('https://fake-db.test'),r=>r.abort());
   await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-syncdb','https://fake-db.test')});
   await p.goto('http://localhost:8099/index.html');if(seed)await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1200);
-  await p.evaluate(()=>goTab('log'));await p.waitForTimeout(600);await p.locator('#l-sharebtn').click();await p.waitForTimeout(400);
+  await p.evaluate(()=>{goTab('log');logTab('fr')});await p.waitForTimeout(600);await p.locator('#l-sharebtn').click();await p.waitForTimeout(400);
   if(!(await p.locator('#sh-form').isVisible()))await p.locator('#sh-open').click();await p.waitForTimeout(300);return{p,errs}};
 const fillName=async(p,n)=>{if(await p.locator('#sh-name').count())await p.locator('#sh-name').fill(n)};
 // Alex starts a log; Sam (three coffees on the shelf) joins it with the code, then leaves.
@@ -28,7 +28,7 @@ ok('joining shares Sam’s brews and shelf',Object.keys(at(['groups',code,'log']
 await S.p.locator('#sh-leave').click();await S.p.locator('dialog[open] button',{hasText:'Leave'}).last().click();await S.p.waitForTimeout(1500);
 ok('Sam is out of the shared log',await S.p.evaluate(()=>!GROUP));
 ok('leaving takes Sam’s shelf down from the shared log',cab()===0,at(['groups',code,'cabinet']));
-await A.p.reload();await A.p.waitForTimeout(1500);await A.p.evaluate(()=>goTab('log'));await A.p.waitForTimeout(600);await A.p.locator('#l-sharebtn').click();await A.p.waitForTimeout(1500);
+await A.p.reload();await A.p.waitForTimeout(1500);await A.p.evaluate(()=>{goTab('log');logTab('fr')});await A.p.waitForTimeout(600);await A.p.locator('#l-sharebtn').click();await A.p.waitForTimeout(1500);
 const sees=await A.p.evaluate(()=>{const e=document.querySelector('#sh-cab');return e?e.innerText:''});
 await A.p.locator('#l-share').screenshot({path:'leaveshelf.png'});
 ok('Alex no longer sees Sam’s shelf',!/Sam/.test(sees),sees.replace(/\n/g,' | '));

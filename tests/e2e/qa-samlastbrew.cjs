@@ -18,7 +18,7 @@ const phone=async(seed,dsf)=>{const c=await b.newContext({viewport:{width:360,he
   await p.route(u=>u.href.startsWith('https://fake-db.test'),route);await p.route(u=>!u.href.startsWith('http://localhost')&&!u.href.startsWith('https://fake-db.test'),r=>r.abort());
   await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-syncdb','https://fake-db.test')});
   await p.goto('http://localhost:8099/index.html');if(seed)await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1200);return{p,c,errs}};
-const openShare=async p=>{await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTab('log')});await p.waitForTimeout(600);
+const openShare=async p=>{await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTab('log');logTab('fr')});await p.waitForTimeout(600);
   if(!(await p.locator('#sh-leave').isVisible())&&!(await p.locator('#sh-new').isVisible()))await p.locator('#l-sharebtn').click();await p.waitForTimeout(400);
   if(!(await p.locator('#sh-form').isVisible())&&await p.locator('#sh-open').count())await p.locator('#sh-open').click();await p.waitForTimeout(300)};
 const fillName=async(p,n)=>{if(await p.locator('#sh-name').count())await p.locator('#sh-name').fill(n)};
@@ -35,7 +35,7 @@ await B.p.evaluate(()=>{BEANS.push(okBean({id:'samb1x234',name:'Sam B house blen
 await openShare(B.p);await fillName(B.p,'Sam');await B.p.locator('#sh-code').fill(code);await B.p.locator('#sh-join').click();await B.p.waitForTimeout(2500);
 const meB=await B.p.evaluate(()=>ME);ok('Sam B joined as "Sam"',meB==='Sam',meB);
 // Sam B logs a brew and saves a recipe.
-await B.p.evaluate(()=>{goTab('log')});await B.p.waitForTimeout(400);await B.p.locator('#l-new').click();await B.p.waitForTimeout(700);
+await B.p.evaluate(()=>{goTab('log');logTab('hi')});await B.p.waitForTimeout(400);await B.p.locator('#l-new').click();await B.p.waitForTimeout(700);
 await B.p.fill('#l-coffee','Sam B house blend');await B.p.fill('#l-notes','Sam B brewed this');await B.p.locator('#l-save').click();await B.p.waitForTimeout(600);
 const bid=await B.p.evaluate(()=>LOG[0].id);await until(B.p,()=>!!(at(['groups',code,'log'])||{})[bid]);
 await reconnect(A.p);await A.p.waitForTimeout(400);

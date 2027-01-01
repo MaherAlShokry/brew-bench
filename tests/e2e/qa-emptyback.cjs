@@ -3,6 +3,7 @@
 // Back can't bring you back: from an empty Brew log, "Dial in a brew" opens the Brew page and Back stays there; from the
 // Brew page's "Your first brew" card, Recipes opens and Back stays on Recipes. Every other shortcut between pages (Scan
 // a bag, All brews, a passport stamp, a process chip) adds a step that Back retraces.
+// (Since #512 an empty Brew log shows only "Log a brew" under Today: its sheet opens, and Back returns to the log.)
 // Output (screenshots) goes to tests/e2e/out, wherever this is run from.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
@@ -15,10 +16,10 @@ const tab=()=>p.evaluate(()=>document.documentElement.dataset.tab+(document.docu
 const back=async()=>{await p.evaluate(()=>window.bbBack());await p.waitForTimeout(900)};
 // 1. Beans → Brew log (empty) → "Dial in a brew" → Back
 await p.locator('.bottomnav [data-bn="beans"]').tap();await p.waitForTimeout(900);await p.locator('#bg-views [data-v="log"]').tap();await p.waitForTimeout(900);
-const at1=await tab();await p.locator('#l-list [data-empty="dial"]').scrollIntoViewIfNeeded();await p.screenshot({path:'qa-emptyback-log.png'});
-await p.locator('#l-list [data-empty="dial"]').tap();await p.waitForTimeout(1000);const on1=await tab();await back();const b1=await tab();
-ok('empty Brew log: "Dial in a brew" opens the Brew page',on1==='dial',on1);
-ok('empty Brew log → Dial in a brew → Back returns to the Brew log',b1===at1&&b1!=='dial',{from:at1,afterBack:b1});
+const at1=await tab();await p.locator('#l-new').scrollIntoViewIfNeeded();await p.screenshot({path:'qa-emptyback-log.png'});
+const only=await p.evaluate(()=>!document.querySelector('#l-list').textContent.trim());await p.locator('#l-new').tap();await p.waitForTimeout(1000);const on1=await p.evaluate(()=>$('lsheet').open);await back();const b1=await tab();
+ok('empty Brew log: "Log a brew" is the only row, and opens its sheet',only&&on1,{only,on1});
+ok('empty Brew log → Log a brew → Back returns to the Brew log',b1===at1&&b1!=='dial'&&!(await p.evaluate(()=>$('lsheet').open)),{from:at1,afterBack:b1});
 // 2. Brew page "Your first brew" → Recipes → Back
 await p.locator('.bottomnav [data-bn="dial"]').tap();await p.waitForTimeout(900);await p.evaluate(()=>scrollTo(0,0));
 await p.locator('#lb-open').scrollIntoViewIfNeeded();await p.waitForTimeout(300);await p.screenshot({path:'qa-emptyback-first.png'});

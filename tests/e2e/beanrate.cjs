@@ -7,7 +7,7 @@ await p.evaluate(()=>{goTab('log');openLogForm(false)});await p.waitForTimeout(4
 await p.click('#l-stars [data-s="4"]');await p.waitForTimeout(120);
 ok('bean rating picks 4',await p.evaluate(()=>STAR===4&&document.querySelectorAll('#l-stars button.lit').length===4&&!!document.querySelector('#l-stars button svg .bo')));
 await p.evaluate(()=>{document.querySelector('.l-rate').scrollIntoView({block:'center'})});await p.screenshot({path:'br-form.png',clip:{x:0,y:250,width:390,height:330}});
-await p.evaluate(()=>{$('l-filter').scrollIntoView({block:'start'});scrollBy(0,-90)});await p.waitForTimeout(200);await p.screenshot({path:'br-list.png'});
+await p.evaluate(()=>{$('l-tabs').scrollIntoView({block:'start'});scrollBy(0,-90)});await p.waitForTimeout(200);await p.screenshot({path:'br-list.png'});
 ok('no star glyphs in log',await p.evaluate(()=>!/★/.test($('log').textContent)));
 // bean page: brew taken off the bag, cup stepper
 const r=await p.evaluate(()=>{const b=BEANS[0];b.shelf=true;b.bag=250;b.left=null;b.ts=Date.now()-1e6;b.roastDate='';saveBeans();const before=gramsLeft(b);LOG.unshift({id:'t1',ts:Date.now(),date:'x',coffee:'X',settings:'18g : 290g, 93°C',stars:3,beanId:b.id});save('bb-log',LOG);saveBeans();return before-gramsLeft(b)});ok('hand-logged brew comes off the bag',r===18,r);

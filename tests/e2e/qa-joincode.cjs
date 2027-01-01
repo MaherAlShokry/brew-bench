@@ -16,7 +16,7 @@ const route=async r=>{const q=r.request(),u=new URL(q.url()),parts=u.pathname.re
 const phone=async()=>{const c=await b.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(u=>u.href.startsWith('https://fake-db.test'),route);await p.route(u=>!u.href.startsWith('http://localhost')&&!u.href.startsWith('https://fake-db.test'),r=>r.abort());
   await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-syncdb','https://fake-db.test');localStorage.setItem('bb-name','Sam')});
-  await p.goto('http://localhost:8099/index.html');await p.evaluate(()=>goTab('log'));await p.waitForTimeout(600);await p.locator('#l-sharebtn').click();await p.waitForTimeout(400);
+  await p.goto('http://localhost:8099/index.html');await p.evaluate(()=>{goTab('log');logTab('fr')});await p.waitForTimeout(600);await p.locator('#l-sharebtn').click();await p.waitForTimeout(400);
   if(!(await p.locator('#sh-form').isVisible()))await p.locator('#sh-open').click();await p.waitForTimeout(300);if(await p.locator('#sh-name').count())await p.locator('#sh-name').fill('Sam');return{p,errs}};
 const toastText=p=>p.evaluate(()=>[...document.querySelectorAll('.toast,#toast,[role=status]')].map(t=>t.textContent).join(' | '));
 // 1. Lowercase with a space between the halves works (control).

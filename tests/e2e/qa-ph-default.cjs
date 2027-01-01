@@ -29,7 +29,7 @@ const ph=async(p,id)=>{const loc=p.locator('#'+id+':visible').first();await loc.
   const bg=await p.evaluate(async u=>{const im=new Image();im.src=u;await im.decode();const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data,a=[];
     for(let k=0;k<d.length;k+=4)a.push([d[k],d[k+1],d[k+2]]);a.sort((u,v)=>(u[0]+u[1]+u[2])-(v[0]+v[1]+v[2]));return a[a.length>>1]},'data:image/png;base64,'+shot.toString('base64'));
   const t=[0,1,2].map(j=>col[j]*col[3]+bg[j]*(1-col[3]));return +CR(t,bg).toFixed(2)};
-const FIELDS=[["goTab('tech')",[['Techniques search','tsearch']]],["openSearch()",[['Search sheet','gs-q']]],["goTab('log')",[['Brew log search','lf-q']]],["openGearPicker('grinder')",[['Grinder picker search','gp-q']]],
+const FIELDS=[["goTab('tech')",[['Techniques search','tsearch']]],["openSearch()",[['Search sheet','gs-q']]],["goTab('log');logTab('hi');openLogFilter()",[['Brew log search','lf-q']]],["openGearPicker('grinder')",[['Grinder picker search','gp-q']]],
   ["goTab('scan');document.getElementById('sx-type').click()",[['Scan "type the label"','scan-text']]],["openLogForm()",[['Log a brew "Or type its name"','l-coffee'],['Log a brew "Find or type a note"','tn-q']]],
   ["openRecipeEditor(null,true)",[['Recipe editor "What this recipe does differently"','re-why']]]];
 for(const [theme,vibe,season] of [['dark','roastery','auto'],['dark','nordic','auto'],['light','roastery','auto']]){const {c,p}=await page(theme,vibe,season);
