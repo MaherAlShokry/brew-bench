@@ -136,3 +136,7 @@ of real taps showed it. Watch one after every motion change, from the first page
 A card is a few pixels smaller while a finger presses it: what compares places before and after a tap must not take that for a move (Dec 31).
 The build reads a comment right before a rule with several selectors as part of it: no `:root` and no commas in one (Dec 31).
 Measure two builds one after the other, several times over: side by side they fight over the processor and both read slow (Dec 31).
+A sheet that opens a page (map, log, recipes) goes through `sheetTo`, so Back brings the sheet back where it was; closing it first and then
+showing the page made Back skip it (#551). "Brew it" and "Save" still just close their sheet: those are actions, not links (Jan 1).
+Signing out keeps the record of what was last synced (`bb-syncshadow`): forgetting it let the account's old copy win on the way back in (#529).
+Tests use `seed-clock.cjs` (15 December of last year, until November): the sample coffees are from October of "this year" (Jan 1).

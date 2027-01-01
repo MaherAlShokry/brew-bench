@@ -1029,7 +1029,7 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{
     if(k==='bean'&&beanById(id)){showTab('beans');openBean(id);return}
     // A coffee fact's note: what it is about, or Today in coffee on Explore.
     if(k==='fact'){let g=null;try{g=JSON.parse(String(o).slice(5))}catch(e){}if(goFact(g))return;goTab('explore');setTimeout(()=>{const t=document.querySelector('#explore .today');if(t)t.scrollIntoView({block:'start',behavior:'smooth'})},400);return}
-    if(k==='log'){if(LEDIT)endEdit();LBEAN=id&&beanById(id)?id:null;renderLBean();renderFlForm();showTab('log');openLogForm(false);return}
+    if(k==='log'){if(LEDIT)endEdit();lfWipe();LBEAN=id&&beanById(id)?id:null;renderLBean();renderFlForm();showTab('log');openLogForm(false);return}
     // Recipe keys hold a colon themselves ("r:kasuya-4-6"), so the rest of the request is the key.
     const rest=String(o).slice(k.length+1);
     if(k==='recipe'||k==='timer'){const i=rByKey(rest);if(i>=0){showTab('recipes');if(k==='timer')openTimer(i);else openRecipe(i);return}showTab('recipes');return}
@@ -2217,7 +2217,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   {const tok=$('vd-in').firstChild,fill=()=>{const m=$('vd-in').querySelector('.og-more'),L=$('vd-in').querySelector('.og-list');if(!m||!L||$('vd-in').firstChild!==tok)return;
     if(list.length>4)L.insertAdjacentHTML('beforeend',list.slice(4).map((b,i)=>cf(b,i+4)).join(''));m.outerHTML=ogKnow(k,col);
     if(typeof fillStamps==='function')fillStamps($('vd-in'));hydrateImgs($('vd-in'))},m0=$('vd-in').querySelector('.og-more');
-    if(m0&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fill()}},{root:d,rootMargin:'0px 0px 80px 0px'});io.observe(m0)}else setTimeout(fill,380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();showTab('map');try{selectOrigin(k,true)}catch(x){}}};
+    if(m0&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fill()}},{root:d,rootMargin:'0px 0px 80px 0px'});io.observe(m0)}else setTimeout(fill,380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map'))sheetTo(()=>{showTab('map');try{selectOrigin(k,true)}catch(x){}})};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
 // marked found (you tasted it), close (you tasted something next to it on the wheel), not yet, or not on the wheel (it can't be compared, so it isn't counted), and what else you

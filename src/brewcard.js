@@ -511,12 +511,14 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
       const pour=!!(to||(g&&/pour|bloom|add|fill/i.test(s)));if(pour)acc=to?+to[1]:acc+ +g[1];rows.push({t,d,g:pour?acc:null})});
     const gm=Math.max(1,...rows.map(r=>r.g||0)),np=rows.filter(r=>r.g!=null).length;
     y+=50;bcLabel(x,'The pours',P,y);x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.textAlign='right';x.fillText([np?gm+' g in '+np+' pour'+(np===1?'':'s'):'',tot>0?'done by '+mmss(tot):''].filter(Boolean).join('  ·  '),W-P,y);x.textAlign='left';y+=26;
-    const RH=88,show=rows.slice(0,12),H=show.length*RH+24;bcPane(x,P,y,IW,H,34);const tx=P+150,bx=W-P-230;
-    x.fillStyle=bcA(.3);x.fillRect(P+122,y+12+RH/2,2,(show.length-1)*RH);
-    show.forEach((r,i)=>{const cy=y+12+i*RH+RH/2;if(i){x.fillStyle=bcI(.07);x.fillRect(tx,cy-RH/2,W-P-28-tx,1.5)}
+    // Each step in full, on as many lines as it takes (#531); one that pours no water has the whole width.
+    const LH=35,show=rows.slice(0,12),lx=P+(show.some(r=>r.t)?122:42),tx=lx+28,bx=W-P-230;x.font='500 27px '+F;let H=12;
+    for(const r of show){r.l=bcWrap(x,r.d,(r.g!=null?bx-30:W-P-28)-tx,9);r.h=Math.max(88,r.l.length*LH+34);r.y=H+r.h/2;H+=r.h}H+=12;bcPane(x,P,y,IW,H,34);
+    x.fillStyle=bcA(.3);x.fillRect(lx,y+show[0].y,2,show[show.length-1].y-show[0].y);
+    show.forEach((r,i)=>{const cy=y+r.y;if(i){x.fillStyle=bcI(.07);x.fillRect(tx,cy-r.h/2,W-P-28-tx,1.5)}
       x.font='800 26px '+D;x.fillStyle=BC.HONEY;x.fillText(r.t||'',P+28,cy+9);
-      x.beginPath();x.arc(P+123,cy,r.g!=null?9:7,0,TAU);x.fillStyle=r.g!=null?BC.HONEY:T.bg[1];x.fill();if(r.g==null){x.lineWidth=3;x.strokeStyle=BC.HONEY;x.stroke()}
-      x.font='500 27px '+F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,r.d,bx-tx-30,1)[0],tx,cy+9);
+      x.beginPath();x.arc(lx+1,cy,r.g!=null?9:7,0,TAU);x.fillStyle=r.g!=null?BC.HONEY:T.bg[1];x.fill();if(r.g==null){x.lineWidth=3;x.strokeStyle=BC.HONEY;x.stroke()}
+      x.font='500 27px '+F;x.fillStyle=BC.INK;r.l.forEach((l,j)=>x.fillText(l,tx,cy+9+(j-(r.l.length-1)/2)*LH));
       if(r.g!=null){x.font='800 26px '+D;x.fillStyle=BC.INK;x.textAlign='right';x.fillText(r.g+' g',W-P-28,cy-4);x.textAlign='left';
         const bw=170,bX=W-P-28-bw;bcRound(x,bX,cy+12,bw,8,4);x.fillStyle=bcI(.1);x.fill();bcRound(x,bX,cy+12,Math.max(8,bw*r.g/gm),8,4);x.fillStyle=BC.HONEY;x.fill()}});
     y+=H;if(rows.length>show.length){y+=40;x.font='500 23px '+F;x.fillStyle=BC.MUTED;x.fillText('+ '+(rows.length-show.length)+' more in the app',P+24,y)}}
@@ -810,7 +812,7 @@ const BC_STC=['#E2B866','#C9823F','#FFF8EE','#A8D98F'];
 function bcHeroCard(x,o){const SS=BC.SS||{feat:'#3A2418'},W=BC.W,F=BC.F,D2=BC.D,HX=36,HW=W-72,HYt=40,CR='#FFF8EE',HN='#E2B866',PR=o.pr||128,cx=W/2;
   const full=o.title+(o.hl?' '+o.hl:''),fs=o.size||74;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1px';const nl=bcWrap(x,full,HW-110,2);x.letterSpacing='0px';
   const st=(o.stats||[]).map((s,i)=>s[2]==null&&!s[3]?[s[0],s[1],null,bcStatIc(s[1]),BC_STC[i%4]]:s),stH=st.length?(st.some(s=>s[2]!=null)?276:st.some(s=>s[3])?290:150):0,extra=o.extra||0;
-  const H=48+PR*2+28+84+88+(nl.length-1)*Math.round(fs*1.08)+(o.sub?(x.font='600 30px '+F,bcWrapSeg(x,o.sub,HW-100,2).length*40+12):0)+(o.rating?64:0)+extra+(st.length?80+stH:44);
+  const H=48+PR*2+28+84+88+(nl.length-1)*Math.round(fs*1.08)+(o.sub?(x.font='600 30px '+F,bcWrapSeg(x,o.sub,HW-100,4).length*40+12):0)+(o.rating?64:0)+extra+(st.length?80+stH:44);
   if(o.measure)return HYt+H;
   bcRound(x,HX,HYt,HW,H,56);x.fillStyle=SS.feat;x.fill();
   {x.save();bcRound(x,HX,HYt,HW,H,56);x.clip();
@@ -836,7 +838,7 @@ function bcHeroCard(x,o){const SS=BC.SS||{feat:'#3A2418'},W=BC.W,F=BC.F,D2=BC.D,
   Y+=88;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1px';
   nl.forEach((l,i)=>{if(o.hl&&i===nl.length-1&&l.endsWith(o.hl)){const a=l.slice(0,l.length-o.hl.length),aw=x.measureText(a).width,hw=x.measureText(o.hl).width,X0=cx-(aw+hw)/2;x.textAlign='left';x.fillStyle=CR;x.fillText(a,X0,Y);x.fillStyle=HN;x.fillText(o.hl,X0+aw,Y);x.textAlign='center'}
     else{x.fillStyle=CR;x.fillText(l,cx,Y)}if(i<nl.length-1)Y+=Math.round(fs*1.08)});x.letterSpacing='0px';
-  if(o.sub){x.font='600 30px '+F;x.fillStyle='rgba(255,248,238,.74)';bcWrapSeg(x,o.sub,HW-100,2).forEach(l=>{Y+=42;x.fillText(l,cx,Y)});Y+=10}
+  if(o.sub){x.font='600 30px '+F;x.fillStyle='rgba(255,248,238,.74)';bcWrapSeg(x,o.sub,HW-100,4).forEach(l=>{Y+=42;x.fillText(l,cx,Y)});Y+=10}
   if(o.rating){Y+=64;const n=Math.round(o.rating*2)/2,sz=34,bw=5*sz*1.18;{const h0=BC.HONEY,i0=BC.INK,g0=BC.BG1;BC.HONEY=HN;BC.INK='#FFF8EE';BC.BG1=SS.feat||'#3A2618';try{bcRating(x,'beans',n,cx-bw/2-40,Y-12,sz)}finally{BC.HONEY=h0;BC.INK=i0;BC.BG1=g0}}x.textAlign='left';x.font='800 28px '+D2;const rt=String(Math.round(o.rating*10)/10).replace(/\.5$/,'½'),rw=x.measureText(rt).width+32,rx=cx+bw/2-24;bcRound(x,rx,Y-32,rw,40,20);x.fillStyle=HN;x.fill();x.fillStyle='#24160E';x.fillText(rt,rx+16,Y-2);x.textAlign='center'}
   if(extra&&o.drawExtra){o.drawExtra(x,Y+28);Y+=extra}
   x.textAlign='left';

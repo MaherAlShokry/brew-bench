@@ -106,7 +106,7 @@ async function sync(apply){if(!syncOn())return false;if(SYNC_BUSY){SYNC_MORE=Mat
     if(Object.keys(up).length){live();const w=await fetch(syncBase()+'/users/'+uid+'/data'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(up)});if(!w.ok)throw Object.assign(new Error('write'),{status:w.status})}
     // A list edited here while the sync was talking to the account isn't overwritten: its changes from the account
     // wait for the next sync, which also sends the new edit.
-    const busy=new Set(pulls.map(([k])=>k).filter(k=>k in RAW&&localStorage.getItem(k)!==RAW[k]));
+    live();const busy=new Set(pulls.map(([k])=>k).filter(k=>k in RAW&&localStorage.getItem(k)!==RAW[k]));
     for(const [k,v] of pulls){if(busy.has(k))continue;if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);pulled=true}
     SHADOW.b=SHADOW.b||{};
     for(const [sk,v] of done){if(busy.has(sk.split('|')[1]))continue;if(v==null){delete H[sk];delete SHADOW.b[sk]}else{H[sk]=fnv(v);if(sk.startsWith('c|')&&SYNC_BASE_COLS.includes(sk.split('|')[1]))SHADOW.b[sk]=v}}
@@ -132,8 +132,17 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
   Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(this===window.localStorage&&watch(k))syncSoon()};
   Storage.prototype.removeItem=function(k){rm.call(this,k);if(this===window.localStorage&&watch(k))syncSoon()}}
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
-// Signing out or into another account starts the comparison afresh; deleting the account removes its data.
+// Another account starts the comparison afresh (see sync); deleting the account removes its data. Signing out keeps the record, so
+// what was changed while signed out is known to be newer when you sign back in (#529: the account's old copy won).
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
+// A backup was restored: what it holds counts as changed here and goes up to the account; what it doesn't hold is compared afresh, so
+// it comes back from the account instead of being deleted there. Photos lose their record until each is put back (a sync in
+// between would take them for deleted): call what this returns with the ones that were.
+function syncRestored(keepImgs){if(!SHADOW)return syncForget();SYNC_GEN++;const was=SHADOW.h,L={},h={},b={};for(const k of SYNC_COLS)L[k]=localList(k);
+  for(const sk in was){const [t,k]=sk.split('|'),id=sk.slice(t.length+k.length+2);
+    if(t==='i'?keepImgs:t==='k'?localStorage.getItem(k)!=null:L[k]&&(L[k].m.has(id)||L[k].held.has(id))){h[sk]=was[sk];if(SHADOW.b&&SHADOW.b[sk])b[sk]=SHADOW.b[sk]}}
+  SHADOW={uid:SHADOW.uid,h,b};save('bb-syncshadow',SHADOW);
+  return imgs=>{for(const k of imgs)if(was['i|'+k]!==undefined)h['i|'+k]=was['i|'+k];save('bb-syncshadow',SHADOW)}}
 // Every delete (profile, data, photos) must go through before the account itself goes; any refusal or failure throws,
 // so the account is kept and the data is never left behind with no account to reach it.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
