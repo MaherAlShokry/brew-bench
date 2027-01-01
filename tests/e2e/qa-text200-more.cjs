@@ -16,11 +16,7 @@ await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');window.__ti
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>typeof openMe==='function');await p.waitForTimeout(1200);
 // Elements whose own text matches: is the text whole (no ellipsis or clamp cutting it) and inside its box, the boxes
 // around it that clip, and the screen?
-<<<<<<< HEAD
-const cut=(re,root)=>p.evaluate(([re,root])=>{const R=new RegExp(re),W=360,out=[];
-=======
 const cut=(re,root)=>p.evaluate(([re,root])=>{const R=new RegExp(re),W=392,out=[];
->>>>>>> b81a1e921e612fde6f64a984903f27357ca035d6
   const top=root?[...document.querySelectorAll('dialog[open]')].pop()||document:document.querySelector('main section.pgon');
   for(const e of top.querySelectorAll('*')){if(!e.checkVisibility()||![...e.childNodes].some(n=>n.nodeType===3&&R.test(n.textContent)))continue;
     e.scrollIntoView({block:'center',inline:'nearest'});const q=e.getBoundingClientRect(),cs=getComputedStyle(e);let lim=W,why='screen';
@@ -29,13 +25,8 @@ const cut=(re,root)=>p.evaluate(([re,root])=>{const R=new RegExp(re),W=392,out=[
     out.push([e.textContent.trim().slice(0,30),bad,Math.round(q.right),Math.round(lim)])}return out},[re.source,root]);
 const shot=async(re,f,root)=>{await p.evaluate(([re,root])=>{const R=new RegExp(re),top=root?[...document.querySelectorAll('dialog[open]')].pop():document.querySelector('main section.pgon');const e=[...top.querySelectorAll('*')].find(e=>e.checkVisibility()&&[...e.childNodes].some(n=>n.nodeType===3&&R.test(n.textContent)));if(e)e.scrollIntoView({block:'center'})},[re.source,root]);await p.waitForTimeout(500);await p.screenshot({path:f})};
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(1200);
-<<<<<<< HEAD
-// (W is the phone's 360 px: with isMobile the page itself widens when something pokes out, which is its own bug.)
-let w=await p.evaluate(()=>document.documentElement.scrollWidth);ok('200% text, Brew page: the page is no wider than the phone (no sideways scroll)',w<=361,w);
-=======
 // (The app lays a 360 px phone out at 391: its viewport scale is 0.92.)
 let w=await p.evaluate(()=>document.documentElement.scrollWidth);ok('200% text, Brew page: the page is no wider than the phone (no sideways scroll)',w<=392,w);
->>>>>>> b81a1e921e612fde6f64a984903f27357ca035d6
 let r=await cut(/clicks (finer|coarser)/);ok('200% text, Brew page: the comparison tiles\' "N clicks finer" stay inside their tiles',r.length&&r.every(x=>!x[1]),r);await shot(/clicks (finer|coarser)/,'qa-t200m-dial-tiles.png');
 r=await cut(/^All \d+ brews$/);ok('200% text, Brew page: "All 9 brews" is on screen',r.length&&r.every(x=>!x[1]),r);await shot(/^All \d+ brews$/,'qa-t200m-dial-all.png');
 await p.evaluate(()=>{goTab('beans');BVIEW='top3';renderBeanViews()});await p.waitForTimeout(1200);

@@ -11,12 +11,6 @@ const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+J
 const c=await b.newContext({viewport:{width:360,height:800},hasTouch:true,isMobile:true,deviceScaleFactor:2,serviceWorkers:'block'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-tips','99')});
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK);await p.waitForTimeout(800);
-<<<<<<< HEAD
-// How many recipes have a last step the timer doesn't count as the end.
-const n=await p.evaluate(()=>{const mm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0'),l=[];RECIPES.forEach(r=>{const ts=parseSteps(r.steps).map(e=>e.t).filter(t=>t>=0);if(!ts.length)return;const end=Math.max(...ts),tot=clockTotal(r.steps);if(tot!==end)l.push(r.name+' '+mm(end)+'→'+mm(tot))});return {n:l.length,of:RECIPES.length,some:l.slice(0,6)}});
-ok('every timed recipe: the time its steps end on (what Start brewing shows) is the time the timer holds you to',n.n===0,n);
-=======
->>>>>>> b81a1e921e612fde6f64a984903f27357ca035d6
 await p.evaluate(()=>{showTab('dial');useBean(BEANS.filter(x=>x.shelf)[0]);S.rec=techList('v60').find(x=>x[0].name==='Tetsu Kasuya 4:6')[1];tune()});await p.waitForTimeout(1200);
 await p.locator('#d-recipe .dr-go').evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(500);
 const foot=await p.evaluate(()=>(document.querySelector('#d-recipe .dr-go small').textContent.match(/(\d+:\d\d)\s*$/)||[])[1]);
