@@ -38,8 +38,8 @@ const pass=(l,need=4.5)=>l.length&&l.every(x=>x[1]>=need);
  // 2. (light) Top 5 sheet labels
  await c.close()}
 {const [p,c]=await page('light','roastery','auto');await p.evaluate(()=>openTop3(new Date().getFullYear()));await p.waitForTimeout(1500);
- const r=await p.evaluate(()=>QALL('#vd .t3slot.full .t3s-tx small'));ok('light, Top 5: the Gold, Silver, Bronze and 4th labels read clearly on their cards (contrast at least 4.5)',pass(r),r.filter(x=>x[1]<4.5));
- await shot(p,'#vd .t3slots','qa-look-top5-light.png');await c.close()}
+ const r=await p.evaluate(()=>QALL('#t3-msg small,#t3-msg b,#t3-list small,#vd .tf-hm>span'));ok('light, Top 5: the place being filled, the mentions and the roasteries read clearly (contrast at least 4.5)',pass(r),r.filter(x=>x[1]<4.5));
+ await shot(p,'#t3-slots','qa-look-top5-light.png');await c.close()}
 // 3. a chosen filter chip in the Pure, Black, Spring and Winter looks
 for(const [v,s] of [['pure','auto'],['black','auto'],['seasons','spring'],['seasons','winter']]){const [p,c]=await page('light',v,s);await p.evaluate(()=>{showTab('recipes');openRFilter()});await p.waitForTimeout(1200);
  const r=await p.evaluate(()=>QALL('#sel-in .rs-chip[aria-checked="true"] .cs-t'));ok('light '+(s==='auto'?v:s)+', Filter recipes: the chosen chip ("All recipes") reads clearly (contrast at least 4.5)',pass(r),r);

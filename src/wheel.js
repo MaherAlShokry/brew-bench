@@ -117,7 +117,7 @@ function makeWheel(box,o){const R=300,NS='http://www.w3.org/2000/svg',api={view:
 
 /* Downloads: the wheel as a poster image in the app's design. */
 function fwCanvas(o){const W=1600,H=2600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const font=getComputedStyle(document.body).fontFamily,PAPER='#F7F1E6',INK='#2A1D14',MUTED='#7A6656',CHERRY='#8A5A3B';
+  const font=getComputedStyle(document.body).fontFamily,PAPER=o.bare&&typeof bcTint==='function'?bcTint('#F7F1E6',.08):'#F7F1E6',INK='#2A1D14',MUTED='#7A6656',CHERRY='#8A5A3B';
   x.fillStyle=PAPER;x.fillRect(0,0,W,H);
   // Header (not on a bare wheel: the share card around it has its own, see fwCardImg)
   if(!o.bare){x.fillStyle=CHERRY;x.font='600 30px '+font;x.textBaseline='alphabetic';x.fillText('THE BREW BENCH',96,118);

@@ -39,7 +39,7 @@ async()=>{const p=await page();
   // #522
   const T=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),y=beanYear(BEANS[0]),l=BEANS.filter(b=>beanYear(b)===y).slice(0,4);TOP3[y]={ids:l.map(b=>b.id).concat(''),hm:[],snap:l.map(b=>({id:b.id,name:beanTitle(b),roaster:b.roaster,origin:b.origin,rating:b.rating}))};saveTop3();
     const gold=beanTitle(l[0]),all=new Set(l.map(b=>b.origin)).size;goTab('beans');BVIEW='top3';BPOD=y;renderBeans();await w(400);const fig=()=>((document.querySelector('#bv-top3').innerText.match(/(\d+)\s*(?:<[^>]*>)?\s*[Oo]rigins?/)||[])[1]);const f0=fig();
-    BEANS=BEANS.filter(b=>b.id!==l[0].id);saveBeans();renderBeans();await w(400);const pod=document.querySelector('#bv-top3 .t5-c1 .t5-nm').textContent,f1=fig();openTop3(y,1);await w(500);const sheet=document.querySelector('.t3slot b').textContent;$('t3-save').click();await w(400);
+    BEANS=BEANS.filter(b=>b.id!==l[0].id);saveBeans();renderBeans();await w(400);const pod=document.querySelector('#bv-top3 .t5-c1 .t5-nm').textContent,f1=fig();openTop3(y,0);await w(500);const sheet=document.querySelector('#t3-msg b').textContent;$('t3-save').click();await w(400);
     return{gold,pod,sheet,f0,f1,all,saved:TOP3[y].ids[0]===l[0].id&&t3name(TOP3[y],l[0].id)}});
   ok('gold coffee removed: the podium, the Change sheet, a save and the figures still agree',T.pod===T.gold&&T.sheet===T.gold&&T.saved===T.gold&&T.f1===T.f0&&+T.f1===T.all,T);
   // #525

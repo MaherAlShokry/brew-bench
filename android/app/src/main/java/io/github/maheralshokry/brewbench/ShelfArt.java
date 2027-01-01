@@ -64,6 +64,10 @@ final class ShelfArt {
         /** The dock's bar (always the deep one) and its button (always the light one), as the app's. */
         int deep() { return light ? pop : popInk; }
         int cream() { return light ? popInk : pop; }
+        /** A house colour; in a season's look, white with a share of the season's colour instead. */
+        int tint(int house, float share) { return ssn.isEmpty() ? house : blend(0xFFFFFFFF, acc, share); }
+        /** What a dark tile starts from: the house's brown, or the season's own ground. */
+        int ground() { return ssn.isEmpty() ? 0xFF2A211B : bg1; }
         /** An icon on a disc: the deep colour with the accent icon (light), the accent with a deep icon (dark). */
         int discBg() { return light ? pop : acc; }
         int discInk() { return light ? acc : popInk; }
@@ -400,15 +404,15 @@ final class ShelfArt {
      * A coffee without a photo, as the app draws it: a latte from above on its saucer (cream rings, the cup's rim and the
      * crema tinted with the coffee's region colour, a heart in the foam), centred at (cx, cy) with radius r.
      */
-    static void latte(Canvas c, float cx, float cy, float r, int rc) {
+    static void latte(Canvas c, Theme t, float cx, float cy, float r, int rc) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float k = r / 47f;
-        p.setColor(0xFFF3ECE2); c.drawCircle(cx, cy, 47 * k, p);
-        p.setColor(0xFFE6DCCE); c.drawCircle(cx, cy, 39 * k, p);
-        p.setColor(0xFFFBF7F1); c.drawCircle(cx, cy, 33 * k, p);
+        p.setColor(t.tint(0xFFF3ECE2, .14f)); c.drawCircle(cx, cy, 47 * k, p);
+        p.setColor(t.tint(0xFFE6DCCE, .24f)); c.drawCircle(cx, cy, 39 * k, p);
+        p.setColor(t.tint(0xFFFBF7F1, .05f)); c.drawCircle(cx, cy, 33 * k, p);
         p.setColor(blend(rc, 0xFF4A2A16, .65f)); c.drawCircle(cx, cy, 27.5f * k, p);
         p.setColor(blend(rc, 0xFFB5773F, .8f)); c.drawCircle(cx, cy, 24.5f * k, p);
-        p.setColor(0xFFF6E9D6);
+        p.setColor(t.tint(0xFFF6E9D6, .12f));
         android.graphics.Path h = new android.graphics.Path();
         float x = cx - 50 * k, y = cy - 50 * k;
         h.moveTo(x + 50 * k, y + 66 * k);
@@ -450,9 +454,9 @@ final class ShelfArt {
             c.drawRoundRect(r, rad, rad, p);
         } else {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            p.setColor(t.light ? blend(0xFFFFFFFF, b.rc, .14f) : blend(0xFF2A211B, b.rc, .3f));
+            p.setColor(t.light ? blend(0xFFFFFFFF, b.rc, .14f) : blend(t.ground(), b.rc, .3f));
             c.drawRoundRect(r, rad, rad, p);
-            latte(c, x + s / 2, y + s / 2, s * .42f, b.rc);
+            latte(c, t, x + s / 2, y + s / 2, s * .42f, b.rc);
         }
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
@@ -593,7 +597,7 @@ final class ShelfArt {
                 p.setColor(t.discBg());
                 c.drawCircle(cx, cy, ir, p);
                 bean(c, cx, cy, ir * .8f, t.discInk(), t.discBg());
-            } else latte(c, cx, cy, ir, b.rc);
+            } else latte(c, t, cx, cy, ir, b.rc);
         }
     }
 
@@ -932,7 +936,7 @@ final class ShelfArt {
                 freshDot(c, t, bags[i], q.right - sz * .12f, q.top + sz * .12f, Math.max(3, Math.min(5.5f, sz * .09f)));
                 // Big enough: the name along the photo's foot, on a dark band.
                 if (sz >= 48) {
-                    Paint nm = text(0xFFFFF8EE, Math.min(11, sz * .18f), 800);
+                    Paint nm = text(0xFFFFFFFF, Math.min(11, sz * .18f), 800);
                     nm.setTextAlign(Paint.Align.CENTER);
                     String[] nl = whole(nm, bags[i].title, sz - 6, sz * .5f, Math.min(11, sz * .19f), 8, 2);
                     // Only a whole name: one that would be cut is left to the photo (its tap opens the coffee).

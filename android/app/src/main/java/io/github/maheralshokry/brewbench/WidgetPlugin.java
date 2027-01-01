@@ -191,6 +191,9 @@ public class WidgetPlugin extends Plugin {
     public void sdk(PluginCall call) {
         JSObject r = new JSObject();
         r.put("sdk", android.os.Build.VERSION.SDK_INT);
+        // Whether the Drinking now widget is on the home screen: pinning a coffee to it only makes sense then.
+        int[] on = android.appwidget.AppWidgetManager.getInstance(getContext()).getAppWidgetIds(new android.content.ComponentName(getContext(), BrewWidget.class));
+        r.put("drink", on != null && on.length > 0);
         // The timer notification's last fallback to Android's layout, once, for the app's problem report.
         android.content.SharedPreferences p = BrewWidget.prefs(getContext());
         String err = p.getString("t_err", null);

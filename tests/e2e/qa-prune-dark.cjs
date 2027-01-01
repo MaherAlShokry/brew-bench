@@ -51,14 +51,14 @@ ok('dark, Ratio calculator: the chosen preset stands out from the others (contra
 await shot('#c-pre','qa-dark-preset.png');
 // 6. A recipe, iced
 await p.evaluate(()=>openRecipe(3));await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelector('#vd .rs-ice').click());await p.waitForTimeout(800);
-const ic=await p.evaluate(()=>{const on=document.querySelector('#vd .rs-ice[aria-pressed="true"]'),row=on&&on.parentElement&&[...on.parentElement.children].find(x=>x!==on);return on&&row?{pressed:true,con:QCON(QBG(on),QBG(row))}:{pressed:!!on}});
-ok('dark, recipe: the Iced tile, switched on, is lit apart from the tile beside it (contrast at least 2)',ic.pressed&&ic.con>=2,ic);
+const ic=await p.evaluate(()=>{const on=document.querySelector('#vd .rs-ice[aria-pressed="true"]'),row=on&&on.closest('.rscale');return on&&row?{pressed:true,con:QCON(QBG(on),QBG(row))}:{pressed:!!on}});
+ok('dark, recipe: Iced, switched on, is lit apart from the card it sits on (contrast at least 2)',ic.pressed&&ic.con>=2,ic);
 await shot('#vd .rscale','qa-dark-iced.png');await close();await p.waitForTimeout(400);
 // 7. Top 5: the places' labels
 await p.evaluate(()=>openTop3(new Date().getFullYear()));await p.waitForTimeout(1500);
-const t5=await p.evaluate(()=>[...document.querySelectorAll('#vd .t3slot .t3s-tx small,#vd .t3slot .t3s-tx b')].filter(e=>e.textContent.trim()).map(e=>[e.textContent.trim(),QTXT(e)]));
-ok('dark, Top 5: every place\'s label and name reads clearly (contrast at least 4.5)',t5.length&&t5.every(x=>x[1]>=4.5),t5.filter(x=>x[1]<4.5));
-await shot('#vd .t3slots','qa-dark-top5.png');
+const t5=await p.evaluate(()=>[...document.querySelectorAll('#t3-msg small,#t3-msg b,#t3-list small,#t3-list b,#vd .tf-hm>span')].filter(e=>e.textContent.trim()).map(e=>[e.textContent.trim(),QTXT(e)]));
+ok('dark, Top 5: the place being filled and every coffee read clearly (contrast at least 4.5)',t5.length&&t5.every(x=>x[1]>=4.5),t5.filter(x=>x[1]<4.5));
+await shot('#t3-slots','qa-dark-top5.png');
 await close();await p.waitForTimeout(400);
 // 8. The timer, finished: the "Next time" tiles (grind, heat, ratio)
 await p.evaluate(()=>{showTab('recipes');openTimer(2)});await p.waitForTimeout(1200);await p.evaluate(()=>finishBrew());await p.waitForTimeout(1500);

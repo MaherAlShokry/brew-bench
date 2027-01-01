@@ -13,6 +13,8 @@ await p.evaluate(async()=>{const pic=col=>{const c=document.createElement('canva
   await BIMG.put(BEANS[0].id,pic('#7a4524'));BEANS[0].img=true;await BIMG.put(BEANS[2].id,pic('#2f5d3a'));BEANS[2].img=true;await BIMG.put('dy:dya1',pic('#aa3355'));saveBeans()});
 await p.waitForTimeout(500);
 const snap=()=>p.evaluate(async()=>{const d={};for(const k of dataKeys())d[k]=localStorage.getItem(k);const im=await BIMG.all();const i={};for(const k in im)if(!/^stamp:|#/.test(k))i[k]=im[k].length+':'+im[k].slice(-40);return{d,i,beans:BEANS.length,log:LOG.length}});
+// The app notes each new photo's colours for the scanner (bb-romem) a moment after it is saved: the file is made once it has.
+await p.evaluate(()=>roLearnGallery());await p.waitForFunction(()=>BEANS.filter(b=>b.img&&b.roaster).every(b=>RMEM.v[b.id])&&JSON.stringify(RMEM)===localStorage.getItem('bb-romem'),null,{timeout:20000});
 const S0=await snap();
 const openSettings=async()=>{await p.evaluate(()=>showTab('settings'));await p.waitForSelector('#st-export',{state:'attached'});await p.evaluate(()=>document.getElementById('st-export').scrollIntoView({block:'center'}));await p.waitForTimeout(500)};
 // 1. Back up.

@@ -12,7 +12,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 const G=[['Geisha › Brewing it',"openVariety('geisha')",'#vd .vx-gl i'],['Washed › Variations','openFlowBranch(0)','#vd .fx-vars .fx-vi'],['Share › Send row','openShareNow(beanDoc(BEANS[0]))','#sharesheet .s3-app'],
-  ['Timer › cue buttons','openTimerNow(0)','#timer .tm-cue'],['Top 5 › switcher','openTop3(new Date().getFullYear())','#t3-mode > button'],['Kenya › Share this origin',"openOrigin('kenya')",'#og-share'],
+  ['Timer › cue buttons','openTimerNow(0)','#timer .tm-cue'],['Top 5 › clear all','openTop3(new Date().getFullYear())','#t3-clear'],['Kenya › Share this origin',"openOrigin('kenya')",'#og-share'],
   ['Filter brews › section icons','openLogFilter()','#selsheet .cs-si'],['New recipe › step types','openRecipeEditor(null)','#vd .se-chip']];
 const c=await b.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:'block',reducedMotion:'reduce'});
 await c.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-tips','99')});

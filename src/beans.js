@@ -307,15 +307,17 @@ function tnSuggest(o){const base=v=>String(v).split(':')[0];
 // flavour wheel's families to browse. Returns {val, suggest}.
 // The notes as the flavour wheel of the Add a coffee form, to look at: each family a petal in its colour, filled from
 // the middle by how many of your notes are in it, the count on it, and all your notes at the centre.
-function noteWheelSVG(L){const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
-  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
-  const N=FAMS.length,C=160,r0=34,r1=128,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+// The flavour wheel of a list of notes: a petal per family, deeper the more notes it has and edged in its colour, its name
+// and count in the middle of the petal (beside a filled slice they ran over its edge). pick: each petal opens its notes.
+const tnFamOf=FAMS=>w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
+function noteWheelSVG(L,pick){const FAMS=tnFams(),famOf=tnFamOf(FAMS),SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  const N=FAMS.length,C=160,r0=40,r1=128,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
   const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
-  const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}
-  return '<svg viewBox="0 0 320 320" class="tn-wsvg" role="img" aria-label="'+esc(FAMS.filter(r=>cnt[r.id]).map(r=>r.n+': '+cnt[r.id]).join(', '))+'">'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,n=cnt[r.id]||0,k=n?.34+.2*Math.min(n,3)/3:0,
-      [tx,ty]=P(am,r0+(r1-r0)*.73),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
-    return '<g class="tn-pet'+(n?' has':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
-      '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+  const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}const mx=Math.max(1,...Object.values(cnt));
+  return '<svg viewBox="0 0 320 320" class="tn-wsvg tn-w2"'+(pick?'':' role="img" aria-label="'+esc(FAMS.filter(r=>cnt[r.id]).map(r=>r.n+': '+cnt[r.id]).join(', '))+'"')+'>'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,n=cnt[r.id]||0,
+      [tx,ty]=P(am,86),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
+    return '<g class="tn-pet'+(n?' has':'')+'"'+(pick?' data-fam="'+r.id+'" role="button" tabindex="0" aria-expanded="false" aria-label="'+esc(r.n)+(n?', '+n+' picked':'')+'"':'')+' style="--fc:'+r.c+';--k:'+(n/mx).toFixed(2)+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+'<path class="tn-pi" d="'+sec(a0,a1,r1-4,r1)+'"/>'+(n?'<text x="'+f(tx)+'" y="'+f(ty)+'" class="tn-pn">'+n+'</text>':'')+
+      '<text x="'+f(tx)+'" y="'+f(ty+(n?16:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'}
 function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[];opt=opt||{};
   // Looked up inside this field (the Add a coffee form and the Log a brew form can both be on the page), the count where
@@ -331,17 +333,8 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
   const chip=(n,on)=>'<button type="button" class="tn-c npill'+(on?' on':'')+'" data-add="'+esc(n.n)+'" aria-pressed="'+on+'" style="--fc:'+n.c+'">'+npD(n.c)+esc(npCap(n.n))+'</button>';
   // The families as petals round a cup, as the flavour wheel: each in its colour, the notes you picked from it
   // filling it from the middle out, how many on it, and your notes in all at the centre. Tap one to open its notes.
-  const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
-  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
-  const drawWheel=()=>{const N=FAMS.length,C=160,r0=34,r1=128,g=0,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
-    const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
-    const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}
-    $('tn-fams').innerHTML='<svg viewBox="0 0 320 320" class="tn-wsvg">'+FAMS.map((r,i)=>{const a0=i*360/N+g,a1=(i+1)*360/N-g,am=(a0+a1)/2,n=cnt[r.id]||0,k=n?.34+.2*Math.min(n,3)/3:0,
-        [tx,ty]=P(am,r0+(r1-r0)*.73),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
-      return '<g class="tn-pet'+(n?' has':'')+'" data-fam="'+r.id+'" role="button" tabindex="0" aria-expanded="false" aria-label="'+esc(r.n)+(n?', '+n+' picked':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')">'+
-        '<path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
-        '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
-      '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'};
+  const FAMS=tnFams(),famOf=tnFamOf(FAMS);
+  const drawWheel=()=>{$('tn-fams').innerHTML=noteWheelSVG(L,1)};
   const drawSel=()=>{const wl=L.map(tnLeaf);drawWheel();
     $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x npill" style="--fc:'+tnColor(w)+'">'+npD(tnColor(w))+esc(npCap(n?n.n:w))+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
       '')+
@@ -472,10 +465,10 @@ const YIC_HR={early:'Early mornings',morning:'Mornings',afternoon:'Afternoons',e
 const YIC_SS=[['winter','Winter','#9CCBEA','snow',[11,0,1],'#2F6E9E'],['spring','Spring','#A8D98F','flower',[2,3,4],'#3F7A2A'],['summer','Summer','#F2C94C','sun',[5,6,7],'#8A6400'],['autumn','Autumn','#E8955A','leaf',[8,9,10],'#A84F17']];
 const yicInk=(s,light)=>light?s[5]:s[2];
 const yicSsnOf=m=>YIC_SS.find(x=>x[4].includes(m));
-const YIC_FOAM={winter:'<g fill="none" stroke="#F6E9D6" stroke-width="2.6" stroke-linecap="round"><path d="M50 36v28 M37.9 43l24.2 14 M37.9 57l24.2-14 M45.5 38.5L50 43l4.5-4.5 M45.5 61.5L50 57l4.5 4.5 M38.6 48.6l5.4-1.4-1.4-5.4 M61.4 51.4l-5.4 1.4 1.4 5.4 M38.6 51.4l5.4 1.4-1.4 5.4 M61.4 48.6l-5.4-1.4 1.4-5.4"/></g>',
-  spring:'<g fill="#F6E9D6"><path d="M50 34c4.6 3.8 4.6 9.8 0 13.6-4.6-3.8-4.6-9.8 0-13.6z M66 50c-3.8 4.6-9.8 4.6-13.6 0 3.8-4.6 9.8-4.6 13.6 0z M50 66c-4.6-3.8-4.6-9.8 0-13.6 4.6 3.8 4.6 9.8 0 13.6z M34 50c3.8-4.6 9.8-4.6 13.6 0-3.8 4.6-9.8 4.6-13.6 0z"/><circle cx="50" cy="50" r="3.4" opacity=".7"/></g>',
-  summer:'<g fill="#F6E9D6"><circle cx="50" cy="50" r="8"/></g><g fill="none" stroke="#F6E9D6" stroke-width="3" stroke-linecap="round"><path d="M50 34.5v4 M50 61.5v4 M34.5 50h4 M61.5 50h4 M39 39l2.8 2.8 M58.2 58.2L61 61 M39 61l2.8-2.8 M58.2 41.8L61 39"/></g>',
-  autumn:'<path fill="#F6E9D6" d="M36 63c-1.6-15 7.6-26 28-27 0 20-11 29-28 27z"/><path fill="none" stroke="#B5773F" stroke-width="2.2" stroke-linecap="round" d="M37 62l17-17 M46 53h7 M50 49v-6"/>'};
+const YIC_FOAM={winter:'<g fill="none" stroke="var(--crm2)" stroke-width="2.6" stroke-linecap="round"><path d="M50 36v28 M37.9 43l24.2 14 M37.9 57l24.2-14 M45.5 38.5L50 43l4.5-4.5 M45.5 61.5L50 57l4.5 4.5 M38.6 48.6l5.4-1.4-1.4-5.4 M61.4 51.4l-5.4 1.4 1.4 5.4 M38.6 51.4l5.4 1.4-1.4 5.4 M61.4 48.6l-5.4-1.4 1.4-5.4"/></g>',
+  spring:'<g fill="var(--crm2)"><path d="M50 34c4.6 3.8 4.6 9.8 0 13.6-4.6-3.8-4.6-9.8 0-13.6z M66 50c-3.8 4.6-9.8 4.6-13.6 0 3.8-4.6 9.8-4.6 13.6 0z M50 66c-4.6-3.8-4.6-9.8 0-13.6 4.6 3.8 4.6 9.8 0 13.6z M34 50c3.8-4.6 9.8-4.6 13.6 0-3.8 4.6-9.8 4.6-13.6 0z"/><circle cx="50" cy="50" r="3.4" opacity=".7"/></g>',
+  summer:'<g fill="var(--crm2)"><circle cx="50" cy="50" r="8"/></g><g fill="none" stroke="var(--crm2)" stroke-width="3" stroke-linecap="round"><path d="M50 34.5v4 M50 61.5v4 M34.5 50h4 M61.5 50h4 M39 39l2.8 2.8 M58.2 58.2L61 61 M39 61l2.8-2.8 M58.2 41.8L61 39"/></g>',
+  autumn:'<path fill="var(--crm2)" d="M36 63c-1.6-15 7.6-26 28-27 0 20-11 29-28 27z"/><path fill="none" stroke="#B5773F" stroke-width="2.2" stroke-linecap="round" d="M37 62l17-17 M46 53h7 M50 49v-6"/>'};
 const yicCup=k=>LATTE_SVG.replace(/<path class="lt-ht"[^>]*\/>/,YIC_FOAM[k]||'');
 function yicRhythm(y,bs,cups){const mo=Array(12).fill(0),dw=Array(7).fill(0),hb={},per=new Map(),days=new Set();let timed=0;
   for(const c of cups){const d=new Date(c.ts);mo[d.getMonth()]++;dw[d.getDay()]++;days.add(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime());
@@ -546,7 +539,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   return '<div class="yic yic3" role="region" aria-label="'+y+' in coffee"><div class="yc ssn-light" data-ssn="'+SK[0]+'">'+
       '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>Your year in coffee</h3></span><span class="yc-hero"><b class="yc-n"><i class="rl" data-roll="'+D.cups+'">'+D.cups+'</i></b><em>'+(D.cups===1?'cup brewed':'cups brewed')+'</em></span></span>'+
         '<span class="yc-cup" title="Your season: '+SK[1]+'" aria-hidden="true">'+yicCup(SK[0])+'<i>'+y+'</i></span></div>'+yrs+
-      '<div class="yc-strip yc-st2">'+[[SXI.bag,'#E2B866',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'#FFF8EE',String(origins),origins===1?'origin':'origins']].filter(Boolean)
+      '<div class="yc-strip yc-st2">'+[[SXI.bag,'var(--gold)',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'var(--crm)',String(origins),origins===1?'origin':'origins']].filter(Boolean)
         .map(([ic,c,v,k])=>'<span style="--dc:'+c+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span>').join('')+'</div>'+
       // The coffee of the year, inside the year: on its plate, breaking out of its own panel under the figures.
       fav+
@@ -636,22 +629,20 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     if(!st.lock.goal)st.goal=pickNew(MK_GOALS.map(g=>g[0]),st.goal);st.seed=1+Math.floor(Math.random()*999)};
   if(surprise)roll();
   const LOCKN={bean:'coffee',b:'brewer',goal:'cup'};
-  const lockBtn=k=>surprise?'<button type="button" class="mk-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button>':'';
   const chips=(k,list)=>'<div class="mk-chips" role="group" aria-label="'+LOCKN[k]+'">'+list.map(([v,n,pic,lean])=>'<button type="button" data-mk="'+k+'" data-v="'+esc(v)+'" aria-pressed="'+(v===st[k])+'"'+(lean?' class="lean" title="Your taste leans this way"':'')+'>'+(pic||'')+esc(n)+'</button>').join('')+'</div>';
-  const row=(k,label,list)=>'<div class="mk-row"><div class="mk-rh"><span class="lbl">'+label+'</span>'+lockBtn(k)+'</div>'+chips(k,list)+'</div>';
   const beanList=()=>(l=>l.some(b=>b.id===st.bean)?l:[...l.slice(0,9),beanById(st.bean)])(beans.slice(0,10)).map(b=>[b.id,beanTitle(b),beanPic(b,'xs')]);
   // The recipe: a summary card (the coffee's photo, the recipe's name, the coffee and brewer it's for), then the same
   // stats, grind settings, pour graph and steps as every recipe page. While AI writes one, a quiet placeholder.
   const resHTML=()=>{const r=st.rec,bean=beanById(st.bean);if(st.busy||!r)return '<div class="mk-card mk-wait" aria-busy="true"><span class="mk-sk"></span><span class="mk-sk s"></span><span class="mk-sk t"></span><p>Writing your recipe…</p></div>';
     const cup=(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
     return '<div class="mk-card"><div class="mk-hero">'+(bean?beanPic(bean,'sm'):'')+'<div class="mk-ht"><b>'+esc(rTitle(r))+(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+'</b><span>'+esc((st.lib>=0?[beanTitle(bean),BREWERS[r.b].name,r.by]:[beanTitle(bean),BREWERS[st.b].name,cup]).filter(Boolean).join(' · '))+'</span></div></div>'+
-      recipeBody(r,-1).replace(/<div class="actions[^"]*">[\s\S]*$/,'').replace(/^<p class="hint"[^>]*>[^<]*<\/p>/,'')+'</div>'};
+      recipeBody(r,-1,true)+'</div>'};
   // The main button as the coffee page's Brew it: the timer on an accent disc, what it does and, under it, the brewer.
   const mkSub=()=>((BREWERS[st.b]||{}).name||'Your brewer')+(st.lib>=0?'':' · saved to your recipes');
   const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?'':ib('reset','id="mk-again"','Another version'))+'</div>';
-  // Surprise me: one card with three rows (your coffee, the brewer, the cup), each a picture on a plate, what it is
-  // with room for a long name, and its own lock to keep it. Tap a row to choose it yourself: its choices open right
-  // under it. Roll again picks the rows that aren't kept, and the recipe it lands on is beneath.
+  // One card with three rows (your coffee, the brewer, the cup), each a picture on a plate and what it is, with room for
+  // a long name. Tap a row to choose it: its choices open right under it. Surprise me adds a lock to keep a row, and
+  // Roll again, which picks the rows that aren't kept; the recipe is beneath.
   const GOAL_IC={balanced:SXI.wheel,sweet:SXI.sweet,bright:SXI.acid,clear:SXI.clar,body:SXI.body};
   const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>';
   const reel=k=>{const bean=beanById(st.bean),on=st.open===k;
@@ -659,34 +650,27 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     const val=k==='bean'?(bean?beanTitle(bean):''):k==='b'?(BREWERS[st.b]||{}).name||'':(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
     return '<div class="sp-reel'+(st.lock[k]?' kept':'')+(on?' open':'')+'" data-k="'+k+'" data-v="'+esc(st[k])+'"><button type="button" class="sp-face" data-reel="'+k+'" aria-expanded="'+on+'" aria-label="'+LOCKN[k]+': '+esc(val)+'. Choose">'+
       '<span class="sp-pl'+(k==='bean'&&bean&&bean.img?' ph':'')+'">'+art+'</span><span class="sp-tx"><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></span><i class="sp-chev" aria-hidden="true">'+CHEV+'</i></button>'+
-      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'+
+      (surprise?'<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button>':'')+'</div>'+
       (on?'<div class="sp-pick">'+(k==='bean'?chips('bean',beanList()):k==='b'?chips('b',brewers.map(x=>[x,BREWERS[x].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'')};
-  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+
-    '<button type="button" class="sp-roll" id="mk-again"><i aria-hidden="true">'+SXI.dice+'</i><b>'+(st.lock.bean&&st.lock.b&&st.lock.goal?'Another recipe':'Roll again')+'</b></button>';
-  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
-      (surprise?'<div class="vd-body mk sp2"><div class="sp-slot" id="sp-slot">'+slotHTML()+'</div>':
-      '<div class="vd-body mk"><div class="mk-picks">'+row('bean','Coffee',beanList())+row('b','Brewer',brewers.map(k=>[k,BREWERS[k].name]))+row('goal','Cup',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal]))+'</div>')+
-      '<div id="mk-res">'+resHTML()+'</div>'+actsHTML()+'</div>';
+  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+(surprise?'<button type="button" class="sp-roll" id="mk-again"><i aria-hidden="true">'+SXI.dice+'</i><b>'+(st.lock.bean&&st.lock.b&&st.lock.goal?'Another recipe':'Roll again')+'</b></button>':'');
+  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head hd1" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
+      '<div class="vd-body mk sp2"><div class="sp-slot" id="sp-slot">'+slotHTML()+'</div>'+
+      '<div id="mk-res" class="rp-body">'+resHTML()+'</div>'+actsHTML()+'</div>';
     hydrateImgs($('vd-in'));$('vd-x').onclick=()=>d.close();centerPicks()};
   // The picked chip in each row is brought into view (sideways only).
   const centerPicks=()=>requestAnimationFrame(()=>$('vd-in').querySelectorAll('.mk-chips').forEach(c=>{const on=c.querySelector('[aria-pressed="true"]');if(on)c.scrollTo({left:Math.max(0,on.offsetLeft-(c.clientWidth-on.offsetWidth)/2),behavior:RM()?'auto':'smooth'})}));
   // A pick changed: the chips and locks show it and the recipe is made again, in place (the sheet keeps its scroll).
-  const paint=spin=>{const box=$('vd-in');
-    if(surprise){const sl=$('sp-slot');if(!sl){draw();return}sl.innerHTML=slotHTML();hydrateImgs(sl);const sp2=spin||st.spin;st.spin=false;
-      if(sp2&&!RM())sl.querySelectorAll('.sp-reel:not(.kept)').forEach((r,i)=>{r.style.animationDelay=(i*70)+'ms';r.classList.add('spin')});
-      $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}
-      const pk=sl.querySelector('.mk-chips');if(pk)centerPicks();return}
-    if(!box.querySelector('.mk-picks')){draw();return}
-    box.querySelectorAll('[data-mk]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===st[c.dataset.mk])));
-    if(!box.querySelector('[data-mk="bean"][aria-pressed="true"]')){box.querySelector('.mk-row').outerHTML=row('bean','Coffee',beanList());hydrateImgs(box)}
-    box.querySelectorAll('[data-lock]').forEach(l=>{const k=l.dataset.lock;l.setAttribute('aria-pressed',String(st.lock[k]));l.innerHTML=lIc(st.lock[k]?'lock':'unlock')});
-    $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}centerPicks()};
+  const paint=spin=>{
+    const sl=$('sp-slot');if(!sl){draw();return}sl.innerHTML=slotHTML();hydrateImgs(sl);const sp2=spin||st.spin;st.spin=false;
+    if(sp2&&!RM())sl.querySelectorAll('.sp-reel:not(.kept)').forEach((r,i)=>{r.style.animationDelay=(i*70)+'ms';r.classList.add('spin')});
+    $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}
+    if(sl.querySelector('.mk-chips'))centerPicks()};
   const go=async()=>{const bean=beanById(st.bean);if(!bean)return;const job=++st.job;
     if(surprise){const i=surpLib(st.b,st.goal,st.lib);st.lib=i;if(i>=0){st.rec=RECIPES[i];st.busy=false;const sp=st.spin;st.spin=false;paint(sp);return}}
     if(!SAMPLE){st.rec=makeRecipe(bean,st.b,st.goal,st.seed);st.busy=false;paint();return}
     st.busy=true;paint();let r=null;try{r=await aiRecipe(bean,st.b,st.goal)}catch(e){r=null}if(job!==st.job)return;
     st.rec=r||makeRecipe(bean,st.b,st.goal,st.seed);st.busy=false;paint()};
-  $('vd-in').onclick=e=>{const c=e.target.closest('[data-mk]');if(c){if(st[c.dataset.mk]===c.dataset.v)return;st[c.dataset.mk]=c.dataset.v;if(surprise)st.open=null;go();return}
+  $('vd-in').onclick=e=>{const c=e.target.closest('[data-mk]');if(c){if(st[c.dataset.mk]===c.dataset.v)return;st[c.dataset.mk]=c.dataset.v;st.open=null;go();return}
     const rl=e.target.closest('[data-reel]');if(rl){st.open=st.open===rl.dataset.reel?null:rl.dataset.reel;paint();return}
     const l=e.target.closest('[data-lock]');if(l){const k=l.dataset.lock;st.lock[k]=!st.lock[k];paint();tapBuzz();return}
     if(e.target.closest('#mk-again')){if(surprise){st.open=null;st.spin=true;tapBuzz();if(st.lock.bean&&st.lock.b&&st.lock.goal)st.seed=1+Math.floor(Math.random()*999);else roll()}else st.seed++;go();return}
@@ -1491,22 +1475,22 @@ function bnMode(c,want){let m=want||UI.banner||'auto';if(m==='mine'&&!bnPic())m=
   if(m==='photo'&&!(c&&c.img))m='origin';
   return {m,k:m==='season'?(ssnKey()||yearSeason()):''}}
 const bnBeanCtx=b=>({bean:b,img:!!(b&&b.img),origin:b&&b.origin||'',base:'bp-band'});
-// The band's markup (want: a choice to show instead of the setting, for the picker's previews, which have no button).
+// The band's markup (want: a choice to show instead of the setting, for the picker's previews, which have no button). The
+// button is on origins' and roasteries' pages only: a coffee's own photo covers the band, so there it changed nothing.
 function bnBand(c,want){const {m,k}=bnMode(c,want),base=c.base||'bp-band',tag=c.tag||'span';
   const inner=m==='photo'?'<span class="bp-ph">'+beanPic(c.bean,'hero')+'</span>':m==='origin'?bnLand(c.origin):m==='mine'?'<img class="bn-mine" src="'+bnPic()+'" alt="" decoding="async">':'';
   return '<'+tag+(c.id&&!want?' id="'+c.id+'"':'')+' class="'+base+' bn-band bn-'+m+(k?' bn-wide bn-s-'+k:'')+'" data-bn="'+m+'|'+k+'|'+(m==='plain'?bnColV():'')+'"'+(k?' data-ssn="'+k+'"':'')+
     ' data-base="'+base+'" data-bo="'+esc(c.origin||'')+'"'+(c.bean?' data-bean="'+c.bean.id+'"':'')+(m==='plain'?' style="--bnc:'+bnCol()+'"':'')+'>'+inner+
-    (want?'':'<button type="button" class="bn-btn" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>')+'</'+tag+'>'}
+    (want||c.bean||base==='bf3-band'?'':'<button type="button" class="bn-btn" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>')+'</'+tag+'>'}
 function bnCtx(band){const bean=band.dataset.bean?beanById(band.dataset.bean):null;
   return {bean,img:!!(bean&&bean.img),origin:band.dataset.bo||'',base:band.dataset.base,tag:band.tagName.toLowerCase(),id:band.id||''}}
 // The origin's landscape across the whole banner.
 // Drawn as a picture (one image, cached per region and cream colour), not ~30 live shapes: the shapes were styled, laid
-// out and painted on every opening of a coffee or an origin. Same colours as the stylesheet gave them (cream fill,
-// the theme's cream for the strokes).
+// out and painted on every opening of a coffee or an origin. In the look's own light ink.
 const BN_LAND=new Map();
 function bnLand(o){const i=o&&typeof oInfo==='function'?oInfo(o):null,r=i&&RG_WIDE[i.reg]?i.reg:'none';
   const crm=(getComputedStyle(document.documentElement).getPropertyValue('--crm').trim()||'#FFF8EE'),key=r+crm;
-  let u=BN_LAND.get(key);if(!u){u='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" fill="#FFF8EE" color="'+crm+'">'+RG_WIDE[r]+'</svg>');BN_LAND.set(key,u)}
+  let u=BN_LAND.get(key);if(!u){u='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" fill="'+crm+'" color="'+crm+'">'+RG_WIDE[r]+'</svg>');BN_LAND.set(key,u)}
   return '<img class="bn-scene" src="'+u+'" alt="" aria-hidden="true" decoding="sync">'}
 // Puts the season's scene in (and its things drifting) once the band is on the page.
 function bnFX(band){if(band&&band.dataset.ssn)seasonFX(band,false,band.dataset.ssn)}
@@ -1554,8 +1538,8 @@ function bnSheet(band){const d=$('selsheet'),c=bnCtx(band),cur=UI.banner==='mine
   const cv=bnColV(),sw=([h,n])=>'<button type="button" class="bn-sw'+(cv===h?' on':'')+'" data-col="'+h+'" style="--sw:'+h+'" aria-label="'+n+'" title="'+n+'"></button>',
     custom=cv!=='theme'&&!BN_COLS.some(x=>x[0]===cv);
   $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">Banner</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
-    '<p class="bn-lead">The top of the coffee, origin and roastery pages.</p>'+
-    '<button type="button" class="bn-auto'+(cur==='auto'?' on':'')+'" data-bn="auto"><span class="bn-fan" aria-hidden="true">'+fan+'</span><span class="bn-at"><b><i aria-hidden="true">'+lIc('auto')+'</i>Automatic</b><small>Picks for each page: the coffee’s photo, the season or the origin.</small><em>Now: '+BN_NOW[now]+'</em></span><span class="bn-tick" aria-hidden="true">'+lIc('ok')+'</span></button>'+
+    '<p class="bn-lead">The top of the origin and roastery pages.</p>'+
+    '<button type="button" class="bn-auto'+(cur==='auto'?' on':'')+'" data-bn="auto"><span class="bn-fan" aria-hidden="true">'+fan+'</span><span class="bn-at"><b><i aria-hidden="true">'+lIc('auto')+'</i>Automatic</b><small>Follows the season, or the page’s origin.</small><em>Now: '+BN_NOW[now]+'</em></span><span class="bn-tick" aria-hidden="true">'+lIc('ok')+'</span></button>'+
     '<h4 class="bn-h">Or keep one</h4><div class="bn-grid">'+BN_OPTS.map(tile).join('')+'</div>'+
     (cur==='plain'?'<h4 class="bn-h">Colour</h4><div class="bn-cols"><button type="button" class="bn-sw bn-th'+(cv==='theme'?' on':'')+'" data-col="theme" aria-label="Your theme’s colour" title="Your theme’s colour"><span>Theme</span></button>'+BN_COLS.map(sw).join('')+
       '<label class="bn-sw bn-cc'+(custom?' on':'')+'"'+(custom?' style="--sw:'+cv+'"':'')+' title="Any colour">'+(custom?'':lIc('plus'))+'<input type="color" id="bn-cc" value="'+(custom?cv:'#8A5A3B')+'" aria-label="Any colour"></label></div>':'')+
@@ -1576,6 +1560,8 @@ function bnSheet(band){const d=$('selsheet'),c=bnCtx(band),cur=UI.banner==='mine
     if(m==='mine'&&(!bnPic()||UI.banner==='mine')){pick();return}
     const was=UI.banner;bnSet(m);if((was==='plain')!==(m==='plain'))again();else d.querySelectorAll('.bn-opt,.bn-auto').forEach(x=>x.classList.toggle('on',x===o))};
   d.classList.add('bn-sheet');d.addEventListener('close',()=>d.classList.remove('bn-sheet'),{once:true});if(!d.open)showDlg(d)}
+// The ground a region's scene stands on, across the whole tile.
+const BF_GROUND='<span class="bf-ground" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 190-4 280-10s90-2 120-4v24z" fill="currentColor" opacity=".6"/></svg></span>';
 function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typeof oInfo==='function'?oInfo(o):null,r=i&&RG_ART[i.reg]?i.reg:'none';
   return '<span class="'+cls+'" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[r]+'</svg></span>'}
 // The Beans page's cards, in the app's design language.
@@ -1844,7 +1830,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   if(e.target.closest('[data-galshare]')){openShare(galleryDoc());return}
   {const ro=e.target.closest('#beans [data-ro]');if(ro){openRoaster(ro.dataset.ro);return}if(e.target.closest('#bg-ros')){openRoasters();return}}
   if(e.target.closest('[data-ppshare]')){openShare(passportDoc());return}
-  const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0);tapOpen(t,()=>openTop3(y,sl));return}
+  const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':t.dataset.slot?+t.dataset.slot:-1;tapOpen(t,()=>openTop3(y,sl));return}
   const sa=e.target.closest('[data-scanadd]');if(sa){addScanToGallery(+sa.dataset.scanadd);return}
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
   if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in Beans');return}
@@ -2270,7 +2256,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
 
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
   const bb=typeof bestBrewFor==='function'?bestBrewFor(b.id):null,nBrews=beanBrews(b).length,cl=cupsLeft(b);
-  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">'+BKI+'<span>Calendar</span></button>':from?'<button type="button" class="vd-back" id="vd-back">'+BKI+'<span>'+esc(originName(from))+'</span></button>':roBack?'<button type="button" class="vd-back" id="bd-roback">'+BKI+'<span>'+esc(roBack.name)+'</span></button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+SXI.pencil+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+bIc('cmp').replace('<svg ','<svg class="sxi" ')+'</button>':'')+(plugin('Widget')&&b.shelf?'<button type="button" class="vd-tool bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" aria-label="'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'" title="Keep this coffee on the Drinking now widget">'+SXI.phone+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">'+BKI+'<span>Calendar</span></button>':from?'<button type="button" class="vd-back" id="vd-back">'+BKI+'<span>'+esc(originName(from))+'</span></button>':roBack?'<button type="button" class="vd-back" id="bd-roback">'+BKI+'<span>'+esc(roBack.name)+'</span></button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+SXI.pencil+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+bIc('cmp').replace('<svg ','<svg class="sxi" ')+'</button>':'')+(window.WDRINK&&plugin('Widget')&&b.shelf?'<button type="button" class="vd-tool bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" aria-label="'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'" title="Keep this coffee on the Drinking now widget">'+SXI.phone+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a card at its foot: what it is, who roasted it, how you rate it, its place in the year.
@@ -2354,7 +2340,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
     '<div class="bd-dock">'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+(bestBrewFor(b.id,S.brewer)?' · your best brew':'')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
-  {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend','<span class="bf-ground" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 190-4 280-10s90-2 120-4v24z" fill="currentColor" opacity=".6"/></svg></span>'+bpScene(b.origin,'bf-scene'))}}
+  {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend',BF_GROUND+bpScene(b.origin,'bf-scene'))}}
   // With Seasons the dark top carries the season's scene too.
   try{if(typeof seasonDeck==='function')seasonDeck($('vd'))}catch(e){}
   hydrateImgs($('vd-in'));
@@ -2435,11 +2421,8 @@ function galleryDoc(){const all=galleryOrder();
     blocks:[{h:'My coffees',list:all.map(b=>beanTitle(b)+([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).length?' ('+[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(', ')+')':'')+(b.rating?' · '+b.rating+' of 5':''))}]}}
 
 // Brewing a gallery coffee: the dial-in takes its process, variety, roast and age, and remembers which coffee it is.
-// Picking a coffee you've brewed before starts from your best brew of it, or one change from the last cup (memApply);
-// a short note says which (once for each), as the line under the coffee does.
-function useBean(b){S.bean=okSBean({name:beanTitle(b),roaster:b.roaster,origin:b.origin,id:b.id});S.bsig='';S.bday='';beanSync();if(memApply(b.id)){fitRanges();
-  // Once for each change: picking the coffee again later says nothing new.
-  const m=S.memFrom,k=m&&m.src+':'+m.at+':'+m.set+':'+m.temp;if(m&&m.src!=='last'&&(DIALNEXT[b.id]||{}).toldK!==k){DIALNEXT[b.id]=Object.assign({},DIALNEXT[b.id]||{},{toldK:k});save('bb-dialnext',DIALNEXT);toast(startLine(m))}}}
+// Picking a coffee you've brewed before starts from your best brew of it, or one change from the last cup (memApply).
+function useBean(b){S.bean=okSBean({name:beanTitle(b),roaster:b.roaster,origin:b.origin,id:b.id});S.bsig='';S.bday='';beanSync();if(memApply(b.id))fitRanges()}
 // Pick the beans for the dial-in from the gallery: the bags you're drinking now first, then the rest, most recent first.
 // pick: what to do with the chosen coffee (the brew log uses it); without it, the dial-in brews it.
 function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
@@ -2481,73 +2464,56 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('vd-in').onclick=null;
   const opt=(h,none)=>'<option value="">'+none+'</option>'+h;
 
-  // The form in the app's own pieces: the coffee page's band with the cup on its plate breaking out of it (tap it for a
-  // photo), the name beneath and the roastery with its mark; then the details on a roastery ticket, each row a mark
-  // and its name with the value or slider at the right; the flavour families as a wheel of petals; the dock to add it.
-  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',MK={
-    roast:'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z',bag:'M7 7.5h10l1.5 12.5h-13z M9.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5',
-    shelf:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',pin:'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
-    drop:'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',leaf:'M5 19c0-8 5-13 14-14-1 9-6 14-14 14z M5 19l8-8',cal:'M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4',
-    tried:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8.5 4.5v2 M11 3.5v3 M13.5 4.5v2',rate:'M12 3.5c4 0 6.5 3.8 6.5 8.5S16 20.5 12 20.5 5.5 16.7 5.5 12 8 3.5 12 3.5z M12 4c-2 4 2 12 0 16',
-    cam:'M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z',pic:'M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01',
-    store:'M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5',wheel:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17',pen:'M5 19l1-4L16 5l3 3L9 18z M14 7l3 3'};
-  const lab=(k,txt)=>'<i class="bf4-i">'+I(MK[k])+'</i><span>'+txt+'</span>';
-  const row=(k,txt,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'"><span class="lbl bf3-l"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>'+ctl+'</div>';
-  // Each tile as the coffee page's: the app's own mark for it (as on "The coffee" tiles), its name small, then the value.
-  const TK={roast:'Roast',rate:'Rating',bag:'Bag',shelf:'Brewed',drop:'Process',leaf:'Variety',cal:'Roasted',tried:'Tried',pin:'Origin'};
-  const tk=k=>{if(k==='bag'&&typeof LI!=='undefined')return I(LI.bag);const m=tileKey(TK[k]||k);return m?I(m[2]):I(MK[k])};
-  const th=(k,txt,id)=>'<span class="lbl bf4-h"><i class="bf4-i">'+tk(k)+'</i><small'+(id?' id="'+id+'"':'')+'>'+txt+'</small></span>';
-  const tile=(k,txt,ctl,cls)=>'<div class="field bf4-t '+cls+'">'+th(k,txt)+ctl+'</div>';
-  const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
+  // The coffee's own page, to fill in: its photo on the plate over the season's band (the camera on it changes it), its
+  // card with the name, the roastery and your rating, then "The coffee" and "The bag" in the same tiles as on the page,
+  // the flavour wheel and the dock to save it.
+  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',SHOP='M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5';
+  const ic=x=>'<i class="ec-i" aria-hidden="true">'+x+'</i>';
+  const plus=(id,lab)=>'<button type="button" class="ec-plus" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+  const ring=(id,x)=>'<span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="'+id+'" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+x+'</i></span>';
+  const date=(id,k,n,x,v)=>'<div class="rps field bf5-rt">'+ring('bf5-'+k+'g',x)+'<b id="bf5-'+k+'v"></b><small><label for="'+id+'">'+n+'</label></small><input type="date" id="'+id+'" class="dateinp" value="'+v+'" max="'+todayISO()+'"></div>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
-   '<div class="vd-body beform bf3">'+
-   '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band',id:'bf3-band'})+''+
+   '<div class="vd-body beform bf3 ec">'+
+   '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band',id:'bf3-band'})+
      '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div>'+
-     // One pencil on the plate, as on a roastery's logo: it offers the camera or your photos (and to remove one).
-     '<button type="button" class="ro-logo-ed bf5-ed" id="be-phed" aria-label="Photo of the bag" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
-     '<div class="ro-logo-menu bf5-menu" id="be-phmenu" role="menu" hidden><button type="button" role="menuitem" id="be-cam">'+I(MK.cam)+'Take a photo</button><button type="button" role="menuitem" id="be-pick">'+I(MK.pic)+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="bf5-rm" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
+     // One button on the plate: it offers the camera or your photos (and to remove one).
+     '<button type="button" class="ro-logo-ed bf5-ed" id="be-phed" aria-label="Photo of the bag" aria-haspopup="menu" aria-expanded="false" title="Photo">'+SXI.camera+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="be-phmenu" role="menu" hidden><button type="button" role="menuitem" id="be-cam">'+SXI.camera+'Take a photo</button><button type="button" role="menuitem" id="be-pick">'+SXI.image+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="bf5-rm" hidden>'+SXI.trash+'Remove the photo</button></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
-   '<div class="bf3-lab"><h2 class="bf3-k'+(isNew&&B.cal?' bf3-door':'')+'" id="vd-title">'+(isNew?(B.cal?'<span class="bf3-dn">'+advBoxSVG+'Door '+B.cal.d+'</span>'+(bbReady(()=>calById)&&calById(B.cal.id)?'<span class="bf3-dc">'+esc(calName(calById(B.cal.id)))+'</span>':'')+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
+   '<div class="bf3-lab"><h2 class="bf3-k'+(isNew?B.cal?' bf3-door':'':' vh')+'" id="vd-title">'+(isNew?(B.cal?'<span class="bf3-dn">'+advBoxSVG+'Door '+B.cal.d+'</span>'+(bbReady(()=>calById)&&calById(B.cal.id)?'<span class="bf3-dc">'+esc(calName(calById(B.cal.id)))+'</span>':'')+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit '+esc(beanTitle(B)))+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-     '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="Drinking now or finished"></div></div>'+
+     '<div class="beanrate ec-rate" id="be-rate"></div></div>'+
    '<div class="bf3-sheet">'+
-     // Your rating alone at the top, as the coffee page's honours card: the score large over its beans.
-     '<div class="bf5-hon bf6-rate"><div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
-     // Then where it's from and how it's roasted, side by side.
-     '<div class="bf6-pair">'+
-       '<div class="field bf4-t t-orig bf5-orig bf6-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
-         '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+plus('be-addo','Add another origin')+'</div>'+
-       '<div class="bf5-hon bf6-roast"><div class="bf5-hs field"><small>Roast</small><b class="bf5-big" id="bf3-roastv" aria-hidden="true"></b><div class="seg bf4-roast" id="be-roast" aria-label="Roast"></div></div></div>'+
+     '<div class="seg ec-shelf" id="be-shelf" role="group" aria-label="Drinking now or finished"></div>'+
+     '<h3 class="bd-sh">The coffee</h3><div class="ec-g">'+
+       '<div class="field ec-w ec-o" id="bf4-orig"><span class="ec-sc" id="bf4-osc" aria-hidden="true"></span><span class="ec-fl" id="bf4-ofl" aria-hidden="true"></span>'+
+         '<div class="ec-wt"><small id="be-olbl">Origin</small><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+plus('be-addo','Add another origin')+'</div>'+
+       '<div class="field ec-t">'+ic(SXI.flask)+'<small><label for="be-process">Process</label></small><span class="ec-v"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></span></div>'+
+       '<div class="field ec-t"><div class="seg ec-roast" id="be-roast" role="group" aria-label="Roast"></div><small>Roast</small><b id="bf3-roastv" aria-hidden="true"></b></div>'+
+       '<div class="field ec-w">'+ic(SXI.sprout)+'<div class="ec-wt"><small id="be-vlbl">Variety</small><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div></div>'+plus('be-addv','Add another variety')+'</div>'+
      '</div>'+
-     // Its process and varieties as pills.
-     '<div class="bf5-chips bf6-chips"><span class="bf5-chip"><i class="bf4-i">'+tk('drop')+'</i><label class="vh" for="be-process">Process</label><select id="be-process" data-ph="Process">'+opt(processOptions(),'Not sure')+'</select></span>'+
-       '<span class="vh" id="be-vlbl">Variety</span><div class="bvars bf5-vars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>'+
-     // Its dates and the bag, as the recipe page's ring tiles: the mark in a ring that fills, the value, its name.
-     '<div class="rps-grid bf5-rps">'+
-       ['rd','td'].map((k,i)=>'<div class="rps field bf5-rt"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-'+k+'g" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk(i?'tried':'cal')+'</i></span>'+
-         '<b id="bf5-'+k+'v"></b><small><label for="'+(i?'be-tried':'be-rdate')+'">'+(i?'Tried':'Roasted')+'</label></small><input type="date" id="'+(i?'be-tried':'be-rdate')+'" class="dateinp" value="'+(i?B.tried:B.roastDate)+'" max="'+todayISO()+'"></div>').join('')+
-       '<div class="rps field bf5-rt bf5-bag"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-bgg" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk('bag')+'</i></span>'+
-         '<b class="bf4-unit"><input id="be-bag" type="text" class="num" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
+     '<h3 class="bd-sh">The bag</h3><div class="rps-grid bf5-rps">'+date('be-rdate','rd','Roasted',SXI.calendar,B.roastDate)+date('be-tried','td','Tried',SXI.cup,B.tried)+
+       '<div class="rps field bf5-rt bf5-bag">'+ring('bf5-bgg',SXI.bag)+'<b class="bf4-unit"><input id="be-bag" type="text" class="num" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
      '</div>'+
-     '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
+     '<h3 class="bd-sh"><label for="tn-q">Tasting notes</label><span class="hint" id="tn-n"></span></h3><div class="bf3-card field tn"><div id="be-fl"></div></div>'+
      // Notes written before the diary went: still yours to change or clear, never asked for.
-     (B.notes?'<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><textarea id="be-notes" rows="3" maxlength="600">'+esc(B.notes)+'</textarea></div>':'')+
+     (B.notes?'<h3 class="bd-sh"><label for="be-notes">Your notes</label></h3><div class="bf3-card field"><textarea id="be-notes" rows="3" maxlength="600">'+esc(B.notes)+'</textarea></div>':'')+
      '<div class="actions ib-row bf5-acts">'+pbtn(isNew?'plus':'ok','id="be-save"',isNew?'Add to Beans':'Save changes','main')+'</div>'+
    '</div></div>';
   // The roastery's mark beside its name (a shop until one is typed).
-  const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
+  const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(SHOP)+'</span>'};romk();
   $('be-roaster').addEventListener('input',romk);$('be-roaster').addEventListener('change',romk);
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
   // The ring tiles: a date's ring fills with the weeks since it (eight to the full ring), the bag's with its grams.
-  const ring=(id,p)=>{const g=$(id);if(g)g.setAttribute('stroke-dasharray',Math.max(0,Math.min(100,Math.round(p)))+' 100')};
+  const fill=(id,p)=>{const g=$(id);if(g)g.setAttribute('stroke-dasharray',Math.max(0,Math.min(100,Math.round(p)))+' 100')};
   const dtile=(inp,k)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00'),el=$('bf5-'+k+'v');el.textContent=d?d.getDate()+' '+d.toLocaleDateString(undefined,{month:'short'}):'Add';el.classList.toggle('none',!d);
-    ring('bf5-'+k+'g',d?Math.max(6,(Date.now()-d)/864e5/56*100):0)};
+    fill('bf5-'+k+'g',d?Math.max(6,(Date.now()-d)/864e5/56*100):0)};
   [['be-rdate','rd'],['be-tried','td']].forEach(([i,k])=>{dtile(i,k);['change','input'].forEach(e=>$(i).addEventListener(e,()=>dtile(i,k)))});
   // The bag's grams sit snug against their g; its ring fills to a kilo.
-  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch';ring('bf5-bgg',(+x.value||0)/10)};gw();$('be-bag').addEventListener('input',gw);
+  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch';fill('bf5-bgg',(+x.value||0)/10)};gw();$('be-bag').addEventListener('input',gw);
   // A tap anywhere on the Bag tile goes to its field, as on Roasted and Tried beside it (#365).
   $('be-bag').closest('.bf5-bag').addEventListener('click',e=>{if(e.target.id!=='be-bag')$('be-bag').focus()});
   $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
@@ -2566,7 +2532,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     b.innerHTML=OL.map((o,i)=>'<i style="flex:'+(t?v[i]||0:1)+' 1 0;--c:'+(o?regCol(o):'var(--muted)')+'"></i>').join('');
     $('be-origins').querySelectorAll('.bl-row').forEach((r,i)=>{const o=r.querySelector('select').value;r.style.setProperty('--rc',o?regCol(o):'var(--muted)');r.querySelector('.bl-fl').innerHTML=o?flagOf(o):SXI.globe;
       const n=+PL[i]||0;r.querySelector('.bl-v').textContent=n?n+'%':'–';r.querySelector('[data-pm="-1"]').disabled=n<=0;r.querySelector('[data-pm="1"]').disabled=n>=100})};
-  const drawOrigins=()=>{const many=OL.length>1;
+  const drawOrigins=()=>{const many=OL.length>1;$('bf4-orig').classList.toggle('many',many);
     $('be-origins').innerHTML=(many?'<div class="bl-bar" id="be-oblbar" aria-hidden="true"></div>':'')+OL.map((o,i)=>many
       ?'<div class="bvar bl-row"><span class="bl-fl" aria-hidden="true"></span><span class="bl-sel"><select data-oi="'+i+'" aria-label="Origin '+(i+1)+'">'+oOpts+'</select></span>'+
         '<span class="bl-st" role="group" aria-label="Share of origin '+(i+1)+'"><button type="button" data-pm="-1" data-pi="'+i+'" aria-label="Less">'+SHI+'</button><input type="hidden" data-op="'+i+'" value="'+esc(PL[i]||'')+'"><b class="bl-v" aria-live="polite"></b><button type="button" data-pm="1" data-pi="'+i+'" aria-label="More">'+SHP+'</button></span>'+
@@ -2575,14 +2541,14 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
       (many?'<div class="bl-foot"><button type="button" class="bl-even" data-even="1">Split evenly</button><small>Shares are optional</small></div>':'');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'A blend of '+OL.length:'Origin';$('be-addo').hidden=OL.length>=4;pctNote();blendBar()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
-  const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon,.bf6-chips) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
-    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
+  const mirror=()=>document.querySelectorAll('#vd .ec-g select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.ec-v')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
+    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():'Not sure';if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
   // Whenever the tiles change (an origin or variety added, removed, or a picker wrapped), their text follows.
-  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf3'),{childList:true,subtree:true})}
+  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .ec-g'))mirror()})}).observe(document.querySelector('#vd .bf3'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');if(bd.dataset.bo!==o){bd.dataset.bo=o;bnRedraw(bd,true)}}
-      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):'<i class="bf4-i">'+tk('pin')+'</i>'}}};
+      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?BF_GROUND+bpScene(o,'ec-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):ic(SXI.globe)}}};
   drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror();readOrigins();blendBar()})));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();pickAdd($('be-origins'),()=>{readOrigins();OL.pop();PL.pop();if(!OL.length){OL=[''];PL=['']}},()=>{drawOrigins();band();mirror()})};
   $('be-origins').onclick=e=>{
@@ -2601,7 +2567,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The pickers list each variety once; a regional Geisha (geisha:panama) shows as Geisha and keeps its region when saved.
   const vOpts=opt(varietyOptions(),'Not sure'),ORIG=beanVars(B),base=v=>String(v||'').split(':')[0];let VL=[...ORIG];if(!VL.length)VL=[''];
   const readVars=()=>{VL=[...$('be-vars').querySelectorAll('select')].map(x=>x.value&&(ORIG.find(o=>base(o)===x.value)||x.value))};
-  const drawVars=()=>{const many=VL.length>1;$('be-vars').innerHTML=VL.map((v,i)=>'<div class="bvar"><select data-vi="'+i+'" aria-label="'+(many?'Variety '+(i+1):'Variety')+'">'+vOpts+'</select>'+(many?'<button type="button" class="bvar-x" data-vx="'+i+'" aria-label="Remove variety '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
+  const drawVars=()=>{const many=VL.length>1;$('be-vars').closest('.ec-w').classList.toggle('many',many);$('be-vars').innerHTML=VL.map((v,i)=>'<div class="bvar"><select data-vi="'+i+'" aria-label="'+(many?'Variety '+(i+1):'Variety')+'">'+vOpts+'</select>'+(many?'<button type="button" class="bvar-x" data-vx="'+i+'" aria-label="Remove variety '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-vars').querySelectorAll('select').forEach((x,i)=>x.value=base(VL[i]));$('be-vlbl').textContent=many?'Varieties':'Variety';$('be-addv').hidden=VL.length>=4};
   drawVars();mirror();['change','click'].forEach(k=>$('be-vars').addEventListener(k,()=>setTimeout(mirror)));
   // + opens the list straight away; the row appears (with a small pop) only once something is picked, and nothing is
@@ -2615,7 +2581,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();
   beanRateInput('be-rate',()=>rating,v=>rating=v);
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
-  const shelfSeg=()=>seg('be-shelf',[['1','Drinking now'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
+  const shelfSeg=()=>seg('be-shelf',[['1',SXI.cup+'<span>Drinking now</span>'],['0',SXI.check+'<span>Finished</span>']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
   const showPhoto=u=>{const p=$('be-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the coffee';i.src=u;p.prepend(i)}
     let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo" title="Remove the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
   if(pre&&pre.photo){photo=pre.photo;photoChanged=true;showPhoto(photo);
@@ -2680,54 +2646,48 @@ addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logn
   localStorage.setItem('bb-logname','1')}catch(e){}},3000));
 
 /* ---------- Your favourites of the year: a top 5 and honourable mentions ---------- */
-// Five places across the top: pick a place, then the coffee for it (a coffee already placed swaps places). The second
-// tab marks honourable mentions: tap coffees to add or remove them. start: a place (0 to 4) or 'hm'.
+// The five places and up to three honourable mentions, all on one podium: tap a place, then the coffee that takes it. The
+// line under the podium says which place is being filled (it stays in view while the list scrolls), and each pick moves on
+// to the next open one.
 function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)));
   // (A coffee you've since removed keeps its place here too, from the copy the podium shows, until you clear it.)
-  const T=TOP3[y]||{ids:[],hm:[]},gone=id=>!!id&&!beanById(id)&&(T.snap||[]).some(s=>s.id===id),has=id=>gone(id)||pool.some(b=>b.id===id);let slots=[0,1,2,3,4].map(i=>has(T.ids[i])?T.ids[i]:''),hm=(T.hm||[]).filter(has);
-  let mode=start==='hm'?'hm':'places',act=typeof start==='number'&&start>=0&&start<5?start:0;
-  const nextOpen=from=>{for(let k=1;k<=5;k++){const j=(from+k)%5;if(!slots[j])return j}return from};
-  const draw=()=>{seg('t3-mode',[['places',SXI.podium+'<span>Places</span>'],['hm',SXI.star+'<span>Mentions</span>']],()=>mode,v=>{mode=v;draw()});
-    $('t3-slots').hidden=mode!=='places';
-    $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&t5v(T,slots[i]).v;return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
-      '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(t3name(T,b.id)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">'+XI+'</button>':'')+'</div>'}).join('');
-    // The coffees: built once for each mode, then only the rows a pick changes are updated (each pick used to build all
-    // of them again, photos and all: a tenth of a second on a phone with a big gallery).
-    const optState=b=>{const r=slots.indexOf(b.id)+1,m=hm.includes(b.id),on=mode==='places'?!!r:m;
-      return{r,m,on,col:mode==='places'?(MEDAL[r]||'var(--line)'):(m?'var(--honey)':'var(--line)'),sub:esc([b.roaster,mode==='places'&&m?'Honourable mention':''].filter(Boolean).join(' · ')),end:mode==='places'?(r?String(r):''):(m?HM_SVG:'')}};
-    const listKey=mode+'|'+(mode==='hm'?slots.join(','):'');
-    if($('t3-list')._k!==listKey){$('t3-list')._k=listKey;
-      const L=$('t3-list'),opts=(mode==='hm'?[...hm.filter(gone).map(id=>t5v(T,id).v),...pool.filter(b=>!slots.includes(b.id))]:pool),row=(b,cv)=>{const o=optState(b);
-        return '<button type="button" class="t3opt'+(cv?' cv':'')+(o.on?' lit':'')+'" data-t3="'+b.id+'" aria-pressed="'+o.on+'" style="--m:'+o.col+'">'+beanPic(b,'xs')+
-        '<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+o.sub+'</small>'+beanRow(b.rating,'sm')+'</span><span class="t3o-r">'+o.end+'</span></button>'};
-      // The first screen of rows (four: the five places above leave room for about that many) comes with the tap; the rest (out of sight below) just after the sheet is drawn, so a
-      // year of 80 coffees doesn't hold the sheet back. Their photos come in as the list is scrolled to them.
-      L.innerHTML=opts.slice(0,4).map(b=>row(b)).join('');L.querySelectorAll('[data-bimg]').forEach(loadImg);
-      // The rest in quiet moments, six at a time (ten made a frame long enough to feel on a phone), once the sheet has slid in (added in one go, they held up its slide).
-      let at=4;const more=()=>{if(!L.isConnected||L._k!==listKey||at>=opts.length)return;const n=L.children.length;
-        L.insertAdjacentHTML('beforeend',opts.slice(at,at+6).map(b=>row(b,1)).join(''));at+=6;
-        [...L.children].slice(n).forEach(el=>{const im=el.querySelector('[data-bimg]');if(im){if(BIO)BIO.observe(im);else loadImg(im)}});
-        if(at<opts.length)watch()};
-      // (Now as the list's end comes near: opening the sheet to change one place no longer builds every coffee of the year.)
-      const watch=()=>{const last=L.lastElementChild;if(!last)return;if(!window.IntersectionObserver){(window.requestIdleCallback||setTimeout)(more,{timeout:300});return}
-        const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();more()}},{root:$('vd'),rootMargin:'0px 0px 400px 0px'});io.observe(last)};
-      if(opts.length>4)watch()}
-    else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const o=optState(t5v(T,el.dataset.t3).v),on=String(o.on);
-      if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
-      const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
-    $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:'+bbMix('color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))')+'">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
-      :'Tap the coffees that nearly made it. Up to three'+(hm.length?': '+Math.min(hm.length,HM_MAX)+' of 3 chosen'+(hm.length>HM_MAX?'. Remove '+(hm.length-HM_MAX)+' to keep it to three.':'.'):'.');
-    hydrateImgs($('t3-slots'))};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
-    '<div class="seg scrollrow ntab" id="t3-mode" role="group" aria-label="Places or honourable mentions"></div><div class="t3slots five" id="t3-slots"></div><p class="vd-sub" id="t3-msg"></p></div>'+
-    '<div class="vd-body"><div class="t3list" id="t3-list"></div><div class="actions"><button class="btn" id="t3-save"><i class="bbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Save my favourites</span></button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
-  $('t3-slots').onclick=e=>{const x=e.target.closest('[data-unset]');if(x){slots[+x.dataset.unset]='';act=+x.dataset.unset;draw();return}const s=e.target.closest('[data-sl]');if(s){act=+s.dataset.sl;draw()}};
-  $('t3-list').onclick=e=>{const o=e.target.closest('[data-t3]');if(!o)return;const id=o.dataset.t3;
-    if(mode==='hm'){const k=hm.indexOf(id);if(k>=0)hm.splice(k,1);else if(slots.includes(id)){toast('It already has a place in your top 5');return}else if(hm.length>=HM_MAX){toast('Up to three honourable mentions: remove one to add another');return}else hm.push(id);draw();return}
-    const at=slots.indexOf(id);if(at===act)slots[act]='';else{if(at>=0)slots[at]=slots[act];slots[act]=id;hm=hm.filter(x=>x!==id);act=nextOpen(act)}draw()};
-  $('t3-clear').onclick=()=>{slots=['','','','',''];hm=[];act=0;draw()};
-  $('t3-save').onclick=()=>{const any=slots.some(Boolean)||hm.length;
-    if(any)TOP3[y]={ids:slots.slice(),hm:hm.slice(),snap:[...slots.filter(Boolean),...hm].map(id=>{const b=t5v(T,id).v;return{id,name:t3name(T,id),roaster:b.roaster,origin:b.origin,rating:b.rating}}),at:Date.now()};else delete TOP3[y];
+  const T=TOP3[y]||{ids:[],hm:[]},has=id=>pool.some(b=>b.id===id)||!!id&&!beanById(id)&&(T.snap||[]).some(s=>s.id===id);
+  const slots=[...[0,1,2,3,4].map(i=>has(T.ids[i])?T.ids[i]:''),...[0,1,2].map(i=>has((T.hm||[])[i])?T.hm[i]:'')];
+  const open=(a,b)=>{for(let j=a;j<b;j++)if(!slots[j])return j;return -1},first=()=>open(0,5)>=0?open(0,5):open(5,8),
+    // After a pick: the next open place, then the mentions; -1 once every place is filled.
+    next=from=>{if(from>4)return open(5,8);const j=open(from,5);return j>=0?j:first()};
+  let act=start==='hm'?Math.max(5,open(5,8)):start>=0&&start<5?start:first();
+  const nameOf=i=>i<5?(i<3?MEDALN[i+1]:MEDALN[i+1]+' place'):'Honourable mention',col=i=>i<5?MEDAL[i+1]:'var(--accent)',who=i=>slots[i]&&t3name(T,slots[i]);
+  const slot=i=>{const b=slots[i]&&t5v(T,slots[i]).v;return '<button type="button" class="tf-s'+(i>4?' hm':' p'+(i+1))+(b?' full':'')+(i===act?' act':'')+'" data-sl="'+i+'" aria-pressed="'+(i===act)+'" aria-label="'+esc(nameOf(i)+': '+(b?who(i):'open'))+'" style="--m:'+col(i)+'">'+
+    (i===0?'<span class="tf-cr" aria-hidden="true">'+CROWN+'</span>':'')+'<span class="tf-p" aria-hidden="true">'+(b?beanPic(b,'xs'):'<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>')+'</span>'+(i<5?'<span class="tf-st" aria-hidden="true">'+(i+1)+'</span>':'')+'</button>'};
+  const badge=i=>i<0?'<i class="tf-b ok" aria-hidden="true">'+SXI.check+'</i>':'<i class="tf-b" style="--m:'+col(i)+'" aria-hidden="true">'+(i<5?i+1:HM_SVG)+'</i>';
+  const draw=()=>{$('t3-slots').innerHTML='<div class="tf-pod">'+[0,1,2,3,4].map(slot).join('')+'</div><div class="tf-hm"><span>Mentions</span>'+slots.slice(5).map((_,j)=>slot(j+5)).join('')+'</div>';
+    $('t3-msg').innerHTML=badge(act)+'<span class="tf-t"><small>'+(act<0?'All set':nameOf(act))+'</small><b>'+(act<0?'Tap a place to change it':slots[act]?esc(who(act)):'Tap a coffee below')+'</b></span>'+
+      (act>=0&&slots[act]?'<button type="button" class="tf-x" id="t3-unset" aria-label="Clear '+esc(nameOf(act))+'">'+XI+'</button>':'');
+    // (Only the rows a pick changes are touched: building them all again took a tenth of a second with a big gallery.)
+    $('t3-list').querySelectorAll('[data-t3]').forEach(mark);hydrateImgs($('t3-slots'))};
+  const mark=el=>{const i=slots.indexOf(el.dataset.t3),on=String(i>=0);if(el.dataset.at===String(i))return;el.dataset.at=i;el.setAttribute('aria-pressed',on);el.lastElementChild.innerHTML=i>=0?badge(i):''};
+  $('vd-in').innerHTML='<div class="vd-head hd1" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2></div>'+
+    '<div class="vd-body tf"><div class="tf-stage" id="t3-slots" role="group" aria-label="Places"></div><div class="tf-now" id="t3-msg" role="status"></div><div class="tf-l" id="t3-list"></div>'+
+    '<div class="actions ib-row sheet-acts tf-acts"><button type="button" class="pbtn main" id="t3-save"><i class="bbi" aria-hidden="true">'+SXI.crown+'</i><span>Save my favourites</span></button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
+  // The coffees, those with a place first. The first screen of rows comes with the tap; the rest as the list's end comes
+  // near, six at a time (ten made a frame long enough to feel on a phone), so a year of 80 coffees doesn't hold the sheet back.
+  const L=$('t3-list'),opts=[...slots.map(id=>pool.find(b=>b.id===id)).filter(Boolean),...pool.filter(b=>!slots.includes(b.id))],row=(b,cv)=>'<button type="button" class="tf-r'+(cv?' cv':'')+'" data-t3="'+b.id+'" aria-pressed="false">'+beanPic(b,'xs')+
+    '<span class="tf-t"><b>'+esc(beanTitle(b))+'</b><small>'+esc(b.roaster||'')+'</small>'+beanRow(b.rating,'sm')+'</span><span class="tf-e"></span></button>';
+  let at=0;const add=n=>{const from=L.children.length;L.insertAdjacentHTML('beforeend',opts.slice(at,at+n).map(b=>row(b,from)).join(''));at+=n;
+    [...L.children].slice(from).forEach(el=>{mark(el);const im=el.querySelector('[data-bimg]');if(im){if(from&&BIO)BIO.observe(im);else loadImg(im)}});if(at<opts.length)watch()};
+  const watch=()=>{const more=()=>{if(L.isConnected)add(6)};if(!window.IntersectionObserver){(window.requestIdleCallback||setTimeout)(more,{timeout:300});return}
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();more()}},{root:d,rootMargin:'0px 0px 400px 0px'});io.observe(L.lastElementChild)};
+  add(6);
+  $('t3-slots').onclick=e=>{const s=e.target.closest('[data-sl]');if(s){act=+s.dataset.sl;draw()}};
+  $('t3-msg').onclick=e=>{if(e.target.closest('#t3-unset')){slots[act]='';draw()}};
+  // Tap a coffee: it takes the place (one that already had a place swaps with it); tap the one that holds the place to clear it.
+  L.onclick=e=>{const o=e.target.closest('[data-t3]');if(!o)return;const id=o.dataset.t3,had=slots.indexOf(id);
+    if(act<0){if(had<0){toast('Tap a place first, then the coffee');return}act=had}
+    else if(had===act)slots[act]='';else{if(had>=0)slots[had]=slots[act];slots[act]=id;act=next(act);tapBuzz()}draw()};
+  $('t3-clear').onclick=()=>{slots.fill('');act=0;draw()};
+  $('t3-save').onclick=()=>{const any=slots.some(Boolean);
+    if(any)TOP3[y]={ids:slots.slice(0,5),hm:slots.slice(5).filter(Boolean),snap:slots.filter(Boolean).map(id=>{const b=t5v(T,id).v;return{id,name:t3name(T,id),roaster:b.roaster,origin:b.origin,rating:b.rating}}),at:Date.now()};else delete TOP3[y];
     saveTop3();d.close();BPOD=y;BVIEW='top3';checkTrophies();renderBeans();toast(any?'Favourites of '+y+' saved':'Favourites of '+y+' cleared')};
   draw();showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 // The app may have opened on the Beans page before this part loaded.

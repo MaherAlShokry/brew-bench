@@ -17,6 +17,7 @@ for(const [tz,at,today,yest] of cases){
   await p.reload();await p.waitForFunction(()=>typeof openBean==='function'&&window.BEANS_OK);
   // A coffee without a roast date: its page asks "When was it roasted?"
   await p.evaluate(()=>{showTab('beans');openBean(BEANS[0].id)});await p.waitForSelector('#bd-rd',{state:'attached'});await p.waitForTimeout(600);
+  await p.waitForFunction(()=>!document.querySelector('.dlg-pre,.dlg-mv'));// (a page still sliding in takes no taps)
   await p.locator('.datew:has(#bd-rd)').click();await p.waitForSelector('.calq .chip',{state:'visible'});await p.waitForTimeout(300);
   const r=await p.evaluate(()=>[...document.querySelectorAll('.calq .chip[data-d]')].map(x=>[x.textContent,x.dataset.d]));
   const y=(r.find(x=>x[0]==='Yesterday')||[])[1];

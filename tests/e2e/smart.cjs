@@ -16,9 +16,9 @@ await p.evaluate(()=>{const now=Date.now(),B=[{id:'sma1234x',name:'Gesha Village
   localStorage.setItem('bb-log',JSON.stringify(L));localStorage.setItem('bb-mygrinders',JSON.stringify(['zp6']));localStorage.setItem('bb-dialnext','{}')});
 await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(600);
 // 1. Your best brew when the last was worse.
-const st=await p.evaluate(()=>{S.brewer='v60';const y=smartStart('sma1234x','v60');useBean(BEANS[0]);renderDBean();return{src:y&&y.src,set:S.setting,temp:S.temp,line:($('d-bean').querySelector('.dbean-from')||{}).textContent||''}});
+const st=await p.evaluate(()=>{S.brewer='v60';const y=smartStart('sma1234x','v60');useBean(BEANS[0]);renderDBean();return{src:y&&y.src,set:S.setting,temp:S.temp,line:$('dial').innerText}});
 ok('a coffee starts from your best brew of it when the last was worse',st.src==='best'&&st.set===50&&st.temp===92,st);
-ok('…and the Brew page says so',/From your 5★ brew/.test(st.line)&&/92°C/.test(st.line),st.line);
+ok('…and the Brew page doesn’t talk about what you did before (owner, Jan 1)',!/from your|last time|changed from/i.test(st.line),st.line);
 // 2. One change at a time, and why.
 const tn=await p.evaluate(()=>{const a=tasteNext({taste:'sour',g:'zp6',v:56,t:93,ra:16,st:0,prev:null});
   const b2=tasteNext({taste:'sour',g:'zp6',v:a.set,t:93,ra:16,st:0,prev:Object.assign({taste:'sour'},a)});

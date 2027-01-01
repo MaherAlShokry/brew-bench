@@ -69,12 +69,12 @@ const bs3=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
   row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));row.scrollLeft=14;await w(50);
   bbBackStart('right');bbBack();await w(700);return curSec().id});
 ok('Back swipe over a strip that moved only a few pixels goes back',bs3!=='variety',bs3);
-// A coffee opened from its roastery: the banner button sits in the top row, nothing overlaps; back from the roastery shows no stale back label
+// A coffee opened from its roastery: no banner button (it changed nothing there), nothing overlaps; back from the roastery shows no stale back label
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
 await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.click('#vd-in [data-bean]');await p.waitForTimeout(900);
 const hd=await p.evaluate(()=>{const h=document.querySelector('#vd-in>.vd-head'),R=e=>e.getBoundingClientRect(),bk=h.querySelector(':scope>.vd-back'),ts=[...h.querySelectorAll('.vd-tool,.vd-close')];
-  const over=ts.some(t=>R(t).left<R(bk).right-1&&R(t).right>R(bk).left+1);return{tool:!!h.querySelector('.vd-tools>.bn-tool'),band:getComputedStyle(document.querySelector('#vd-in .bn-band .bn-btn')).display,over,tops:[...new Set(ts.map(t=>Math.round(R(t).top)))]}});
-ok('Coffee from its roastery: the banner button is in the top row with the others, the back button clear of them',hd.tool&&hd.band==='none'&&!hd.over&&hd.tops.length===1,hd);
+  const over=ts.some(t=>R(t).left<R(bk).right-1&&R(t).right>R(bk).left+1);return{bn:!!document.querySelector('#vd .bn-tool,#vd .bn-btn'),over,tops:[...new Set(ts.map(t=>Math.round(R(t).top)))]}});
+ok('Coffee from its roastery: no banner button, the top buttons on one line, the back button clear of them',!hd.bn&&!hd.over&&hd.tops.length===1,hd);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
 await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.evaluate(()=>bbBack());await p.waitForFunction(()=>$('vd').open&&$('vd').dataset.bean,null,{timeout:4000}).catch(()=>{});await p.waitForTimeout(300);
 const rb=await p.evaluate(()=>({bean:$('vd').dataset.bean,back:!!document.querySelector('#vd-in>.vd-head>.vd-back')}));

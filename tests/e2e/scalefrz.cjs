@@ -7,10 +7,11 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 const i=await p.evaluate(()=>RECIPES.findIndex(r=>r.water&&r.dose));
 await p.evaluate(i=>openRecipe(i),i);await p.waitForTimeout(500);
-const r0=await p.evaluate(i=>({d:RECIPES[i].dose,w:RECIPES[i].water,dd:$('rs-d').textContent,ww:$('rs-w').textContent}),i);
+await p.evaluate(()=>{window.qWater=()=>[...document.querySelectorAll('#rs-body .rps')].find(e=>/water/i.test(e.querySelector('small').textContent)).querySelector('b').textContent});
+const r0=await p.evaluate(i=>({d:RECIPES[i].dose,w:RECIPES[i].water,dd:$('rs-d').textContent,ww:qWater()}),i);
 ok('the scaler starts at the recipe',parseFloat(r0.dd)===r0.d&&parseFloat(r0.ww)===r0.w,r0);
 await p.evaluate(()=>{for(let k=0;k<3;k++)document.querySelector('[data-rsd="1"]').click()});await p.waitForTimeout(200);
-const r1=await p.evaluate(()=>({dd:parseFloat($('rs-d').textContent),ww:parseFloat($('rs-w').textContent)}));
+const r1=await p.evaluate(()=>({dd:parseFloat($('rs-d').textContent),ww:parseFloat(qWater())}));
 ok('more coffee, more water in the same ratio',r1.dd>r0.d&&Math.abs(r1.ww/r1.dd-r0.w/r0.d)<0.6,r1);
 await p.evaluate(()=>$('rs-ice').click());await p.waitForTimeout(200);
 ok('the iced version puts ice in the server',await p.evaluate(()=>/ice/i.test($('rs-body').textContent)&&$('rs-ice').getAttribute('aria-pressed')==='true'));

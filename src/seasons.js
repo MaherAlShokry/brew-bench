@@ -77,7 +77,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bd-cap,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#lsheet .lf-band,#vd .ab-best1,#vd .ab-band:not(.ph),#beans .t5-stage,#vd .ab-t5 .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bd-cap,#vd .ec>.bf3-lab,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#lsheet .lf-band,#vd .ab-best1,#vd .ab-band:not(.ph),#beans .t5-stage,#vd .ab-t5 .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 // Given a part of the page (what was just drawn), only that part is looked through: the whole app, with its long list
 // of card kinds, cost a phone a few hundred ms, and it ran after every change anywhere (each frame something was drawn).
 function seasonDeck(root){const k=ssnKey(),sel=k?SSN_DECK:'.ssn-deck',r=root&&root.nodeType===1?root:null;

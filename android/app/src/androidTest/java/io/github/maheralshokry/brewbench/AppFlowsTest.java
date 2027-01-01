@@ -68,6 +68,21 @@ public class AppFlowsTest {
     /** Marks where the test is in the log, so a crash (which ends the test without a message) shows which step it was. */
     private static void step(String s) { Log.i(TAG, "step: " + s); }
 
+    private static void sh(String cmd) {
+        try (java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(cmd))) { while (in.read() >= 0) { } } catch (Exception e) { Log.w(TAG, cmd + ": " + e); }
+    }
+
+    /** A finger on the middle of an element (the keyboard only comes for a real tap). */
+    private void tap(String sel) throws Exception {
+        js("(document.querySelector('" + sel + "').scrollIntoView({block:'center'}),1)");
+        Thread.sleep(300);
+        String[] at = js("(function(){var r=document.querySelector('" + sel + "').getBoundingClientRect();return (r.left+r.width/2)/innerWidth+' '+(r.top+r.height/2)/innerHeight})()").split(" ");
+        final int[] w = new int[4];
+        act.runOnUiThread(() -> { android.view.View v = act.getBridge().getWebView(); int[] p = new int[2]; v.getLocationOnScreen(p); w[0] = p[0]; w[1] = p[1]; w[2] = v.getWidth(); w[3] = v.getHeight(); });
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        sh("input tap " + Math.round(w[0] + Float.parseFloat(at[0]) * w[2]) + " " + Math.round(w[1] + Float.parseFloat(at[1]) * w[3]));
+    }
+
     private void back() { act.runOnUiThread(() -> act.getOnBackPressedDispatcher().onBackPressed()); }
 
     // The bench: a few coffees and 150 brews with ratings, flavours, notes and dial-in snapshots, put in before a reload.
@@ -177,7 +192,7 @@ public class AppFlowsTest {
             Thread.sleep(1200);
             final long[] rec0 = {System.currentTimeMillis()};
             Thread mrec = new Thread(() -> {
-                try { rec0[0] = System.currentTimeMillis(); InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 34 /sdcard/Download/moves-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+                try { rec0[0] = System.currentTimeMillis(); InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 48 /sdcard/Download/moves-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
             });
             mrec.start();
             Thread.sleep(1500);
@@ -200,14 +215,36 @@ public class AppFlowsTest {
                 {"tab explore again", "document.querySelector('.bottomnav [data-bn=\"explore\"]').click()"},
                 {"explore origins map", "document.querySelector('#explore [data-go=\"map\"]').click()"},
                 {"back", null},
+                // The keyboard over a short sheet and over a full page: each comes up when its field is tapped and goes with back.
+                {"a question with a number", "(window.__kb=[],window.__h0=innerHeight,window.__k0=window.bbKb,window.bbKb=function(s,m){__kb.push([s,m]);__k0(s,m)},askSheet({title:'How often have you bought it?',input:{value:2,unit:'times'}}))"},
+                {"keyboard up", "tap:#ask-v"},
+                {"keyboard away", "key:BACK"},
+                {"back", null},
+                {"log a brew for its keyboard", "openLogForm()"},
+                {"keyboard up in log a brew", "tap:#l-coffee"},
+                {"keyboard away in log a brew", "key:BACK"},
+                {"back", null},
             };
+            // (An emulator counts as having a real keyboard, so Android keeps its own away unless told.)
+            sh("settings put secure show_ime_with_hard_keyboard 1");
             for (String[] m : moves) {
                 Log.i(TAG, "move at " + (System.currentTimeMillis() - rec0[0]) + " ms: " + m[0]);
-                if (m[1] == null) back(); else js("(" + m[1] + ",1)");
+                if (m[1] == null) back();
+                else if (m[1].startsWith("key:")) sh("input keyevent KEYCODE_" + m[1].substring(4));
+                else if (m[1].startsWith("tap:")) tap(m[1].substring(4));
+                else js("(" + m[1] + ",1)");
                 Thread.sleep(1700);
+                if (m[0].startsWith("keyboard up")) {
+                    String st = js("JSON.stringify({calls:__kb,h0:__h0,h:innerHeight,on:document.activeElement.id,field:Math.round(document.activeElement.getBoundingClientRect().bottom)})");
+                    Log.i(TAG, m[0] + ": " + st);
+                    shot(m[0].replace(' ', '-'));
+                    // The field sits above the keyboard, and the page kept its full height.
+                    assertEquals(m[0] + ": the page isn't cut short " + st, "true", js("String(innerHeight===__h0)"));
+                    assertEquals(m[0] + ": the field is clear of the keyboard " + st, "true", js("(function(){var k=__kb[__kb.length-1];return String(!!k&&k[0]>.15&&document.activeElement.getBoundingClientRect().bottom<=innerHeight*(1-k[0]))})()"));
+                }
             }
             // The recording ends on its own; the strip recording further on can't start while it runs.
-            while (System.currentTimeMillis() - rec0[0] < 36000) Thread.sleep(500);
+            while (System.currentTimeMillis() - rec0[0] < 50000) Thread.sleep(500);
             js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
             Thread.sleep(800);
 

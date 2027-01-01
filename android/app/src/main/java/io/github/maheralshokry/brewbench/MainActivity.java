@@ -62,6 +62,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CuesPlugin.class);
         super.onCreate(savedInstanceState);
         preferHighRefresh();
+        keyboardOverPage();
         // The page's viewport tag sets the app's scale (zoomed out a little, so a phone shows more of each screen, as in
         // Chrome); the WebView reads that tag only with a wide viewport.
         if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().getSettings().setUseWideViewPort(true); getBridge().getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER); } // no stretch at the page's ends (it read as the page swelling)
@@ -123,6 +124,44 @@ public class MainActivity extends BridgeActivity {
                     else moveTaskToBack(true);
                 });
             }
+        });
+    }
+
+    // The keyboard comes up over the page, and the page moves with it (bbKb in app.js). Capacitor's own listener, which this replaces,
+    // cut the page to its small size as the keyboard set off, before it had arrived: an empty band under the page, and a sheet at the
+    // foot of the screen gone for a moment. Like Capacitor's, it keeps the page clear of the system bars on a WebView that
+    // doesn't (before 140) and tells the page their sizes.
+    private long imeMs = 0;
+    private int imeWas = 0;
+
+    private void keyboardOverPage() {
+        final int ime = androidx.core.view.WindowInsetsCompat.Type.ime(),
+            bars = androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout();
+        final android.view.View root = getWindow().getDecorView();
+        boolean own = false;
+        try { own = android.os.Build.VERSION.SDK_INT >= 26 && Integer.parseInt(WebView.getCurrentWebViewPackage().versionName.split("\\.")[0]) >= 140; } catch (Exception ignored) { }
+        final boolean pass = own;
+        // (With a callback for the keyboard's move, Android also tells how long it takes.)
+        androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback(root, new androidx.core.view.WindowInsetsAnimationCompat.Callback(androidx.core.view.WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            @Override
+            public void onPrepare(@androidx.annotation.NonNull androidx.core.view.WindowInsetsAnimationCompat a) { if ((a.getTypeMask() & ime) != 0) imeMs = a.getDurationMillis(); }
+
+            @androidx.annotation.NonNull
+            @Override
+            public androidx.core.view.WindowInsetsCompat onProgress(@androidx.annotation.NonNull androidx.core.view.WindowInsetsCompat in, @androidx.annotation.NonNull java.util.List<androidx.core.view.WindowInsetsAnimationCompat> l) { return in; }
+        });
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root, (v, in) -> {
+            androidx.core.graphics.Insets b = in.getInsets(bars), none = androidx.core.graphics.Insets.NONE, p = pass ? none : b, css = pass ? b : none;
+            v.setPadding(p.left, p.top, p.right, p.bottom);
+            int up = in.isVisible(ime) ? Math.max(0, in.getInsets(ime).bottom - p.bottom) : 0, h = v.getHeight() - p.top - p.bottom;
+            WebView web = getBridge() == null ? null : getBridge().getWebView();
+            if (web != null) {
+                float d = getResources().getDisplayMetrics().density;
+                web.evaluateJavascript(String.format(java.util.Locale.US, "(function(s){s.setProperty('--safe-area-inset-top','%dpx');s.setProperty('--safe-area-inset-right','%dpx');s.setProperty('--safe-area-inset-bottom','%dpx');s.setProperty('--safe-area-inset-left','%dpx')})(document.documentElement.style)",
+                    (int) (css.top / d), (int) (css.right / d), (int) (css.bottom / d), (int) (css.left / d)), null);
+                if (up != imeWas && h > 0) { imeWas = up; web.evaluateJavascript(String.format(java.util.Locale.US, "window.bbKb&&bbKb(%.5f,%d)", (float) up / h, Math.max(0, imeMs)), null); }
+            }
+            return new androidx.core.view.WindowInsetsCompat.Builder(in).setInsets(bars, css).setInsets(ime, none).setVisible(ime, false).build();
         });
     }
 

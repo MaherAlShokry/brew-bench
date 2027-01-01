@@ -41,6 +41,6 @@ ok('camera: the viewfinder fills the screen above the shutter bar (video as big 
 await p.screenshot({path:'qa-state-camera.png'});await close();await p.waitForTimeout(600);
 // 5. The Top 5 picker's rows past the first screen
 await p.evaluate(()=>openTop3(new Date().getFullYear()));await p.waitForTimeout(1500);
-const cv=await p.evaluate(()=>{const e=document.querySelector('#vd .t3list>.t3opt.cv');return e?getComputedStyle(e).contentVisibility:'no row'});
+const cv=await p.evaluate(()=>{const e=document.querySelector('#t3-list>.tf-r.cv');return e?getComputedStyle(e).contentVisibility:'no row'});
 ok('Top 5 picker: rows past the first screen skip drawing while off screen (content-visibility auto)',cv==='auto',cv);
 ok('no page errors',!errs.length,errs);await b.close()})();

@@ -10,7 +10,7 @@ const PAGES=[
  ['Coffee page','openBean(BEANS[0].id)',['#vd .bp-rings .rps','#vd .bd-tiles>.bf:not(.bf-reg)','#vd .bg2-st>span']],
  ['Explore','showTab("explore")',['#explore-in .xcard2']],
  ['Recipes','showTab("recipes")',['#recipes .colshelf button']],
- ['Recipe','openRecipe(0)',['#vd .rs-wr>.rs-t']],
+ ['Recipe','openRecipe(0)',['#vd .rps-grid>.rps']],
  ['Passport','showTab("beans");document.querySelectorAll("#bg-views button")[3].click()',['#beans .pp-rt']],
  ['Settings','showTab("settings")',['#settings .st-two>div','#settings .bfacts.top>.bf']],
  ['Gear','showTab("gear")',['#gear .gx-kt']],

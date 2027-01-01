@@ -18,7 +18,7 @@ await p.evaluate(()=>openBean('esm1x2345'));await p.waitForTimeout(1500);await p
 await p.evaluate(()=>{showTab('beans');BVIEW='top3';renderBeanViews()});await p.waitForTimeout(1500);await p.screenshot({path:'qa-top5del-podium.png'});
 const pod=await p.evaluate(()=>{const t=$('bv-top3').innerText;return {gold:/Esmeralda Geisha/.test(t),figures:(t.match(/(\d+)\s*\n?\s*Origins?/i)||[])[1]}});
 await p.evaluate(y=>openTop3(y),cy);await p.waitForTimeout(1500);await p.screenshot({path:'qa-top5del-sheet.png'});
-const sh=await p.evaluate(()=>{const t=$('vd').innerText.replace(/\n+/g,' | ');return {gold:(t.match(/Gold \| ([^|]+)/)||[])[1]}});
-ok('after removing the gold coffee, the podium and Change agree on who is gold',(pod.gold&&!/Open/.test(sh.gold))||(!pod.gold&&/Open/.test(sh.gold)),{podiumStillShowsIt:pod.gold,sheetGold:sh.gold});
+const sh=await p.evaluate(()=>{document.querySelector('#t3-slots [data-sl="0"]').click();const t=$('vd').innerText.replace(/\n+/g,' | ');return {gold:(t.match(/Gold \| ([^|]+)/)||[])[1]}});
+ok('after removing the gold coffee, the podium and Change agree on who is gold',(pod.gold&&!/Tap a coffee/.test(sh.gold))||(!pod.gold&&/Tap a coffee/.test(sh.gold)),{podiumStillShowsIt:pod.gold,sheetGold:sh.gold});
 ok('the podium\'s figures count the coffees it shows (4 shown: Panama, Colombia, Yemen, Ethiopia)',!pod.gold||pod.figures==='4',{origins:pod.figures});
 console.log(errs.length?'FAIL page errors: '+errs.join(' | '):'ok   no page errors');await b.close()})();

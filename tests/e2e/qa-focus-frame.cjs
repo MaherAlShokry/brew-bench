@@ -5,7 +5,7 @@
 // `.bf3-head .vd-tools>.bn-tool`, :5489 `.ro-full .vd-tool`: they all set box-shadow and have more specificity than
 // `:root:root #vd .vd-tool:focus-visible`). So the cherry ring sits straight on the brown/green band:
 // coffee page ✕/share/edit/compare 1.2–1.8:1, origin ✕ 1.0–1.1:1, roastery share/rename 1.1–1.2:1 (2.9:1 dark),
-// Add a coffee / Add an advent calendar "Change the banner" 1.0–1.4:1 (2.3:1 dark). Needs 3:1. Partly re-breaks #358.
+// Origin page (once Add a coffee) "Change the banner" 1.0–1.4:1 (2.3:1 dark). Needs 3:1. Partly re-breaks #358.
 // Measured on the focused picture: the ring's own pixels against the pixels just outside and just inside it.
 // Output (screenshots) goes to tests/e2e/out, wherever this is run from.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
@@ -33,7 +33,7 @@ const ring=async(p,sel,shot)=>{const okf=await p.evaluate(sel=>{const top=[...do
   for(const [fm,fo,fi] of S)for(let t=.4;t<=.601;t+=.02){const m=px(...fm(t)),o=px(...fo(t)),q=px(...fi(t));if(!m)continue;n++;if(Math.abs(m[0]-i.oc[0])+Math.abs(m[1]-i.oc[1])+Math.abs(m[2]-i.oc[2])<60)cs.push(Math.max(o?CR(m,o):1,q?CR(m,q):1))}
   cs.sort((x,y)=>x-y);return {shown:+(cs.length/n).toFixed(2),contrast:cs.length?+cs[Math.floor(cs.length*.1)].toFixed(2):0}};
 const CASES=[['coffee page ✕',"openBean(BEANS[0].id)",'#vd-x'],['coffee page share',"openBean(BEANS[0].id)",'#bd-share'],['origin page ✕',"openOrigin('kenya')",'.vd-close'],
-  ['roastery page share',"openRoaster('Archers')",'#ro-share'],['Add a coffee "Change the banner"',"openBeanEditor(null)",'.bn-tool']];
+  ['roastery page share',"openRoaster('Archers')",'#ro-share'],['origin page "Change the banner"',"openOrigin('kenya')",'.bn-btn']];
 for(const [theme,vibe,season] of [['light','roastery','auto'],['light','pure','auto'],['dark','roastery','auto']]){const {c,p}=await page(theme,vibe,season);
   for(const [name,open,sel] of CASES){await p.evaluate(s=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(0,eval)(s)},open);await p.waitForTimeout(1200);
     const r=await ring(p,sel,theme==='light'&&vibe==='roastery'?'focus-frame-'+sel.replace(/\W/g,'')+'.png':null);

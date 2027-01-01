@@ -468,7 +468,7 @@ final class BrewTimer {
         else if (!nx.isEmpty()) { nTag = "Last step"; nTxt = "Then it's done"; }
         if (nTag == null) bg.setViewVisibility(R.id.nf_nextrow, android.view.View.GONE);
         else {
-            bg.setInt(R.id.nf_next_disc, "setColorFilter", ShelfArt.blend(th.light ? 0xFFFFFFFF : 0xFF2A211B, tint, th.light ? .22f : .3f));
+            bg.setInt(R.id.nf_next_disc, "setColorFilter", ShelfArt.blend(th.light ? 0xFFFFFFFF : th.ground(), tint, th.light ? .22f : .3f));
             bg.setInt(R.id.nf_next_ic, "setColorFilter", lbl);
             android.graphics.Bitmap xb = NotifArt.block(ctx, cw,
                 new NotifArt.Line(nTag, 11.5f, 800, th.muted(), 1, 0), new NotifArt.Line(nTxt, 14, 600, ShelfArt.a(th.ink, .82f), 2, 1));

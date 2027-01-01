@@ -14,7 +14,7 @@ const toast=()=>p.evaluate(()=>$('toast').classList.contains('show')?$('toast').
 
 // #541 Start brewing, with no recipe picked: pick one, and the timer opens on it. Save as recipe sits with the dials.
 await p.evaluate(()=>{showTab('dial');S.bean=null;S.brewer='v60';S.rec=null;render()});await w(500);
-ok('Save as recipe is at the foot of the dials',await p.evaluate(()=>!!document.querySelector('.dtune .dsave')));
+ok('Save as a recipe is at the top of Tune it, beside Grind settings',await p.evaluate(()=>{const s=document.querySelector('#dial .dtop>[data-dact=save]');return !!s&&s.nextElementSibling.dataset.gearto==='set'&&document.querySelectorAll('#dial [data-dact=save]').length===1}));
 await p.locator('#dacts [data-dact=start]').scrollIntoViewIfNeeded();await p.locator('#dacts [data-dact=start]').tap();await p.waitForFunction(()=>$('selsheet').open);await w(500);
 await p.evaluate(()=>[...document.querySelectorAll('#selsheet .selopt')].find(x=>/Kasuya 4:6/.test(x.textContent)).click());
 await p.waitForFunction(()=>$('timer').open,null,{timeout:4000}).catch(()=>{});

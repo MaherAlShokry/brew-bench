@@ -321,7 +321,7 @@ final class WidgetArt {
     /** A dripper on a light disc: the brewer, at the end of the dock's button (as the coffee page's Brew it). */
     static void dripper(Canvas c, ShelfArt.Theme t, float cx, float cy, float r) {
         Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-        d.setColor(ShelfArt.blend(0xFFFFF8EE, t.acc, .2f));
+        d.setColor(ShelfArt.blend(t.tint(0xFFFFF8EE, 0), t.acc, .2f));
         c.drawCircle(cx, cy, r, d);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0xFF2A1C14);
@@ -383,7 +383,7 @@ final class WidgetArt {
         c.drawCircle(dcx, btn.centerY(), dr, bp);
         glyph(c, glyph, dcx, btn.centerY(), dr * .42f, t.deep());
         boolean art = !infoOn && btn.width() >= 200;
-        if (art) ShelfArt.latte(c, btn.right - 4 - dr, btn.centerY(), dr, 0xFF8A5A3B);
+        if (art) ShelfArt.latte(c, t, btn.right - 4 - dr, btn.centerY(), dr, 0xFF8A5A3B);
         float tx = btn.left + 2 * dr + 14, tw = btn.right - (art ? 2 * dr + 14 : 14) - tx;
         Paint bt = ShelfArt.text(t.deep(), 15, 800), bs = ShelfArt.text(ShelfArt.a(t.deep(), .6f), 11.5f, 600);
         Paint.FontMetrics bf = bt.getFontMetrics(), sf = bs.getFontMetrics();

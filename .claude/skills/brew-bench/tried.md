@@ -147,3 +147,19 @@ Signing out keeps the record of what was last synced (`bb-syncshadow`): forgetti
 Tests use `seed-clock.cjs` (15 December of last year, until November): the sample coffees are from October of "this year" (Jan 1).
 A button that changes its meaning by itself (Next becomes Start again when a brew ends) ignores taps for its first 0.8 s: a finger already
 on its way would otherwise throw the brew away (Jan 1).
+- **Cream written in by hand (Jan 1):** "Why is the cream color back. I think we removed it, it is back everywhere in the app." Fixed creams and
+  honeys (`#F3E8D2`, `#E0B15E`…) in the stylesheet, the share pictures and the Android widgets never followed the season. Use `--crm`, `--crm2`,
+  `--gold`, `--n0` to `--n2` (pictures: `bcTint`; widgets: `tint()` and `ground()`). `owners-jan1.cjs` looks for cream on 14 pages in winter and spring.
+- **The timer's sheet swaps its inks in dark (Jan 1):** in there `--crm` is the dark ink and `--esp` the light one, so a cream turned into `--crm`
+  came out dark on dark. Use `--t-crm` and `--t-esp` in `#timer`.
+- **A page redesigned by recolouring it (Jan 1):** Edit coffee was a stack of form rows with native pickers long after the rest had moved on ("It
+  looks way outdated than the rest of the app"). When one page gets a new look, walk the forms and pickers behind it as well.
+- **The keyboard cutting the page short (Jan 1):** Android's resize redrew the whole page twice per opening. The keyboard now slides over the page
+  and MainActivity tells the page how high it will stand (`bbKb`); the sheet or the field moves with it. Don't go back to `adjustResize` alone.
+- **Back leaving the page with something open on it (Jan 1):** an opened stack or group counts as a step: back closes it first. Anything new that
+  opens in place registers in `OPENED` (`backcloses.cjs`).
+- **Saying what was done before (Jan 1):** no "changed from", "was" or green lines on Tune it: "this is just a tuning page".
+- **A button that does nothing any more (Jan 1):** when a picture, page or feature goes, its button goes in the same change.
+`--accent-ink` is the accent as a text colour on a light ground, not ink for on top of the accent: there use `--esp`/`--esp2` (Jan 1).
+`!important` on `transform` in a rule stops every animation of that element from showing (Jan 1).
+Nine tests at once on this computer's four cores made several fail on waits alone: four at a time (Jan 1).
