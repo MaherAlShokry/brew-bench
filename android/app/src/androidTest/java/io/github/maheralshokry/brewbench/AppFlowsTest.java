@@ -252,6 +252,14 @@ public class AppFlowsTest {
             while (System.currentTimeMillis() - rec0[0] < 62000) Thread.sleep(500);
             // (Said once the recording is whole, so a failure has its film.)
             assertEquals("the keyboard", "", kbBad.toString());
+            // The page keeps clear of the camera once: what's above the web view and what the page leaves empty itself (a sheet: --cut-top) add up to its height.
+            final float[] top = {0, 0, 1};
+            sc.onActivity(x -> { int[] at = new int[2]; x.getBridge().getWebView().getLocationInWindow(at); top[0] = at[1];
+                top[1] = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(x.getWindow().getDecorView().getRootWindowInsets()).getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top; top[2] = x.getResources().getDisplayMetrics().density; });
+            String[] own = js("(function(){var d=document.createElement('div'),o=['var(--sa-top)','var(--cut-top,0px)','env(safe-area-inset-top,0px)'].map(function(v){d.style.cssText='position:fixed;width:1px;height:'+v;document.body.appendChild(d);return d.offsetHeight});d.remove();return o.join(' ')})()").split(" ");
+            String band = "web view at " + top[0] + " px, camera " + top[1] + " px, the page's own (all, sheets, env) " + String.join(" ", own) + " css px";
+            Log.i(TAG, "top of the page: " + band);
+            assertTrue("an empty band above the page: " + band, top[0] + Math.max(Float.parseFloat(own[0]), Float.parseFloat(own[1])) * top[2] <= top[1] + 4);
             js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
             Thread.sleep(800);
 

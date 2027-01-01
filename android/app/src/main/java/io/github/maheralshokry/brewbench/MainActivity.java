@@ -239,6 +239,8 @@ public class MainActivity extends BridgeActivity {
             android.view.WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
             if (wi == null || getBridge() == null || getBridge().getWebView() == null) return;
             int px = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(wi).getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
+            // (On an older WebView keyboardOverPage already holds the page below it: counted again, it left an empty band above every page.)
+            px = Math.max(0, px - getWindow().getDecorView().getPaddingTop());
             float css = px / getResources().getDisplayMetrics().density;
             getBridge().getWebView().evaluateJavascript("document.documentElement.style.setProperty('--cut-top','" + Math.round(css) + "px')", null);
         } catch (Exception ignored) { }
