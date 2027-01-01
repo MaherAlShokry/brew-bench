@@ -5,10 +5,10 @@
     <string name="package_name">io.github.maheralshokry.brewbench</string>
     <string name="custom_url_scheme">io.github.maheralshokry.brewbench</string>
     <string name="widget_name">Drinking now</string>
-    <string name="widget_desc">The coffee you\'re drinking like your shelf card: how fresh it is today, your rating, what\'s left, and a button to log a brew</string>
-    <string name="widget_cabinet_name">Your shelf</string>
-    <string name="widget_cabinet_desc">Every bag on your shelf like your shelf card: how fresh each is today, your rating and what\'s left</string>
-    <string name="widget_cabinet_empty">Nothing in your cabinet yet. Add the bag you\'re drinking.</string>
+    <string name="widget_desc">The coffee you\'re drinking now: how fresh it is today, your rating, what\'s left, and a button to log a brew</string>
+    <string name="widget_cabinet_name">Your coffees</string>
+    <string name="widget_cabinet_desc">Every bag you\'re drinking now: how fresh each is today, your rating and what\'s left</string>
+    <string name="widget_cabinet_empty">Nothing in Beans yet. Add the bag you\'re drinking.</string>
     <string name="widget_brew_name">Quick brew</string>
     <string name="tile_brew">Start a brew</string>
     <string name="tile_log">Log a brew</string>

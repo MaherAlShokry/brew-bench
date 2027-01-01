@@ -50,7 +50,7 @@ public class CabinetWidget extends AppWidgetProvider {
         float fw = Math.max(110, w), fh = Math.max(60, h);
         final int[] fst = stats;
         ShelfArt.art(ctx, v, R.id.c_art, p.getString("shelfTheme", ""), t -> ShelfArt.shelf(ctx, t, bags, fst, fw, fh));
-        v.setContentDescription(R.id.c_art, n == 0 ? "Your shelf: nothing yet" : "Your shelf: " + n + (n == 1 ? " bag" : " bags"));
+        v.setContentDescription(R.id.c_art, n == 0 ? "Your coffees: nothing yet" : "Your coffees: " + n + (n == 1 ? " bag" : " bags"));
         // The tap areas, laid out from the same plan as the picture: its rows (each opening its coffee, with its round
         // log button), or a grid of cells, one per bag, each opening its coffee.
         ShelfArt.Plan pl = ShelfArt.plan(n, fw, fh);

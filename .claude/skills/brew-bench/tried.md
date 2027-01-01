@@ -80,6 +80,7 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Opening scene: the ring's first step together with the page being shown under it | That step always skipped (110-167 ms). The step comes first, then the page (18-41 ms). |
 | Opening scene: waiting for a dozen calm-or-not frames between jobs | On a slow phone that's seconds each. The wait ends after 0.6 s. |
 | Opening scene: the ring's moves taken out of the 600 ms for getting pages ready | On a slow phone Explore's third page was left for the second tap (`inkahead` failed on GitHub). Only the work counts now (`rung` in `inkHold`). |
+| Opening scene: one 0.6 s limit for the bottom-bar pages and Explore's three together | A phone (or GitHub) that got the tabs ready at 0.57-0.61 s built none of the three, and did it on the second tap. The three have 0.4 s of their own, and the ring rests for them: a ring move there kept the scene up 0.35 s longer. |
 | Words on top of a ring or picture that has a layer of its own (`will-change`) | Each word became a layer too, up to 400 x 590 px (`layersane` 15 to 19). Put the ring over the words (`z-index:1;pointer-events:none`): same look, no extra layer. |
 | Measuring two builds in the lab with one saved browser state | The state belongs to one address and one build: the other opened with no coffees, or as a first opening. One each (`port` + `BUILD_ID`), and warm the graphics side first (a phone keeps its programs). |
 | A button that is a direct part of a coffee's page styled with `all:unset` | It also drops `contain` and the hold on lower sections, so it was drawn while the page slid in. Reset only its look. |
@@ -140,3 +141,5 @@ A sheet that opens a page (map, log, recipes) goes through `sheetTo`, so Back br
 showing the page made Back skip it (#551). "Brew it" and "Save" still just close their sheet: those are actions, not links (Jan 1).
 Signing out keeps the record of what was last synced (`bb-syncshadow`): forgetting it let the account's old copy win on the way back in (#529).
 Tests use `seed-clock.cjs` (15 December of last year, until November): the sample coffees are from October of "this year" (Jan 1).
+A button that changes its meaning by itself (Next becomes Start again when a brew ends) ignores taps for its first 0.8 s: a finger already
+on its way would otherwise throw the brew away (Jan 1).

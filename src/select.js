@@ -95,7 +95,7 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
     d.querySelector('.cal').onclick=e=>{const b=e.target.closest('[data-d],[data-m],[data-clear]');if(!b||b.disabled)return;
       if(b.dataset.m){view=new Date(y,+b.dataset.m,1);mode='days';draw();return}if(b.dataset.clear){pick('');return}pick(b.dataset.d)}};
   draw();
-  const narrow=matchMedia('(max-width:759px)').matches;d.classList.toggle('pop',!narrow);d.classList.add('dates');
+  const narrow=matchMedia('(max-width:759px)').matches;d.classList.toggle('pop',!narrow);d.classList.remove('is-ask');d.classList.add('dates');if(d.open)tmSettle($('sel-in'));
   if(!narrow){const r=w.getBoundingClientRect(),W=320,below=innerHeight-r.bottom,up=below<420&&r.top>below;
     Object.assign(d.style,{left:Math.min(Math.max(8,r.left),innerWidth-W-8)+'px',width:W+'px',top:up?'auto':(r.bottom+6)+'px',bottom:up?(innerHeight-r.top+6)+'px':'auto',maxHeight:Math.max(300,(up?r.top:below)-24)+'px'})}
   else Object.assign(d.style,{left:'',width:'',top:'',bottom:'',maxHeight:''});

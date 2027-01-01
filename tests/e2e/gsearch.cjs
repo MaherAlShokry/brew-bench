@@ -14,8 +14,8 @@ const s=async q=>p.evaluate(async q=>{const i=$('gs-q');i.value=q;i.dispatchEven
   return{groups:[...document.querySelectorAll('#gs-res .gx-h')].map(h=>h.textContent),first:(document.querySelector('#gs-res .gx-row b')||{}).textContent,mark:!!document.querySelector('#gs-res mark'),text:$('gs-res').textContent}},q);
 const f=await p.evaluate(()=>document.activeElement&&document.activeElement.id);
 ok('the box has the cursor',f==='gs-q',f);
-const a=await s('kenya');ok('one word finds origins and more, best first, highlighted',a.groups.includes('Origins')&&a.mark,a);
-const g=await s('geisha');ok('varieties are found',a&&g.groups.includes('Varieties'),g);
+const a=await s('kenya');ok('one word finds origins and more, the one you named first, highlighted',a.groups[0]==='Best match'&&a.first==='Kenya'&&a.groups.length>2&&a.mark,a);
+const g=await s('geisha');ok('varieties are found',g.groups[0]==='Best match'&&/^Geisha/.test(g.first),g);
 const w=await s('bloom');ok('recipes and coffee words are found',w.groups.includes('Coffee words')||w.groups.includes('Recipes'),w);
 const c=await p.evaluate(()=>BEANS[0].name.slice(0,5));const mine=await s(c);ok('your coffees come first',mine.groups[0]==='Your coffees',mine);
 const ro=await p.evaluate(()=>BEANS[0].roaster.slice(0,5));const rr=await s(ro);ok('roasteries are found',rr.groups.includes('Roasteries'),rr);

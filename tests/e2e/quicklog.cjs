@@ -19,7 +19,7 @@ await p.evaluate(()=>{const q=$('fl-q');q.value='bergamot';q.dispatchEvent(new E
 await p.waitForFunction(()=>[...document.querySelectorAll('.tm-qmore .chip')].some(c=>/bergamot/i.test(c.textContent)),null,{timeout:5000}).catch(()=>{});
 const back=await p.evaluate(()=>({chips:[...document.querySelectorAll('.tm-qmore .chip')].map(c=>c.textContent),timer:$('timer').open}));
 ok('More opens the flavour wheel and brings the note back as a chip',wheel&&back.chips.some(t=>/bergamot/i.test(t))&&back.timer,{wheel,back});
-await p.click('#tm-skip');await p.waitForTimeout(500);
+await p.click('#tm-go');await p.waitForTimeout(500);
 const e=await p.evaluate(n=>{const e=LOG[0];return{added:LOG.length===n+1,stars:e.stars,fl:e.fl,snap:!!(e.snap&&e.snap.bean&&e.snap.bean.id===BEANS[0].id),settings:e.settings,closed:!$('timer').open,toast:$('toast').textContent,tab:document.querySelector('main section.pgon').id}},a.n);
 ok('the tick saves the brew at once with its rating, flavours (and the wheel\'s) and dial-in; the timer closes, no form',e.added&&e.stars===4&&e.fl&&e.fl.length===2&&e.snap&&/g :/.test(e.settings)&&e.closed&&/Saved to your brew log/.test(e.toast)&&e.tab!=='log',e);
 // It carries the coffee's name too, so the log card is not "Untitled"; brews saved before that get the name back.
@@ -31,6 +31,6 @@ const f=await p.evaluate(n=>({same:LOG.length===n+1,editing:LEDIT===LOG[0].id,ta
 ok('Open on the note shows that entry to add more, not a second one',f.same&&f.editing&&f.tab==='log',f);
 // With nothing picked, the tick opens the log form as before.
 const g=await p.evaluate(async n=>{goTab('dial');dialTimer();await new Promise(r=>setTimeout(r,300));$('tm-go').click();TM.t0=performance.now()-90000;finishBrew();await new Promise(r=>setTimeout(r,300));
-  $('tm-skip').click();await new Promise(r=>setTimeout(r,900));return{same:LOG.length===n+1,tab:logOn()?'log':curSec().id,closed:!$('timer').open}},a.n);
+  $('tm-go').click();await new Promise(r=>setTimeout(r,900));return{same:LOG.length===n+1,tab:logOn()?'log':curSec().id,closed:!$('timer').open}},a.n);
 ok('with nothing picked, the tick opens the log form (nothing saved by itself)',g.same&&g.tab==='log'&&g.closed,g);
 ok('no page errors',!errs.length,errs);await b.close()})();

@@ -887,7 +887,7 @@ final class ShelfArt {
             Paint a1 = text(t.ink, 15, 800), a2 = text(t.muted(), 12, 600);
             a1.setTextAlign(Paint.Align.CENTER);
             a2.setTextAlign(Paint.Align.CENTER);
-            c.drawText(fit(a1, "Nothing on your shelf yet", w - 2 * PAD - 12), w / 2, pr.centerY() - 2, a1);
+            c.drawText(fit(a1, "No coffees here yet", w - 2 * PAD - 12), w / 2, pr.centerY() - 2, a1);
             c.drawText(fit(a2, "Tap to add the bag you're drinking", w - 2 * PAD - 12), w / 2, pr.centerY() + 16, a2);
             return bm;
         }

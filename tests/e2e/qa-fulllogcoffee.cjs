@@ -20,10 +20,10 @@ const start=async()=>{await p.evaluate(()=>{document.querySelectorAll('dialog[op
 const entry=()=>p.evaluate(()=>{const e=LOG[0],b=logBean(e);return{coffee:e.coffee,bean:b&&b.name,settings:e.settings,g:e.snap&&e.snap.g,c:e.snap&&e.snap.c,again:!!againPlan(e)}});
 // Control: rated on the finish card.
 let meta=await start();ok('the timer shows the ZP6 setting',/ZP6/.test(meta),meta);
-await p.click('#tm-next [data-qs="4"]');await p.click('#tm-skip');await p.waitForTimeout(900);
+await p.click('#tm-next [data-qs="4"]');await p.click('#tm-go');await p.waitForTimeout(900);
 const q=await entry();ok('rated on the card: the brew is Karimukui AA, with the ZP6 grind',q.bean==='Karimukui AA'&&q.g==='zp6',q);
 // The full form: the tick with nothing picked.
-meta=await start();await p.click('#tm-skip');await p.waitForTimeout(1300);
+meta=await start();await p.click('#tm-go');await p.waitForTimeout(1300);
 const f=await p.evaluate(()=>({open:$('lsheet').open,coffee:$('l-coffee').value,bean:$('l-bean').innerText.replace(/\s+/g,' '),settings:$('l-settings').value}));
 ok('the full form opened',f.open,f);
 ok('the form shows the coffee you brewed (Karimukui AA)',/Karimukui AA/.test(f.coffee+' '+f.bean),f);

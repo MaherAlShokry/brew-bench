@@ -17,7 +17,7 @@ await p.locator('[data-dtimer]').scrollIntoViewIfNeeded();await p.locator('[data
 const tm=await p.evaluate(()=>(document.querySelector('#timer .tm-mf b')||{}).textContent);
 ok('timer shows 16.7 g of coffee',/^16\.7/.test(tm||''),tm);
 await p.click('#tm-go');for(let i=0;i<40&&!(await p.evaluate(()=>TM.fin));i++){await p.evaluate(()=>document.getElementById('tm-skip').click());await p.waitForTimeout(120)}
-await p.waitForTimeout(500);await p.click('#tm-next [data-qs="4"]');await p.waitForTimeout(200);await p.click('#tm-skip');await p.waitForTimeout(800);
+await p.waitForTimeout(500);await p.click('#tm-next [data-qs="4"]');await p.waitForTimeout(200);await p.click('#tm-go');await p.waitForTimeout(800);
 const e=await p.evaluate(()=>{const e=LOG[0],m=logModel(e);return {settings:e.settings,dose:e.snap&&e.snap.dose,tile:(m.tiles||[]).find(t=>t[0]==='Coffee')}});
 ok('snapshot keeps 16.7 g',e.dose===16.7,e.dose);
 ok('log settings say 16.7g : 250g',/\b16\.7g : 250g/.test(e.settings),e.settings);

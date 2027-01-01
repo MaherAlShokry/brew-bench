@@ -20,10 +20,10 @@ const at1=await tab();await p.locator('#l-new').scrollIntoViewIfNeeded();await p
 const only=await p.evaluate(()=>!document.querySelector('#l-list').textContent.trim());await p.locator('#l-new').tap();await p.waitForTimeout(1000);const on1=await p.evaluate(()=>$('lsheet').open);await back();const b1=await tab();
 ok('empty Brew log: "Log a brew" is the only row, and opens its sheet',only&&on1,{only,on1});
 ok('empty Brew log → Log a brew → Back returns to the Brew log',b1===at1&&b1!=='dial'&&!(await p.evaluate(()=>$('lsheet').open)),{from:at1,afterBack:b1});
-// 2. Brew page "Your first brew" → Recipes → Back
+// 2. Brew page "Your first brew" (it asks what you brew with first; Skip goes on without) → Recipes → Back
 await p.locator('.bottomnav [data-bn="dial"]').tap();await p.waitForTimeout(900);await p.evaluate(()=>scrollTo(0,0));
 await p.locator('#lb-open').scrollIntoViewIfNeeded();await p.waitForTimeout(300);await p.screenshot({path:'qa-emptyback-first.png'});
-await p.locator('#lb-open').tap();await p.waitForTimeout(1000);const on2=await tab();await back();const b2=await tab();
+await p.locator('#lb-open').tap();await p.waitForTimeout(900);ok('Brew page: "Your first brew" asks for your brewer and grinder',await p.evaluate(()=>$('sharesheet').open&&!!$('fg-b')&&!!$('fg-g')));await p.locator('#fg-skip').tap();await p.waitForTimeout(1000);const on2=await tab();await back();const b2=await tab();
 ok('Brew page: "Your first brew" opens Recipes',on2==='recipes',on2);
 ok('Brew page → Your first brew → Back returns to the Brew page',b2==='dial',{afterBack:b2});
 ok('no page errors',!errs.length,errs);await b.close()})();

@@ -62,7 +62,7 @@ public class DailyNotesTest {
         long soon = System.currentTimeMillis() + 3600_000L;
 
         DailyNotes.schedule(ctx, "cabinet", new JSONArray().put(coffee(7101, soon))
-            .put(note(7102, System.currentTimeMillis() - 1000, "From your cabinet", "Gone", "Already past", "beans")), "#3B6E8F");
+            .put(note(7102, System.currentTimeMillis() - 1000, "From your coffees", "Gone", "Already past", "beans")), "#3B6E8F");
         DailyNotes.schedule(ctx, "fact", new JSONArray().put(fact(7201, soon)), null);
         JSONArray kept = new JSONArray(DailyNotes.prefs(ctx).getString("items", "[]"));
         assertEquals("only notes still to come are kept, both kinds", 2, kept.length());
@@ -72,7 +72,7 @@ public class DailyNotesTest {
 
         for (int i = 0; i < kept.length(); i++) DailyNotes.post(ctx, kept.getJSONObject(i));
         // One from an older app: title and text only.
-        DailyNotes.post(ctx, note(7103, soon, "From your cabinet", "Hayma Dakhiliya XI", "Windrose Coffee \u00b7 Yemen. You tasted candied fig.", "bean:b2"));
+        DailyNotes.post(ctx, note(7103, soon, "From your coffees", "Hayma Dakhiliya XI", "Windrose Coffee \u00b7 Yemen. You tasted candied fig.", "bean:b2"));
         StatusBarNotification c = find(ctx, 7101), f = find(ctx, 7201), old = find(ctx, 7103);
         assertNotNull("the coffee of the day shows", c);
         assertNotNull("the coffee fact shows", f);

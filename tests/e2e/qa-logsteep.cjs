@@ -18,7 +18,7 @@ for(const w of [360]){
   ok('dial-in: steep set to 2:30',dial.steep==='2:30',dial.steep);
   await p.locator('[data-dtimer]').scrollIntoViewIfNeeded();await p.locator('[data-dtimer]').click();await p.waitForSelector('#tm-go',{state:'visible'});
   await p.click('#tm-go');for(let i=0;i<30&&!(await p.evaluate(()=>TM.fin));i++){await p.evaluate(()=>document.getElementById('tm-skip').click());await p.waitForTimeout(120)}
-  await p.waitForTimeout(500);await p.click('#tm-next [data-qs="4"]');await p.waitForTimeout(200);await p.click('#tm-skip');await p.waitForTimeout(800);
+  await p.waitForTimeout(500);await p.click('#tm-next [data-qs="4"]');await p.waitForTimeout(200);await p.click('#tm-go');await p.waitForTimeout(800);
   const e=await p.evaluate(()=>{const e=LOG[0],m=logModel(e);return {settings:e.settings,rec:e.snap&&e.snap.rec,bl:e.snap&&e.snap.bl,st:e.snap&&e.snap.st,cardLine:m.grind&&m.grind.line}});
   ok('the brew was logged from the timer',e.rec==='Clever steep',e);
   ok('log settings don’t claim a bloom the recipe and dial-in don’t have',!/bloom/i.test(e.settings),e.settings);

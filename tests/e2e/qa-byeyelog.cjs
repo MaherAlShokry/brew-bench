@@ -15,11 +15,11 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 const openTimer=async name=>{await p.evaluate(()=>{const t=$('timer');if(t.open)t.close();showTab('recipes')});await p.waitForTimeout(400);
   await p.evaluate(n=>openRecipe(RECIPES.findIndex(r=>r.name===n)),name);await p.waitForTimeout(900);
   await p.evaluate(()=>document.querySelector('#vd-in [data-timer]').click());await p.waitForFunction(()=>$('timer').open);await p.waitForTimeout(700)};
-const logCtl=()=>p.evaluate(()=>[...document.querySelectorAll('#tm-in button, #tm-in a')].filter(e=>e.checkVisibility()).map(e=>(e.getAttribute('aria-label')||'')+' '+e.textContent.trim()).filter(t=>/\blog\b/i.test(t)));
+const logCtl=()=>p.evaluate(()=>[...document.querySelectorAll('#tm-in button, #tm-in a')].filter(e=>e.checkVisibility()).map(e=>(e.getAttribute('aria-label')||'')+' '+e.textContent.trim()).filter(t=>/\b(log|save) this brew\b|\blog\b/i.test(t)));
 // A timed recipe, for comparison: brew it to the end and the tick offers "Log this brew".
 await openTimer('Tetsu Kasuya 4:6');await p.click('#tm-go');
 for(let i=0;i<30&&!(await p.evaluate(()=>TM.fin));i++){await p.evaluate(()=>document.getElementById('tm-skip').click());await p.waitForTimeout(120)}await p.waitForTimeout(400);
-const timed=await logCtl();ok('a timed recipe (Tetsu Kasuya 4:6) offers Log this brew in the timer once brewed',timed.length>0,timed);
+const timed=await logCtl();ok('a timed recipe (Tetsu Kasuya 4:6) offers Save this brew in the timer once brewed',timed.length>0,timed);
 for(const name of ['Pan Wei (Barista 2026)','Berg Wu (Barista 2016)','Batch brew','Moka pot, done right']){await openTimer(name);
   const st=await p.evaluate(()=>({total:TM.total,text:(document.querySelector('#tm-in .tm-sheet .tm-text')||{}).textContent||''}));
   ok(name+': opens the timer as a by-eye brew',st.total===0&&/by eye/.test(st.text),st);
