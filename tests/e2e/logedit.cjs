@@ -11,7 +11,7 @@ await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(500);
 await p.evaluate(()=>{$('tolog').click()});await p.waitForTimeout(700);
 await p.evaluate(()=>{$('l-coffee').value='Test brew';STAR=3;$('l-save').click()});await p.waitForTimeout(700);
 const show=()=>p.evaluate(()=>{const l=LOG[0],m=logModel(l);return{settings:l.settings,tiles:m.tiles.map(t=>t[1]).join('|'),grind:m.grind&&dial(m.grind.g,m.grind.c),glance:brewGlance(l).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),
-  page:(document.querySelector('#log .logentry .gl')||{}).textContent||''}});
+  page:(LOG_OPEN(0),(document.querySelector('#log .logentry .gl')||{}).textContent||'')}});
 const a=await show();
 await p.evaluate(()=>editBrew(LOG[0]));await p.waitForTimeout(400);
 const g=await p.evaluate(()=>{const l=LOG[0],G=GRINDERS[l.snap.g],to=dial(l.snap.g,l.snap.c+6);

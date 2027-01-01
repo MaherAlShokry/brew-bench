@@ -11,7 +11,7 @@ await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');window.__wa
 await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));goTab('settings');await w(500);const sw=document.querySelector('.swatch[data-accent="phone"]'),o={has:!!sw};
   const tops=[...document.querySelectorAll('#settings-in .swatch')].map(s=>Math.round(s.getBoundingClientRect().top));o.oneRow=new Set(tops).size===1;
-  sw.click();await w(600);o.cherry=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim().toLowerCase();o.accent=UI.accent;o.name=$('st-accn').textContent;
+  sw.click();await w(600);o.cherry=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim().toLowerCase();o.accent=UI.accent;o.name=document.querySelector('#settings-in .swatch[aria-pressed="true"]').getAttribute('aria-label');
   document.documentElement.setAttribute('data-theme','dark');o.dark=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim().toLowerCase();document.documentElement.setAttribute('data-theme','light');return o});
 ok('the phone\'s accent is offered, the dots still one row',r.has&&r.oneRow,r);
 ok('picked, the app takes the phone\'s colour, lighter in dark mode',r.accent==='phone'&&r.cherry==='#1b6a8c'&&r.dark==='#9bd0ea'&&r.name==='Your phone',r);

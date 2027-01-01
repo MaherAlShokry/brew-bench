@@ -24,7 +24,8 @@ await p.evaluate(()=>{TM.el=TM.total;done()});await p.waitForTimeout(500);
 await p.evaluate(()=>{document.querySelector('[data-tt="sour"]').click();document.querySelector('[data-tb="weak"]').click()});await p.waitForTimeout(300);
 const w=await p.evaluate(()=>document.querySelector('.tm-why').textContent);ok('the timer says both changes, one row each, and both reasons',/Grind.+finer.*Ratio1:17 → 1:16stronger.*Sour.*Weak/.test(w),w);
 await p.evaluate(()=>document.querySelector('[data-dd="-30"]').click());await p.waitForTimeout(500);
-const s=await p.evaluate(()=>{const g=document.querySelector('.tm-dseg'),gr=g.getBoundingClientRect(),bs=[...g.querySelectorAll('button')].map(x=>x.getBoundingClientRect()),ind=g.querySelector('.seg-ind').getBoundingClientRect();
-  return{rows:new Set(bs.map(x=>Math.round(x.top))).size,cut:[...g.querySelectorAll('button')].some(x=>x.scrollWidth>x.clientWidth+1),indIn:ind.left>=gr.left+2&&ind.right<=gr.right-2&&ind.top>=gr.top&&ind.bottom<=gr.bottom}});
-ok('drawdown answers in one row, none cut, the picked one inside the strip',s.rows===1&&!s.cut&&s.indIn,s);
+const s=await p.evaluate(()=>{const g=document.querySelector('.tm-dseg'),gr=g.getBoundingClientRect(),bs=[...g.querySelectorAll('button')].map(x=>x.getBoundingClientRect()),pk=g.querySelector('[aria-pressed="true"]'),pr=pk.getBoundingClientRect();
+  return{rows:new Set(bs.map(x=>Math.round(x.top))).size,cut:[...g.querySelectorAll('button')].some(x=>x.scrollWidth>x.clientWidth+1),indIn:pk.dataset.dd==='-30'&&pr.left>=gr.left&&pr.right<=gr.right}});
+// The drawdown is a time ruler: five stops in one row, none cut, the picked one marked and within the ruler.
+ok('drawdown answers in one row, none cut, the picked one marked on the ruler',s.rows===1&&!s.cut&&s.indIn,s);
 ok('no errors',!errs.length,errs);await b.close()})();

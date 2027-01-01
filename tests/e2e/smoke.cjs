@@ -12,6 +12,6 @@ const sheets=[['bean page',()=>openBean('guj1x2345')],['bean editor',()=>openBea
 for(const [n] of sheets){await p.evaluate(n=>{const f={'bean page':()=>openBean('guj1x2345'),'bean editor':()=>openBeanEditor(),'profile editor':()=>openProfileEditor(),'top 5 picker':()=>openTop3(new Date().getFullYear(),0)}[n];f()},n);await p.waitForTimeout(350);
   const o=await p.evaluate(()=>{const d=document.getElementById('vd');return d.open?d.scrollWidth-d.clientWidth:-1});if(o>2||o<0){issues++;console.log('sheet',n,w,cs,o)}await p.evaluate(()=>document.getElementById('vd').close());await p.waitForTimeout(400)}
 // Beans views
-for(const v of ['coffees','diary','passport','top3','scans']){await p.evaluate(v=>{showTab('beans');BVIEW=v;renderBeanViews()},v);await p.waitForTimeout(250)}
+for(const v of ['coffees','passport','top3','scans']){await p.evaluate(v=>{showTab('beans');BVIEW=v;renderBeanViews()},v);await p.waitForTimeout(250)}
 await c.close()}
 console.log('issues',issues,'errors',errs.length?errs:'none');await b.close()})();

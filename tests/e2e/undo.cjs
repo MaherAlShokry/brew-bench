@@ -21,14 +21,6 @@ ok('coffee: back in place',await p.evaluate(([id,n])=>BEANS[5]&&BEANS[5].id===id
 await p.waitForTimeout(7000);ok('coffee: photo kept after undo',await p.evaluate(id=>BIMG.get(id).then(v=>!!v),id));
 await p.evaluate(id=>{openBean(id)},id);await p.waitForTimeout(500);await p.evaluate(()=>$('bd-del').click());await p.waitForTimeout(7200);
 ok('coffee: stays gone and its photo is cleared',await p.evaluate(id=>!beanById(id)&&BIMG.get(id).then(v=>!v),id));
-// A diary entry
-const bid=await p.evaluate(()=>{const b=BEANS.find(x=>(x.diary||[]).length>=2);openBean(b.id);return b.id});await p.waitForTimeout(600);
-const d0=await p.evaluate(id=>beanById(id).diary.length,bid);
-await p.evaluate(()=>document.querySelector('#bd-tl [data-deldiary]').click());await p.waitForTimeout(400);
-ok('diary: removed at once, no question',!await asked()&&await p.evaluate(([id,n])=>beanById(id).diary.length===n-1,[bid,d0]));
-await undo();await p.waitForTimeout(500);
-ok('diary: undo brings it back and shows it',await p.evaluate(([id,n])=>beanById(id).diary.length===n&&document.querySelectorAll('#bd-tl [data-deldiary]').length===n,[bid,d0]));
-await p.evaluate(()=>$('vd').close());
 // Your own recipe
 const rid=await p.evaluate(()=>{const r={id:'rundo1',b:'v60',name:'Undo test',dose:15,water:250,temp:93,off:0,steps:['0:00 pour 50g.','3:00 finished.']};CREC.push(r);save('bb-myrecipes',CREC);recipesChanged();openRecipeEditor(CREC.find(x=>x.id==='rundo1'));return 'rundo1'});await p.waitForTimeout(500);
 await p.evaluate(()=>$('re-del').click());await p.waitForTimeout(300);

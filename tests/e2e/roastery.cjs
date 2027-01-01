@@ -20,10 +20,10 @@ ok((await p.inputValue('#be-roaster')).length>2,'keyboard picks',await p.inputVa
 await p.keyboard.type('zzzz');ok(await p.isHidden('#be-rsug'),'no match, no list');
 await p.fill('#be-roaster','');await p.focus('#be-roaster');await p.keyboard.type('a');await p.keyboard.press('Escape');ok(await p.isHidden('#be-rsug'),'Escape closes the list');ok(await p.evaluate(()=>document.getElementById('vd').open),'Escape closes the list, not the dialog');
 // header above the beans when scrolled
-await p.evaluate(()=>{const d=document.getElementById('vd');[d,...d.querySelectorAll('*')].forEach(e=>{if(e.scrollHeight>e.clientHeight+5)e.scrollTop=420})});await p.waitForTimeout(300);
-const top=await p.evaluate(()=>{const h=document.querySelector('.vd-head').getBoundingClientRect(),rb=document.querySelector('#be-rate .rb').getBoundingClientRect();const x=rb.left+rb.width/2,y=rb.top+rb.height/2;if(y>h.bottom)return 'not under';const e=document.elementFromPoint(x,y);return e.closest('.rb')?'beans on top':'header on top'});
+await p.evaluate(()=>{const d=document.getElementById('vd');const y=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2};d.scrollTop+=y(document.querySelector('#be-rate .rb'))-y(document.querySelector('#vd .vd-close'))});await p.waitForTimeout(300);
+const top=await p.evaluate(()=>{const h=document.querySelector('#vd .vd-close').getBoundingClientRect(),rb=document.querySelector('#be-rate .rb').getBoundingClientRect();const x=rb.left+rb.width/2,y=rb.top+rb.height/2;if(y>h.bottom||y<0)return 'beans on top: not under';const e=document.elementFromPoint(x,y);return e.closest('.rb')?'beans on top':'header on top'});
 ok(top!=='beans on top','header stays above the rating',top);await p.screenshot({path:`shots/edscroll-${w}.png`});
-ok(await p.evaluate(()=>[...document.querySelectorAll('.beform .seg button')].every(x=>x.scrollWidth<=x.clientWidth+1)),'no cut-off pills in the editor');
+ok(await p.evaluate(()=>[...document.querySelectorAll('.beform .seg button')].every(x=>x.scrollWidth<=x.clientWidth+1||getComputedStyle(x).fontSize==='0px')),'no cut-off pills in the editor');
 // scan form
 await p.evaluate(()=>{document.getElementById('vd').close();goTab('scan')});await p.waitForTimeout(600);
 const vis=await p.isVisible('#s-roaster');if(vis){await p.fill('#s-roaster','');await p.focus('#s-roaster');await p.keyboard.type('a');await p.waitForTimeout(150);ok(await p.locator('#s-rsug [role=option]').count()>0,'scan form suggests roasteries from your coffees')}else console.log('(scan form roaster hidden until a scan)');

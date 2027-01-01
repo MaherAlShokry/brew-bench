@@ -14,14 +14,14 @@ await p.evaluate(()=>$('ro-ren').click());await p.waitForTimeout(300);
 await p.fill('#rn-name','Renamed Roasters');await p.evaluate(()=>$('rn-save').click());await p.waitForTimeout(500);
 ok('renamed: its coffees and your star follow',await p.evaluate(([a,n])=>!roFind(a)&&roFind('Renamed Roasters').list.length===n&&favRo()==='Renamed Roasters'&&$('vd-title').textContent==='Renamed Roasters',[a,na]));
 await p.evaluate(()=>$('ro-ren').click());await p.waitForTimeout(300);
-await p.evaluate(c=>[...document.querySelectorAll('[data-into]')].find(x=>x.dataset.into===c).click(),c);await p.waitForTimeout(500);
+await p.evaluate(c=>[...document.querySelectorAll('[data-into]')].find(x=>x.dataset.into===c).click(),c);await p.waitForTimeout(200);await p.evaluate(()=>$('rn-save').click());await p.waitForTimeout(500);
 ok('merged: one roastery with both lists',await p.evaluate(([c,n])=>!roFind('Renamed Roasters')&&roFind(c).list.length===n&&roKey(favRo())===roKey(c),[c,na+nc]));
 await p.evaluate(()=>$('vd').close());await p.waitForTimeout(400);
 await p.evaluate(()=>[...document.querySelectorAll('#bg-views button')].find(x=>x.textContent.trim()==='Roastery').click());await p.waitForTimeout(600);
 for(const [k,lab,chk] of [['rated','Highest rated',r=>r.every((x,i)=>!i||x.avg<=r[i-1].avg)],['recent','Most recent',r=>r.every((x,i)=>!i||x.last<=r[i-1].last)],['count','Most coffees',r=>r.every((x,i)=>!i||x.list.length<=r[i-1].list.length)]]){
   await p.evaluate(()=>$('rov-sort').click());await p.waitForTimeout(500);
   await p.evaluate(lab=>{const x=[...document.querySelectorAll('#selsheet button')].find(x=>x.textContent.trim().startsWith(lab));x.click();const d=document.querySelector('#selsheet .btn:not(.ghost),#sel-ok,#ch-ok');if(d)d.click()},lab);await p.waitForTimeout(600);
-  const r=await p.evaluate(()=>{const m=new Map(roasteries().map(r=>[r.name,{avg:r.avg,last:r.last,list:r.list}]));return [...document.querySelectorAll('#bv-roasteries .clist .rov-row')].map(x=>m.get(x.dataset.ro)).filter(Boolean).map(r=>({avg:r.avg,last:r.last,list:{length:r.list.length}}))});
+  const r=await p.evaluate(()=>{const m=new Map(roasteries().map(r=>[r.name,{avg:r.avg,last:r.last,list:r.list}]));return [...document.querySelectorAll('#bv-roasteries .rov2 .rv-card')].map(x=>m.get(x.dataset.ro)).filter(Boolean).map(r=>({avg:r.avg,last:r.last,list:{length:r.list.length}}))});
   ok('sorted: '+lab,r.length>1&&chk(r),r.slice(0,4));}
 await p.screenshot({path:'shots/rosort.png'});
 ok('no errors',!errs.length,errs);await b.close()})();

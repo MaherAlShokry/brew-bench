@@ -38,8 +38,5 @@ const sd=await p.evaluate(()=>[document.getElementById('s-date').value,document.
 // keyboard
 await p.evaluate(()=>document.getElementById('s-date').closest('.datew').focus());await p.keyboard.press('Enter');await p.waitForTimeout(400);ok(await p.evaluate(()=>document.getElementById('selsheet').open),'keyboard opens it');
 if(w>=760){await p.keyboard.press('ArrowLeft');await p.keyboard.press('Enter');await p.waitForTimeout(400);ok(await p.inputValue('#s-date')==='2026-10-19','arrow keys move a day',await p.inputValue('#s-date'))}else{await p.keyboard.press('Escape');await p.waitForTimeout(300)}
-// diary composer date
-await p.evaluate(()=>{goTab('beans');openBean(BEANS[0].id,true)});await p.waitForTimeout(600);
-ok(await p.evaluate(()=>!!document.querySelector('input[type=date][id$="-dd"]')?.closest('.datew')),'diary date uses the app field');
 ok(errs.length===0,'no errors',errs);await c.close()}
 await b.close()})();

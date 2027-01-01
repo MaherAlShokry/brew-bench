@@ -212,8 +212,8 @@ public class BrewWidget extends AppWidgetProvider {
     static RemoteViews views(Context ctx, int h) { return views(ctx, 250, h); }
 
     /**
-     * The coffee you're drinking, drawn like the shelf card (ShelfArt.drinking) at the widget's size. The picture opens
-     * the coffee; the round log button at its top right logs a brew with it. With nothing on the shelf, it opens Beans.
+     * The coffee you're drinking, drawn as its page opens (ShelfArt.drinking) at the widget's size. The picture opens
+     * the coffee; the dock (or, shorter, the round log button) logs a brew with it. With nothing on the shelf, it opens Beans.
      */
     static RemoteViews views(Context ctx, int w, int h) {
         SharedPreferences p = prefs(ctx);
@@ -231,18 +231,21 @@ public class BrewWidget extends AppWidgetProvider {
             try { b.rating = Float.parseFloat(p.getString("rating", "0")); } catch (Exception ignored) { }
             try { b.g = Integer.parseInt(p.getString("g", "-1")); } catch (Exception ignored) { }
             try { b.bag = Integer.parseInt(p.getString("bag", "0")); } catch (Exception ignored) { }
+            b.rc = ShelfArt.col(p.getString("rc", ""), 0xFF8A5A3B);
         }
-        ShelfArt.Theme t = ShelfArt.Theme.of(p.getString("theme", ""));
-        try { v.setImageViewBitmap(R.id.w_art, ShelfArt.drinking(ctx, t, b, Math.max(80, w), Math.max(48, h))); } catch (Exception ignored) { }
+        final ShelfArt.Bag fb = b;
+        ShelfArt.art(ctx, v, R.id.w_art, p.getString("theme", ""), t -> ShelfArt.drinking(ctx, t, fb, Math.max(80, w), Math.max(48, h)));
         v.setContentDescription(R.id.w_art, b == null ? "Drinking now: nothing on your shelf" : "Drinking now: " + b.title);
-        boolean compact = h < 100;
-        v.setViewVisibility(R.id.w_log, compact ? View.GONE : View.VISIBLE);
+        // Logging a brew: the dock along the foot (150dp and taller) or the round button at the top right (shorter).
+        boolean compact = h < 100, dock = b != null && ShelfArt.docked(Math.max(48, h));
+        v.setViewVisibility(R.id.w_log, dock ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.w_logr, b != null && !compact && !dock ? View.VISIBLE : View.GONE);
         if (b == null) {
             v.setOnClickPendingIntent(R.id.w_root, open(ctx, "beans", 1));
-            v.setOnClickPendingIntent(R.id.w_log, open(ctx, "beans", 2));
         } else {
             v.setOnClickPendingIntent(R.id.w_root, open(ctx, "bean:" + id, 1));
             v.setOnClickPendingIntent(R.id.w_log, open(ctx, "log:" + id, 2));
+            v.setOnClickPendingIntent(R.id.w_logr, open(ctx, "log:" + id, 3));
         }
         return v;
     }

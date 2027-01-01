@@ -10,5 +10,5 @@ const r=await p.evaluate(()=>{const d=n=>{const t=new Date(Date.now()-n*864e5);r
   return out});
 r.forEach(x=>{console.log(x[0]);if(x[0].startsWith('FAIL'))fails++});
 for(const ro of ['light','']){await p.evaluate(ro=>{const b=BEANS.find(x=>x.shelf);b.roast=ro;const t=new Date(Date.now()-35*864e5);b.roastDate=t.toISOString().slice(0,10);openBean(b.id)},ro);await p.waitForTimeout(500);
-  const el=await p.$('.bd-shelf');await el.screenshot({path:'fresh-'+(ro||'unset')+'.png'});console.log(ro||'unset',await p.evaluate(()=>document.querySelector('.bd-fh').textContent+' | '+document.querySelector('.bd-fw').textContent));await p.evaluate(()=>$('vd').close());await p.waitForTimeout(300)}
+  const el=await p.$('.bd-fresh');await el.screenshot({path:'fresh-'+(ro||'unset')+'.png'});console.log(ro||'unset',await p.evaluate(()=>document.querySelector('.bd-fh').textContent+' | '+document.querySelector('.bd-fw').textContent));await p.evaluate(()=>$('vd').close());await p.waitForTimeout(300)}
 console.log('fails',fails);await b.close()})();

@@ -18,7 +18,7 @@ const r=await p.evaluate(()=>{const bn=BEANS[0];bn.flavours='Passion fruit, jasm
     hid:(()=>{let k;for(const v of V){for(const q in PROCESSES)if(!cupNotes(Object.assign({},S,{bean:null,roast:'light',variety:v.id,process:q}),{D:0}).length){k=[v.id,q];break}if(k)break}
       if(!k)return 'none empty';const keep=[S.bean,S.variety,S.process,S.roast];Object.assign(S,{bean:null,variety:k[0],process:k[1],roast:'light'});render();const h=$('o-cup').hidden;
       [S.bean,S.variety,S.process,S.roast]=keep;render();return h&&!$('o-cup').hidden})(),
-    dots:[...document.querySelectorAll('#o-chips .chip')].every(c=>c.querySelector('i.dot')),n:document.querySelectorAll('#o-chips .chip').length}});
+    dots:[...document.querySelectorAll('#o-chips .vx-nt')].every(c=>c.style.getPropertyValue('--nc')&&c.querySelector('i.vx-ns')),n:document.querySelectorAll('#o-chips .vx-nt').length}});
 const STRUCT=/^(bright|clean|balanced|sweet|syrupy|sour|thin|bitter|drying|harsh ferment|round body|roasty|tea-like|juicy acidity|crisp acidity|complex|smooth|mild)$/;
 ok('the bag\'s notes lead',['passion fruit','jasmine'].every(w=>r.mid.slice(0,3).includes(w)),r.mid);
 ok('what you tasted in this coffee is in it',r.mid.includes('mango'),r.mid);

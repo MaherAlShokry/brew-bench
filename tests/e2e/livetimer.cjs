@@ -64,7 +64,7 @@ await c.close();
 
 // Paused on the phone, reopened from the notification with the plan it was opened with (its dose and water).
 ({p,c,errs}=await run({state:{state:'pause',elapsed:42000,total:200000,key,name:'x',plan:JSON.stringify({r:{dose:18},water:288,set:{}})},open:'resume'}));await p.waitForTimeout(3500);
-t=await p.evaluate(()=>({open:$('timer').open,run:TM&&TM.run,el:TM&&TM.el,meta:$('timer').querySelector('.tm-meta').textContent}));
+t=await p.evaluate(()=>({open:$('timer').open,run:TM&&TM.run,el:TM&&TM.el,meta:$('timer').querySelector('.tm-meta').getAttribute('aria-label')}));
 ok('a paused brew reopens paused, with its own dose and water',t.open&&!t.run&&t.el===42&&t.meta.startsWith('18g : 288g'),t);
 ok('no errors',!errs.length,errs);await c.close();
 
@@ -75,9 +75,9 @@ const ag=await p.evaluate(()=>{const l=LOG.find(l=>againPlan(l));const s=okSnap(
   const bean=s.bean&&s.bean.id||l.beanId||l.snap.bean.id;DIALNEXT[bean]={brewer:s.b||r.b,recipe:r.name,g,set:settingFor(g,s.b||r.b,r.off||0)+1,temp:(s.t||r.temp)+2,taste:'sour',at:todayISO()};
   return{i:LOG.indexOf(l),dose:s.dose,water:s.water||r.water,name:r.name,label:gLabel(g,settingFor(g,s.b||r.b,r.off||0)+1),temp:(s.t||r.temp)+2}});
 await p.evaluate(()=>goTab('log'));await p.waitForTimeout(600);
-ok('a logged brew shows Brew again',await p.evaluate(i=>!!document.querySelector('[data-again="'+i+'"]'),ag.i));
+ok('a logged brew shows Brew again',await p.evaluate(i=>LOG_OPEN(i)&&!!document.querySelector('[data-again="'+i+'"]'),ag.i));
 await p.evaluate(i=>document.querySelector('[data-again="'+i+'"]').click(),ag.i);await p.waitForTimeout(900);
-t=await p.evaluate(()=>({open:$('timer').open,title:$('tm-title').textContent,meta:$('timer').querySelector('.tm-meta').textContent,toast:($('toast')||{}).textContent||document.body.innerText.match(/With your dial-in change[^\n]*/)?.[0]||''}));
+t=await p.evaluate(()=>({open:$('timer').open,title:$('tm-title').textContent,meta:$('timer').querySelector('.tm-meta').getAttribute('aria-label'),toast:($('toast')||{}).textContent||document.body.innerText.match(/With your dial-in change[^\n]*/)?.[0]||''}));
 ok('Brew again opens the timer on the same recipe, dose and water',t.open&&t.title===ag.name&&t.meta.startsWith(ag.dose+'g : '+ag.water+'g'),[t,ag]);
 ok('with the dial-in change kept for that coffee, said so',t.meta.includes(ag.label)&&t.meta.includes(ag.temp+'°C')&&/dial-in change/.test(t.toast),[t,ag]);
 ok('a brew whose recipe is gone has no Brew again',await p.evaluate(()=>againPlan({snap:{b:'v60',rec:'No such recipe',dose:15,water:250}})===null));

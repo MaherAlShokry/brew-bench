@@ -6,7 +6,7 @@ await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));await p.rou
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(800);
 ok(!(await p.$('.adv-invite')),'no separate invite card: it is in the + menu ('+mode+')');
 await p.click('#b-fab-add');await p.waitForTimeout(300);await p.click('[data-fab=advent]');await p.waitForTimeout(600);
-await p.fill('#ac-name','Coffee Advent 2026');await p.fill('#ac-roaster','Archers');await p.fill('#ac-year','2026');
+await p.fill('#ac-name','Coffee Advent 2026');await p.fill('#ac-roaster','Archers');await p.evaluate(()=>{const y=$('ac-year');y.value='2026';y.dispatchEvent(new Event('input',{bubbles:true}));y.dispatchEvent(new Event('change',{bubbles:true}))});
 await p.screenshot({path:'adv-ed-'+mode+'.png'});
 await p.click('#ac-save');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>CALS.length===1&&CALS[0].n===24&&CALS[0].g===50),'calendar saved with 24 × 50 g');
@@ -21,8 +21,9 @@ ok(await p.evaluate(()=>{const b=BEANS.find(x=>x.cal);return b&&b.cal.d===1&&b.t
 // add door 2 with rating via data
 await p.evaluate(()=>{const c=CALS[0];BEANS.unshift(okBean({id:'advtest2',name:'Ethiopia Guji',roaster:'Archers',origin:BEANS.find(x=>x.cal).origin,rating:4.5,cal:{id:c.id,d:2},ts:Date.now()}));BEANS.find(x=>x.cal&&x.cal.d===1).rating=3.5;saveBeans();openCal(c.id)});await p.waitForTimeout(400);
 ok(await p.$('.adv-door.lit[data-door="2"] .adv-dr'),'door 2 shows its rating');
-ok(await p.evaluate(()=>/2 of 24/.test(document.querySelector('.adv-ph b').textContent)),'progress 2 of 24');
-ok(await p.$$eval('#vd-in .clist .crow',l=>l.length)===2,'best of the box lists 2');
+ok(await p.evaluate(()=>document.querySelector('.ab-ring b').textContent==='2'&&/2 of 24 doors opened/.test(document.querySelector('.ab-ring').parentElement.getAttribute('aria-label'))),'progress 2 of 24');
+ok(await p.evaluate(()=>document.querySelectorAll('#vd-in .ab-t5 .t5-col[data-bean]').length===2),'best of the box lists 2');
+ok(await p.evaluate(()=>['taste','orig','rate','top'].every(k=>{document.querySelector('[data-abt="'+k+'"]').click();const e=document.querySelector('#vd-in [data-abp="'+k+'"]');return !e.hidden&&e.offsetHeight>40&&e.parentElement.classList.contains('vd-body')})&&document.querySelector('#adv-notes').offsetHeight>0),'every tab under the doors shows its own content, and the review stays');
 // box review
 await p.fill('#adv-notes','Great range, lots of Kenya.');await p.dispatchEvent('#adv-notes','change');
 ok(await p.evaluate(()=>CALS[0].notes==='Great range, lots of Kenya.'),'box review saved');
@@ -44,7 +45,7 @@ ok(await p.$('.adv-card'),'calendar card on the Coffees page');await (await p.$(
 ok(await p.evaluate(()=>BFILTERS.some(f=>f[0]==='advent')&&BEANS.filter(b=>bfKeep(b,'advent')).length===2),'Advent filter finds 2');
 // total rating = average of rated door coffees (3.5 and 4.5)
 ok(await p.evaluate(()=>{openCal(CALS[0].id);return document.querySelector('.adv-big').textContent.startsWith('4.0')&&/Average of the 2 coffees/.test(document.querySelector('.adv-sl small').textContent)}),'total rating is the average of rated doors (4.0)');
-ok(await p.evaluate(()=>!document.querySelector('#adv-rate')&&![...document.querySelectorAll('.adv-door')].some(x=>/Next/.test(x.textContent))&&!/Next/.test(document.querySelector('.adv-ph').textContent)),'no own-rating input, no "Next"');
+ok(await p.evaluate(()=>!document.querySelector('#adv-rate')&&![...document.querySelectorAll('.adv-door')].some(x=>/Next/.test(x.textContent))&&!/Next/.test(document.querySelector('.ab-hero').textContent)),'no own-rating input, no "Next"');
 // back gesture from a door's coffee and from a door's editor stays in the calendar
 await p.click('[data-door="2"]');await p.waitForTimeout(600);ok(await p.evaluate(()=>document.getElementById('vd-title').textContent==='Ethiopia Guji'),'door 2 opens its coffee');
 await p.goBack();await p.waitForTimeout(700);ok(await p.evaluate(()=>$('vd').open&&!!document.querySelector('.adv-grid')),'back from a door coffee returns to the calendar');

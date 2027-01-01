@@ -23,6 +23,8 @@ await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(500);await p.cl
 ok('again from Settings',await p.evaluate(()=>$('vd').open&&/worth knowing/.test($('vd').textContent)));
 ok('no errors (website)',!errs.length,errs);await c.close();
 ({p,c,errs}=await open(true,3,0));
+// (It waits for the opening scene, whose last frame is held while the app gets its pages ready: inkahead.cjs.)
+await p.waitForFunction(()=>$('vd').open,null,{timeout:20000}).catch(()=>{});
 const app=await p.evaluate(()=>[...document.querySelectorAll('.gk-tip b')].map(x=>x.textContent));
 ok('the Android app mentions the widgets',app.some(t=>/home screen/i.test(t)),app);
 ok('no errors (app)',!errs.length,errs);await c.close();

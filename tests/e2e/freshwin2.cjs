@@ -22,5 +22,5 @@ const r=await p.evaluate(()=>{const out=[];const ok=(n,c,x)=>out.push((c?'ok   '
   const all=W({roast:'dark',process:'swisswater',variety:'maragogype'});ok('always ordered',all.w[0]<all.w[1]&&all.w[1]<all.w[2],all);
   return out});r.forEach(x=>{console.log(x);if(x.startsWith('FAIL'))fails++});
 await p.evaluate(()=>{const b=BEANS.find(x=>x.shelf);Object.assign(b,{roast:'light',variety:'geisha',process:'natural'});const t=new Date(Date.now()-20*864e5);b.roastDate=t.toISOString().slice(0,10);openBean(b.id)});await p.waitForTimeout(500);
-console.log(await p.evaluate(()=>document.querySelector('.bd-fh').textContent+' | '+document.querySelector('.bd-fw').textContent));await (await p.$('.bd-shelf')).screenshot({path:'fresh2.png'});
+console.log(await p.evaluate(()=>document.querySelector('.bd-fh').textContent+' | '+document.querySelector('.bd-fw').textContent));await (await p.$('.bd-fresh')).screenshot({path:'fresh2.png'});
 console.log('errors',errs,'fails',fails);await b.close()})();
