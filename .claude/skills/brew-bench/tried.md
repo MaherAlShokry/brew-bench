@@ -118,6 +118,9 @@ the spare room out. Photo cards, cards of sentences and list rows stay left. `ti
 Give the two or three things that must keep pace with the edge a do-nothing clip of their own; on a whole grid (17 word tiles) it cost 50 ms of frames.
 Something small can vanish in one frame too: the greeting beside your picture did, on every page opened inside a section, and only an unbroken video
 of real taps showed it. Watch one after every motion change, from the first page to the last.
+- **A pause only counts if it comes back (Jan 1):** on a slow machine the tapped card's dip and the wait for the page to be drawn look like a slide
+  that stops, and six frames go missing now and then with nothing running in the app. Start the clock at the page's own first step, and do a paused
+  move over before blaming the app. Plant a real pause once to see that the check still catches it.
 - **Measuring inside a slide (Dec 31):** `getBoundingClientRect` gives the size on screen, scaled by any slide in progress. The origins map
   resizes as it zooms, so its touch areas were set from the half-way size, one zoom behind. Use `clientWidth` for an element that may be moving.
 - **A new font's digits (Dec 31):** check their widths before swapping. Albert Sans has no fixed-width digits (the "1" is half a "4"), so the clock
