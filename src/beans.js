@@ -100,6 +100,13 @@ function rebuyBean(b,rd,g){const opened=b.diary.find(e=>e.k==='opened'),last=b.d
   b.bags=[...(b.bags||[]),{id:uid(),rd:b.roastDate||'',g:b.bag||0,on:opened?opened.d:(b.tried||tsISO(b.ts)),off:last&&(!opened||last.d>=opened.d)?last.d:todayISO()}].slice(-40);
   b.roastDate=rd||'';if(g>0)b.bag=g;setLeft(b,b.bag||null);b.shelf=true;b.again='yes';
   b.diary.unshift(okEntry({k:'opened',d:todayISO(),t:'Bought it again'+(buys(b)>2?' ('+ordinal(buys(b))+' bag)':'')}));saveBeans()}
+// A new bag, in one sheet: its roast date and size (#543). The calendar takes the sheet's place while a date is picked,
+// then the sheet is back with that date in it.
+function newBag(b,rd,g,done){askSheet({title:'New bag of '+beanTitle(b)+' · bag '+(buys(b)+1),text:(b.shelf?'This':'The last')+' bag moves to Earlier bags.',icon:'bag',ok:'Add the bag',
+    head:'<div class="nb-rd"><label for="nb-rd">Roast date</label><input type="date" id="nb-rd" max="'+todayISO()+'" value="'+rd+'"></div><span class="nb-gl" aria-hidden="true">Bag size</span>',
+    input:{value:g||b.bag||250,unit:'g',step:10,min:50,max:5000,label:'Bag size in grams'}}).then(n=>{
+      if(n!=null){rebuyBean(b,dt.value<=todayISO()?dt.value:'',Math.round(n));done()}else if(!dt.isConnected)newBag(b,dt.value,+gr.value||0,done)});
+  const dt=$('nb-rd'),gr=$('ask-v')}
 const fmtD=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
 const ordinal=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 let BEANS=load('bb-beans',[]);BEANS=Array.isArray(BEANS)?BEANS.map(okBean).filter(Boolean):[];
@@ -336,7 +343,7 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
         '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
       '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'};
   const drawSel=()=>{const wl=L.map(tnLeaf);drawWheel();
-    $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x npill" style="--fc:'+(n?n.c:'var(--muted)')+'">'+npD(n?n.c:'#9AA0A8')+esc(npCap(n?n.n:w))+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
+    $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x npill" style="--fc:'+tnColor(w)+'">'+npD(tnColor(w))+esc(npCap(n?n.n:w))+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
       '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
     {const nn=$('tn-n');if(nn)nn.textContent=L.length?(opt.count?L.length+' note'+(L.length===1?'':'s'):L.length+' of '+TN_MAX):''}if(opt.onChange)opt.onChange(L.slice());drawSug();drawFam()};
@@ -618,7 +625,7 @@ function surpLib(b,goal,not){const all=RECIPES.map((r,i)=>i).filter(i=>RFAM(RECI
   let pool=all.filter(fit);if(pool.length<2)pool=all;const seen=SURP_SEEN[b]||(SURP_SEEN[b]=new Set());
   let fresh=pool.filter(i=>!seen.has(i)&&i!==not);if(!fresh.length)fresh=all.filter(i=>!seen.has(i)&&i!==not);if(!fresh.length){all.forEach(i=>seen.delete(i));fresh=pool.filter(i=>i!==not)}
   const i=fresh[Math.floor(Math.random()*fresh.length)];seen.add(i);return i}
-function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)];if(!beans.length){toast('Add a coffee to your gallery first','err');return}
+function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)];if(!beans.length){toast('Add a coffee to Beans first','err');return}
   const brewers=[...new Set([...MYB,'v60','origami','sw','frenchpress'].map(CANONB))].filter(k=>BREWERS[k]&&MK_TYPES.includes(BREWERS[k].type)&&!BREWERS[k].of).slice(0,8);
   const t=tasteOf(BEANS,LOG.filter(isMine)),lean=FY_LEAN(t),leanGoal=t.families.length?(lean==='bright'?'bright':lean==='round'?'sweet':'balanced'):null;
   const st={bean:bid&&beanById(bid)?bid:beans[0].id,b:MYB.find(k=>brewers.includes(k))||brewers[0],goal:leanGoal||'balanced',seed:1,rec:null,lib:-1,busy:false,lock:{bean:false,b:false,goal:false},job:0,open:null,spin:false};
@@ -736,16 +743,16 @@ const logDay=l=>{if(!l)return '';const t=+l.ts||(ISO_D.test(String(l.date||'').s
 function brewStreak(ml=MYLOG()){const ds=[...new Set(ml.map(logDay).filter(d=>ISO_D.test(d)))].sort();let best=0,run=0,prev=null;
   for(const d of ds){run=prev&&Math.round((Date.parse(d)-Date.parse(prev))/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
 const TROPHIES=[
-  ['first','First bag','Add your first coffee to the cabinet','☕',s=>[s.n,1]],['ten','Ten bags','Ten bags bought, bought-again ones included','🛍️',s=>[s.bags,10]],['fifty','The collector','Fifty coffees in the cabinet','🏛️',s=>[s.n,50]],
+  ['first','First bag','Add your first coffee','☕',s=>[s.n,1]],['ten','Ten bags','Ten bags bought, bought-again ones included','🛍️',s=>[s.bags,10]],['fifty','The collector','Fifty coffees in Beans','🏛️',s=>[s.n,50]],
   ['birth','Where it began','A coffee from Ethiopia, the birthplace of Arabica','🐐',s=>[+s.eth,1]],['mocha','The Mocha road','A coffee from the Arabian Peninsula','⛵',s=>[+s.arabia,1]],
   ['pass5','Stamped passport','Coffees from five origins','🛂',s=>[s.o.size,5]],['pass15','Globetrotter','Coffees from fifteen origins','🌍',s=>[s.o.size,15]],['regions','All five regions','A coffee from every coffee region','🧭',s=>[s.regs.size,5]],
-  ['procs','Process explorer','Five different processes','🧪',s=>[s.procs.size,5]],['wild','Wild side','An anaerobic, carbonic or co-fermented coffee','🍷',s=>[+s.wild,1]],['geisha','Geisha club','A Geisha in the cabinet','🌸',s=>[+s.geisha,1]],
+  ['procs','Process explorer','Five different processes','🧪',s=>[s.procs.size,5]],['wild','Wild side','An anaerobic, carbonic or co-fermented coffee','🍷',s=>[+s.wild,1]],['geisha','Geisha club','A Geisha in Beans','🌸',s=>[+s.geisha,1]],
   ['roasters','Roastery hopper','Coffees from five roasteries','🔥',s=>[s.roasters.size,5]],['done','Clean plate','Finish ten bags','🏁',s=>[s.done,10]],
   ['perfect','Perfect five','Rate a coffee five beans','✨',s=>[+s.perfect,1]],['crowned','Crowned','A full top 3 for a year','👑',s=>[+s.crowned,1]],
   ['atlas','Atlas','Coffees from twenty-five origins','🗺️',s=>[s.o.size,25]],
   ['blend1','The blender','Add your first blend','🌍',s=>[s.blends,1]],['blendworld','Around the world','A blend of three or more countries','🧳',s=>[+s.blendWide,1]],
-  ['blendcont','Bridges','A blend from two coffee regions, say Africa and South America','🌉',s=>[+s.blendRegs,1]],['blend5','Master blender','Five blends in the cabinet','🎛️',s=>[s.blends,5]],['two','Two sides','A washed and a natural from the same origin','☯️',s=>[+s.two,1]],
-  ['sl','Kenyan classics','An SL28 or SL34','🦁',s=>[+s.sl,1]],['decaf','Night owl','A decaf in the cabinet','🦉',s=>[+s.decaf,1]],
+  ['blendcont','Bridges','A blend from two coffee regions, say Africa and South America','🌉',s=>[+s.blendRegs,1]],['blend5','Master blender','Five blends in Beans','🎛️',s=>[s.blends,5]],['two','Two sides','A washed and a natural from the same origin','☯️',s=>[+s.two,1]],
+  ['sl','Kenyan classics','An SL28 or SL34','🦁',s=>[+s.sl,1]],['decaf','Night owl','A decaf in Beans','🦉',s=>[+s.decaf,1]],
   ['fresh','Straight from the roaster','Add a coffee within three days of its roast','⏱️',s=>[+s.fresh,1]],['critic','The critic','Rate twenty coffees','🧐',s=>[s.rated,20]],
   ['notes','Tasting notes','Tasting notes on ten coffees','👃',s=>[s.noted,10]],['again','Old faithful','Buy a coffee again','💛',s=>[+s.again,1]],
   ['rebuy','Back for more','Buy two different coffees again','🔁',s=>[s.rebought,2]],['regular','The regular','Buy the same coffee three times','🤝',s=>[s.maxBuys,3]],
@@ -770,7 +777,7 @@ const TROPHIES=[
   // Rarer coffees.
   ['yemen3','Yemeni names','Coffees of three Yemeni varieties, such as Udaini, Dawairi and Tufahi','🏔️',s=>[s.yemenv,3]],['heir3','Heirloom hunter','Three coffees of Ethiopian landraces','🌿',s=>[s.heir,3]],
   ['rare','Rare find','A rare variety: Sidra, Laurina, Wush Wush, Bernardina and the like','💎',s=>[+s.rare,1]],['species','Beyond arabica','A coffee of another species: eugenioides, stenophylla, liberica or robusta','🧬',s=>[+s.species,1]],
-  ['pink','Think pink','A Pink Bourbon in the cabinet','🎀',s=>[+s.pink,1]],['procs10','Process nerd','Ten different processes','⚗️',s=>[s.procs.size,10]],
+  ['pink','Think pink','A Pink Bourbon in Beans','🎀',s=>[+s.pink,1]],['procs10','Process nerd','Ten different processes','⚗️',s=>[s.procs.size,10]],
   ['pass10','Frequent flyer','Coffees from ten origins','✈️',s=>[s.o.size,10]],['roast10','Roastery road trip','Coffees from ten roasteries','🚐',s=>[s.roasters.size,10]]];
 /* Seasonal trophies: each runs in its own window every year (northern-hemisphere seasons, coffee's new-crop arrivals,
    International Coffee Day, the month of a world final) and is earned once per year, kept with its year. Only what
@@ -815,6 +822,8 @@ function checkTrophies(){const st=cabStats(),first=!TGOT||typeof TGOT!=='object'
   // A seasonal trophy gets its own moment with the Seasons look: the season's things fall past its name (seasons.js).
   if(!first&&sn.length&&UI.vibe==='seasons'&&typeof seasonCelebrate==='function')setTimeout(()=>seasonCelebrate(sn[0]),700);
   save('bb-trophies',TGOT);if(!first&&news.length)setTimeout(()=>(okBuzz([12,50,12,50,22]),toast((news.length>1?'Trophies unlocked: ':'Trophy unlocked: ')+(news.length>3?news.slice(0,3).join(', ')+' and '+(news.length-3)+' more':news.join(', ')),'tro')),600)}
+// A trophy won today by something you then take back (a coffee added by mistake) goes with it; any older one stays yours.
+function dropTrophies(){const st=cabStats(),t=todayISO();let n=0;for(const [id,,,,f] of TROPHIES)if(TGOT&&TGOT[id]===t){const [h,need]=f(st);if(h<need){delete TGOT[id];n=1}}if(n)save('bb-trophies',TGOT)}
 
 /* ---------- From your cabinet: one coffee a day ---------- */
 // Like the word of the day: a coffee from your cabinet, chosen for the date. A bag that needs you comes first (just at
@@ -826,14 +835,14 @@ function cabinetDay(when){const day=when||new Date(),iso=day.getFullYear()+'-'+S
   for(const b of shelf){const d=b.roastDate?at(b.roastDate):null,c=cupsLeft(b),fw=freshWin(b).w;
     // Each nudge comes on a few days, not every day: the peak on days 4 and 5, fading once a week, running low every third day.
     if(d!=null&&d>=fw[0]&&d<=fw[0]+1)need.push({b,k:'peak',title:beanTitle(b)+' is at its peak',text:'Day '+d+' off roast: its best weeks start now. Brew it today.'});
-    else if(c!=null&&c<=2&&seed%3===0)need.push({b,k:'low',title:c?'Only '+gramsLeft(b)+' g of '+beanTitle(b)+' left':beanTitle(b)+' is empty',text:c?'Make the last of it count.':'Finish the bag in its page to move it into the cabinet.'});
+    else if(c!=null&&c<=2&&seed%3===0)need.push({b,k:'low',title:c?'Only '+gramsLeft(b)+' g of '+beanTitle(b)+' left':beanTitle(b)+' is empty',text:c?'Make the last of it count.':'Finish the bag on its page to move it to Finished.'});
     else if(d!=null&&d>fw[2]&&d<=fw[2]+30&&(d-fw[2]-1)%7===0)need.push({b,k:'fade',title:beanTitle(b)+' is fading',text:'Day '+d+' off roast. Brew it soon: a little finer and hotter brings it back.'})}
   if(need.length)return pick(need);
   const md=iso.slice(5),ago=BEANS.filter(b=>b.tried&&b.tried.slice(5)===md&&b.tried<iso);
   if(ago.length){const b=pick(ago),y=+iso.slice(0,4)-+b.tried.slice(0,4);return{b,k:'ago',title:(y===1?'A year':y+' years')+' ago today',text:'You tried '+beanTitle(b)+(b.roaster?' from '+b.roaster:'')+(b.rating?' and gave it '+String(b.rating).replace('.5','½')+' beans.':'.')}}
   const fav=BEANS.filter(b=>b.rating>=3.5);
   const b=pick(fav.length?fav:BEANS);return{b,k:'fav',title:beanTitle(b),text:[b.roaster,b.origin?originName(b.origin):'',b.rating?String(b.rating).replace('.5','½')+' beans':''].filter(Boolean).join(' · ')+(b.flavours?'. You tasted '+b.flavours.split(/\s*[,;·]\s*/).slice(0,3).join(', ')+'.':'.')}}
-const DAYK={peak:'At its peak',low:'Running low',fade:'Brew it soon',ago:'On this day',mem:'A memory',fav:'From your cabinet'};
+const DAYK={peak:'At its peak',low:'Running low',fade:'Brew it soon',ago:'On this day',mem:'A memory',fav:'From your coffees'};
 /* ---------- The daily reminder on the phone ---------- */
 // In the Android app, the coffee of the day can also arrive as a notification at a time you choose. The next two weeks
 // are scheduled ahead, each with that day's coffee, and scheduled again whenever the app opens or the cabinet changes.
@@ -843,7 +852,7 @@ async function scheduleReminders(){const ln=LN();if(!ln)return false;
   try{await ln.cancel({notifications:RIDS.map(id=>({id}))})}catch(e){}
   if(!REMIND.on)return dailyNotes('cabinet',[]);const [h,m]=REMIND.t.split(':').map(Number),now=new Date(),list=[];
   const ph={};for(let i=0;i<14;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(at<=now)continue;const c=cabinetDay(at),yn=at.getMonth()===0&&at.getDate()===1?yicNote(at.getFullYear()-1,RIDS[i],at):null;if(yn){list.push(yn);continue}
-    list.push(c?await cabinetNote(c,RIDS[i],at,ph):{id:RIDS[i],at,tag:'Coffee of the day',title:'Time for a good cup',body:'Add the bag you’re drinking to your cabinet and keep its story.',line:'Add the bag you’re drinking to your cabinet.',text:'Add the bag you’re drinking to your cabinet and keep its story.',icon:'bean',open:'beans',acts:[['Add a coffee','beans']]})}
+    list.push(c?await cabinetNote(c,RIDS[i],at,ph):{id:RIDS[i],at,tag:'Coffee of the day',title:'Time for a good cup',body:'Add the bag you’re drinking to Beans and keep its story.',line:'Add the bag you’re drinking to Beans.',text:'Add the bag you’re drinking to Beans and keep its story.',icon:'bean',open:'beans',acts:[['Add a coffee','beans']]})}
   return dailyNotes('cabinet',list)}
 // One coffee-of-the-day note, laid out for the phone's own notification (DailyNotes.java): the photo (a small copy, made
 // once per coffee for the two weeks), the title and one line closed; opened, a line of facts, your diary note in its
@@ -1027,7 +1036,7 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{
     if(k==='bean'&&beanById(id)){showTab('beans');openBean(id);return}
     // A coffee fact's note: what it is about, or Today in coffee on Explore.
     if(k==='fact'){let g=null;try{g=JSON.parse(String(o).slice(5))}catch(e){}if(goFact(g))return;goTab('explore');setTimeout(()=>{const t=document.querySelector('#explore .today');if(t)t.scrollIntoView({block:'start',behavior:'smooth'})},400);return}
-    if(k==='log'){if(LEDIT)endEdit();LBEAN=id&&beanById(id)?id:null;renderLBean();renderFlForm();showTab('log');openLogForm(false);return}
+    if(k==='log'){if(LEDIT)endEdit();lfWipe();LBEAN=id&&beanById(id)?id:null;renderLBean();renderFlForm();showTab('log');openLogForm(false);return}
     // Recipe keys hold a colon themselves ("r:kasuya-4-6"), so the rest of the request is the key.
     const rest=String(o).slice(k.length+1);
     if(k==='recipe'||k==='timer'){const i=rByKey(rest);if(i>=0){showTab('recipes');if(k==='timer')openTimer(i);else openRecipe(i);return}showTab('recipes');return}
@@ -1056,7 +1065,7 @@ function cabinetDayHTML(){const c=cabinetDay();if(!c)return '';
   // terracotta once it's fading), the reason as a pill, the title and the line, and a round arrow to open it.
   const f=typeof fresh==='function'?fresh(c.b):null,fc={rest:'#6E8FA8',peak:'#4F8A3C',good:'#C9823F',fade:'#B5533C'}[f&&f.k]||'#C9823F',fr=f?Math.max(.06,Math.min(1,f.d/60)):0,C=2*Math.PI*36;
   return '<button type="button" class="cday cday2 k-'+c.k+'" data-bean="'+c.b.id+'" style="--fc:'+fc+'"><span class="cd-pl">'+(f?'<svg class="cd-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="t"/><circle cx="40" cy="40" r="36" class="a" stroke-dasharray="'+(fr*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 40 40)"/></svg>':'')+beanPic(c.b,'cd')+(f?'<span class="cd-day"><b>'+f.d+'</b>days</span>':'')+'</span>'+
-    '<span class="cd-tx"><small class="cd-k">'+esc(c.k==='fav'?'From your cabinet':DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span><span class="cd-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'}
+    '<span class="cd-tx"><small class="cd-k">'+esc(c.k==='fav'?'From your coffees':DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span><span class="cd-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'}
 
 /* Ratings are drawn as coffee beans: a filled bean, half a bean, or an empty one. */
 const BEAN_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
@@ -1124,7 +1133,7 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;
   // flicker opening a calendar). The full one is read in at start-up (advent.js), so it's usually what's shown.
   if(big&&el.classList.contains('adv-hero')){const f=BIMG.peek(id)||BIMG.peekThumb(id);if(f){put(f,true);return}BIMG.get(id).then(u=>{if(u&&el.isConnected)put(u,false)});return}
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
-    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='sync';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now';const old=el.querySelector(':scope>img');if(old)old.replaceWith(i);else el.prepend(i);el.classList.add('has')}).catch(()=>{})}),620);return}
+    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u)el.classList.toggle('nil',!el.querySelector(':scope>img'));if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='sync';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now';const old=el.querySelector(':scope>img');if(old)old.replaceWith(i);else el.prepend(i);el.classList.add('has')}).catch(()=>{})}),620);return}
   // A tiny picture takes the small copy.
   if(SMALLPIC(el)){const s=BIMG.peekSmall(id);if(s){put(s,true);return}BIMG.small(id).then(u=>{if(u)put(u,false)});return}
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
@@ -1199,19 +1208,18 @@ function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).
     const o=x.o&&x.o!=='blend'?originName(x.o):'';
     return '<button type="button" class="t5-run"'+go(x,i)+'>'+lr+t5pl(x)+'<span class="t5-rt"><b>'+esc(x.name)+'</b>'+(x.ro||o?'<small>'+esc([x.ro,o].filter(Boolean).join(' · '))+'</small>':'')+'</span>'+
       '<i class="t5-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>'};
-  // The five in figures, on a ticket as on a roastery's page.
-  const tix=()=>{const bs=(t?t.ids:[]).filter(Boolean).map(beanById).filter(Boolean);if(!bs.length)return '';
-    const o=new Set(bs.map(realO).filter(Boolean)).size,r=new Set(bs.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,rt=bs.filter(b=>b.rating),av=rt.length?rt.reduce((s,b)=>s+b.rating,0)/rt.length:0,
-      tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
-    return '<div class="ro-tix t5-tix" role="group" aria-label="Your top 5 in figures">'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(r,r===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'};
+  // The five in figures, under the heading: the coffees shown, those since removed included.
+  const figs=()=>{const v=(t?t.ids:[]).filter(Boolean).map(id=>t5v(t,id)).filter(x=>x.b||x.o||x.ro);if(!v.length)return '';
+    const o=new Set(v.map(x=>x.b?realO(x.b):x.o!=='blend'&&x.o).filter(Boolean)).size,r=new Set(v.map(x=>x.ro.toLowerCase()).filter(Boolean)).size,rt=v.map(x=>+x.v.rating).filter(Boolean),av=rt.reduce((a,b)=>a+b,0)/rt.length;
+    return '<small>'+[o&&o+' origin'+(o===1?'':'s'),r&&r+(r===1?' roastery':' roasteries'),av&&av.toFixed(1).replace(/\.0$/,'')+' average'].filter(Boolean).join(' · ')+'</small>'};
   const yrs=[...new Set([cy,...years])].sort((a,b)=>b-a),w=at(0)||at(1)||at(2);
   const hm=t?hmOf(t):[];
-  return '<div class="shelf-h crown-h"><b>Top 5 of '+y+'</b><span class="rov-acts">'+(t&&t.ids.some(Boolean)?'<button type="button" class="sh-mini ic" data-t5share="'+y+'" aria-label="Share your top 5 of '+y+'" title="Share">'+SH_ICO+'</button>':'')+
+  return '<div class="shelf-h crown-h"><b>Top 5 of '+y+figs()+'</b><span class="rov-acts">'+(t&&t.ids.some(Boolean)?'<button type="button" class="sh-mini ic" data-t5share="'+y+'" aria-label="Share your top 5 of '+y+'" title="Share">'+SH_ICO+'</button>':'')+
       (n?'<button type="button" class="sh-mini ic" data-top3="'+y+'" data-slot="0" aria-label="'+(has?'Change your top 5 of '+y:'Pick your top 5 of '+y)+'" title="'+(has?'Change':'Pick')+'">'+lIc(has?'edit':'plus')+'</button>':'')+'</span></div>'+
     (yrs.length>1?'<div class="crown-yrs" role="group" aria-label="Year">'+yrs.map(x=>'<button type="button" data-py="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>':'')+
     '<div class="t5-stage" style="--rc:'+regCol(w?w.o:'')+'"><span class="t5-bg" aria-hidden="true">'+(w&&w.o?bpScene(w.o,'t5-scene'):'')+'</span>'+
       '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+
-    (n>3||(t&&(t.ids[3]||t.ids[4]))?'<div class="t5-runs">'+[3,4].map(run).join('')+'</div>':'')+tix()+
+    (n>3||(t&&(t.ids[3]||t.ids[4]))?'<div class="t5-runs">'+[3,4].map(run).join('')+'</div>':'')+
     (hm.length||n>3?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b>'+(n&&hm.length?'<button type="button" class="t5-chg" data-top3="'+y+'" data-slot="hm">Change</button>':'')+'</div>'+
       '<div class="t3hm-l">'+hm.map(id=>{const x=t5v(t,id);return '<button type="button" class="t3hm-i"'+(x.b?' data-bean="'+id+'"':'')+'>'+t5pl(x)+'<small>'+esc(x.name)+'</small></button>'}).join('')+
         (n&&hm.length<HM_MAX?'<button type="button" class="t5-hmadd" data-top3="'+y+'" data-slot="hm" aria-label="Add an honourable mention">'+T5_PLUS+'<small>Add</small></button>':'')+'</div></div>':'')+
@@ -1303,9 +1311,6 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
   p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+
     (fav?'<div class="rv-lead">'+favCard(fav)+star(fav.name,!!picked)+'</div>':'')+
-    // Your roasteries in figures, on a ticket as on a roastery's page.
-    (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
-      return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
   hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
@@ -1315,10 +1320,10 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
     roasters=new Set(BEANS.map(b=>b.roaster.toLowerCase()).filter(Boolean)).size,origins=new Set(BEANS.map(realO).filter(Boolean)).size,
     last=[...BEANS].sort((a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts).slice(0,3);
   const h=$('bg-hero');h.className='bg-hero'+(N?'':' empty');
-  h.innerHTML='<div class="bgh-tx"><span class="bgh-k"><span class="bgh-ss">'+seasonTag().replace(/ · $/,'')+'</span><span class="bgh-j">'+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s journal':'Your coffee journal')+'</span></span>'+
+  h.innerHTML='<div class="bgh-tx"><span class="bgh-k"><span class="bgh-ss">'+seasonTag().replace(/ · $/,'')+'</span><span class="bgh-j">'+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s coffees':'Your coffees')+'</span></span>'+
       (N?'<h3><span class="nw">'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+'</span>'+(origins?' <em>'+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
         '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
-        :'<h3>Start your <em>coffee journal</em></h3><p>Scan a bag or add one by hand, then rate it in beans.</p>')+
+        :'<h3>Add your <em>first coffee</em></h3><p>Scan a bag or add one by hand, then rate it in beans.</p>')+
       '</div><div class="bgh-fan" aria-hidden="true">'+(last.length?last.map(b=>beanPic(b)).join(''):'<span class="bpic"><span class="bph">'+beanSVG+'</span></span>')+'</div>'+
     // An empty collection gets scan and add right here; once there are coffees the page's + has them (and your scans).
     (N?'':'<div class="bgh-acts"><button type="button" class="bgh-btn main" id="bg-scan" aria-label="Scan a bag" title="Scan a bag">'+SCAN_ICO+'</button><button type="button" class="bgh-btn" id="bg-add" aria-label="Add a coffee" title="Add a coffee">'+PLUS_ICO+'</button>'+
@@ -1362,9 +1367,9 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     if(b){const l=b.offsetLeft-8,r=b.offsetLeft+b.offsetWidth+8;if(l<st.scrollLeft||r>st.scrollLeft+st.clientWidth)st.scrollTo({left:l<st.scrollLeft?l:r-st.clientWidth,behavior:RM()?'auto':'smooth'})}},0));
   {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(scrollY>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
-  if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+epl(EMPTY_IL.bags)+'<b>Your coffee gallery</b><p>Every bag you try, with its photo, notes and brews.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
+  if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+epl(EMPTY_IL.bags)+'<b>Your coffees</b><p>Every bag you try, with its photo, notes and brews.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
   const fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));BF=BF.filter(f=>fs.some(([x])=>x===f));
-  p.innerHTML=shelfHTML()+(typeof advHTML==='function'?advHTML():'')+seasonDeckHTML()+'<div id="bg-yic"></div>'+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" id="bg-gv" aria-label="'+(BGV==='grid'?'Show as a list':'Show as photos')+'" title="'+(BGV==='grid'?'List':'Photos')+'">'+(BGV==='grid'?GV_LIST:GV_GRID)+'</button><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
+  p.innerHTML=shelfHTML()+(typeof advHTML==='function'?advHTML():'')+seasonDeckHTML()+'<div id="bg-yic"></div>'+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" id="bg-gv" aria-label="'+(BGV==='grid'?'Show as a list':'Show as photos')+'" title="'+(BGV==='grid'?'List':'Photos')+'">'+(BGV==='grid'?GV_LIST:GV_GRID)+'</button><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffees" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
   // The shelf, season card and trophies above the grid have photos too: they're watched like the grid's, so a redraw
   // (after adding or editing a coffee) shows them again instead of leaving the ones off screen blank until a restart.
   {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true);return}if(e.target.closest('[data-fcmap]'))showTab('map')}}
@@ -1600,20 +1605,20 @@ function shelfOrder(){const k=new Map();for(const b of BEANS.filter(x=>x.shelf))
 function shelfHTML(){const sh=shelfOrder();
   return '<div class="shelf-h"><b>Drinking now</b>'+(sh.length?'<button type="button" class="sh-mini ic" data-shelfshare aria-label="Share what you’re drinking" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     (sh.length?'<div class="clist now bshelf2">'+sh.map((b,i)=>nowCard(b,i)).join('')+'</div>'
-     :'<p class="shelf-empty">The bags you’re drinking now show here, with how fresh they are and what’s left. Mark a coffee as “Drinking it” from its page.</p>')}
+     :'<p class="shelf-empty">The bags you’re drinking now show here, with how fresh they are and what’s left. Tap “Drinking again” on a coffee’s page to bring it back.</p>')}
 // New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
-// each origin's harvest months, as the map's In season). The ones already in your gallery say how many you have.
+// each origin's harvest months, as the map's In season). The ones already in Beans say how many you have.
 // Tapping one opens it on the map. With the Seasons look it takes the season's colours like the rest of the page.
 function freshCropHTML(deck){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
   const have=new Map();for(const b of BEANS){const o=realO(b);if(o)have.set(o,(have.get(o)||0)+1)}
   const order=ks.slice().sort((a,b)=>(have.get(b)||0)-(have.get(a)||0)||ALLO()[a].name.localeCompare(ALLO()[b].name)).slice(0,10);
   const mine=ks.filter(k=>have.get(k)).length;
   if(deck)return '<div class="fcrop cd-c" role="region" aria-label="New crop arriving"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_LEAF+'</span><span class="lgf-at"><b>New crop arriving</b><small>'+
-    esc('Fresh from '+ks.length+' origins this month'+(mine?', '+mine+' in your gallery':''))+'</small></span></span>'+
-    '<span class="cd-flags">'+order.slice(0,8).map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o cd-f'+(n?' have':'')+'" data-fco="'+k+'"><span class="cd-ff" aria-hidden="true">'+flagOf(k)+'</span><small>'+esc(o.name)+'</small>'+(n?'<i class="cd-tk" aria-label="In your gallery">'+SXI.check+'</i>':'')+'</button>'}).join('')+'</span><button type="button" class="cd-tros cd-map" data-fcmap><span class="cd-mt">See them on the map</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+    esc('Fresh from '+ks.length+' origins this month'+(mine?', '+mine+' in Beans':''))+'</small></span></span>'+
+    '<span class="cd-flags">'+order.slice(0,8).map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o cd-f'+(n?' have':'')+'" data-fco="'+k+'"><span class="cd-ff" aria-hidden="true">'+flagOf(k)+'</span><small>'+esc(o.name)+'</small>'+(n?'<i class="cd-tk" aria-label="In Beans">'+SXI.check+'</i>':'')+'</button>'}).join('')+'</span><button type="button" class="cd-tros cd-map" data-fcmap><span class="cd-mt">See them on the map</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
   return '<div class="fcrop" role="region" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
-    esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in your gallery':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
-    '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
+    esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in Beans':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
+    '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in Beans">'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
 // The trophies you've earned, along the top of the cabinet.
 // This season's challenges: what's running, how far along you are and how long is left.
 function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
@@ -1804,11 +1809,11 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
 const scanBean=s=>{const n=scanTitle(s.sc,s.info).toLowerCase(),r=(scRoaster(s)||'').toLowerCase();return BEANS.find(b=>b.scan&&b.scan===s.id)||BEANS.find(b=>beanTitle(b).toLowerCase()===n&&(b.roaster||'').toLowerCase()===r)};
 function renderBeanScans(){const p=$('bv-scans');if(!p)return;
   const inG=SCANS.filter(s=>scanBean(s)).length;
-  p.innerHTML='<div class="shelf-h"><b>Your scans</b><span class="rov-acts">'+(inG?'<button type="button" class="sh-mini ic" id="sc-tidy" aria-label="Clear the '+inG+' scan'+(inG===1?'':'s')+' already in your gallery" title="Clear scans already in your gallery">'+lIc('sweep')+'</button>':'')+'<button type="button" class="sh-mini ic" data-view="coffees" aria-label="Back to your coffees" title="Back to your coffees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'+
+  p.innerHTML='<div class="shelf-h"><b>Your scans</b><span class="rov-acts">'+(inG?'<button type="button" class="sh-mini ic" id="sc-tidy" aria-label="Clear the '+inG+' scan'+(inG===1?'':'s')+' already in Beans" title="Clear scans already in Beans">'+lIc('sweep')+'</button>':'')+'<button type="button" class="sh-mini ic" data-view="coffees" aria-label="Back to your coffees" title="Back to your coffees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'+
     (SCANS.length?'<div class="srows">'+SCANS.map((s,i)=>{const b=scanBean(s);return '<div class="srow"><button type="button" class="srow-main" data-scan="'+i+'" aria-label="Open this scan"><span class="srow-pic">'+(s.t?'<img src="'+s.t+'" alt="">':beanSVG)+'</span>'+
       '<span class="srow-tx"><b>'+esc(scanTitle(s.sc,s.info))+'</b><small>'+esc([scRoaster(s),s.when].filter(Boolean).join(' · '))+'</small></span></button>'+
-      '<span class="srow-acts">'+(b?ib('ok','data-bean="'+b.id+'"','In your gallery: open '+beanTitle(b),'sm srow-in'):ib('plus','data-scanadd="'+i+'"','Add to gallery','main sm'))+ib('del','data-scandel="'+i+'"','Delete this scan','sm')+'</span>'+'</div>'}).join('')+'</div>'
-     :'<p class="hint" style="margin-top:14px">Bags you scan appear here, ready to add to your gallery.</p>')}
+      '<span class="srow-acts">'+(b?ib('ok','data-bean="'+b.id+'"','In Beans: open '+beanTitle(b),'sm srow-in'):ib('plus','data-scanadd="'+i+'"','Add to Beans','main sm'))+ib('del','data-scandel="'+i+'"','Delete this scan','sm')+'</span>'+'</div>'}).join('')+'</div>'
+     :'<p class="hint" style="margin-top:14px">Bags you scan appear here, ready to add to Beans.</p>')}
 // Tidy scans: take some off the list at once, with undo; their photos go once the undo has passed.
 function dropScans(list,msg){const before=SCANS.slice();SCANS=before.filter(x=>!list.includes(x));save('bb-scans',SCANS);
   const redraw=()=>{renderBeanScans();if(typeof renderScanList==='function')renderScanList();renderBeansIfChanged()};redraw();
@@ -1842,7 +1847,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0);tapOpen(t,()=>openTop3(y,sl));return}
   const sa=e.target.closest('[data-scanadd]');if(sa){addScanToGallery(+sa.dataset.scanadd);return}
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
-  if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in your gallery');return}
+  if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in Beans');return}
   const sc=e.target.closest('[data-scan]');if(sc){openSavedScan(+sc.dataset.scan);return}
   {const nb=e.target.closest('[data-bnbrew]');if(nb){const x=beanById(nb.dataset.bnbrew);if(x){useBean(x);showTab('dial');if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(x));else render()}return}}
   const b=e.target.closest('[data-bean]');if(b){const id=b.dataset.bean;tapOpen(b,()=>openBean(id))}});
@@ -2012,12 +2017,9 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   // its honours (its place among your roasteries in a laurel, its average over five beans), the bag tiles (coffees,
   // bags bought), then its coffees, and a dock: your favourite roastery (star) and Add a coffee from them.
   const ALL=roasteries(),rank=[...ALL].sort((x,y)=>(y.avg||0)-(x.avg||0)||y.list.length-x.list.length).findIndex(x=>roKey(x.name)===roKey(r.name))+1;
-  const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
   const home=roHome(r.name),homeO=home&&typeof oInfo==='function'&&oInfo(ccName(home).toLowerCase())?ccName(home).toLowerCase():'';
-  const half=v=>String(Math.round(v*2)/2).replace('.5','½'),bn='<span>'+beanSVG.repeat(5)+'</span>';
-  const hon=(rank&&ALL.length>1&&r.avg)||r.avg?'<div class="bp-hon'+(rank&&ALL.length>1&&r.avg?' two':'')+'">'+
-      (rank&&ALL.length>1&&r.avg?'<div class="hon hon-rk" style="--m:'+(rank<4?MEDAL[rank]:'var(--accent)')+'" role="img" aria-label="'+ORD(rank)+' of your '+ALL.length+' roasteries"><span class="hon-w">'+LAUREL+'<b'+(rank>9?' class="hon-2"':'')+'>'+ORD(rank)+'</b></span><small>of '+ALL.length+' roasteries</small></div><i class="hon-dv" aria-hidden="true"></i>':'')+
-      '<div class="hon hon-rt" role="img" aria-label="Average '+r.avg.toFixed(1)+' of 5"><b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b><span class="hon-bn" style="--p:'+(r.avg/5*100)+'%">'+bn+bn+'</span></div></div>':'';
+  const half=v=>halfTx(Math.round(v*2)/2);
+  const hon=honCard(rank&&ALL.length>1&&r.avg?honRank(rank,'of '+ALL.length+' roasteries',ordinal(rank)+' of your '+ALL.length+' roasteries'):'',r.avg?honRate(r.avg,r.avg.toFixed(1).replace(/\.0$/,''),'Average '+r.avg.toFixed(1)+' of 5'):'');
   // Below the honours: the figures on one ticket (coffees · bags bought · origins), your favourite from them in a
   // spotlight card, then what they roast for you: origins as a ranked bar chart, processes as a ring, roast as three beans.
   const cntBy=f=>{const m=new Map();for(const b of r.list)for(const v of f(b))if(v)m.set(v,(m.get(v)||0)+1);return [...m].sort((x,y)=>y[1]-x[1])};
@@ -2173,7 +2175,7 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
   $('ra-list').onclick=e=>{const c=e.target.closest('[data-cc]');if(!c)return;cc=c.dataset.cc;home();openCC(false)};
   $('vd-in').onclick=e=>{const m=$('ra-menu');if(m&&!m.hidden&&!e.target.closest('#ra-menu,#ra-ed,#ra-pick'))menu(false);const o=e.target.closest('[data-ro-open]');if(o){openRoasterNow(o.dataset.roOpen)}};
   $('ra-save').onclick=async()=>{const n=$('ra-name').value.trim();if(!n){$('ra-name').focus();toast('Give the roastery a name');return}
-    const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);if(cc)setRoHome(name,cc);
+    const have=roFind(n),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);if(cc)setRoHome(name,cc);
     d.close();BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);renderBeansIfChanged();toast(have?(logo?'Logo added for '+name:name+' is already in your roasteries'):name+' added')};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // What the country is like, so the page is full even before you've had a coffee from there: its notes as flavour
@@ -2222,25 +2224,25 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   {const tok=$('vd-in').firstChild,fill=()=>{const m=$('vd-in').querySelector('.og-more'),L=$('vd-in').querySelector('.og-list');if(!m||!L||$('vd-in').firstChild!==tok)return;
     if(list.length>4)L.insertAdjacentHTML('beforeend',list.slice(4).map((b,i)=>cf(b,i+4)).join(''));m.outerHTML=ogKnow(k,col);
     if(typeof fillStamps==='function')fillStamps($('vd-in'));hydrateImgs($('vd-in'))},m0=$('vd-in').querySelector('.og-more');
-    if(m0&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fill()}},{root:d,rootMargin:'0px 0px 80px 0px'});io.observe(m0)}else setTimeout(fill,380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();showTab('map');try{selectOrigin(k,true)}catch(x){}}};
+    if(m0&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fill()}},{root:d,rootMargin:'0px 0px 80px 0px'});io.observe(m0)}else setTimeout(fill,380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map'))sheetTo(()=>{showTab('map');try{selectOrigin(k,true)}catch(x){}})};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
-// marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
+// marked found (you tasted it), close (you tasted something next to it on the wheel), not yet, or not on the wheel (it can't be compared, so it isn't counted), and what else you
 // keep finding that the bag doesn't say (the same pills as the bag's, its strength in place of the mark).
 function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typeof FW==='undefined')return'';
   const brews=LOG.filter(l=>l&&((l.snap&&l.snap.bean&&l.snap.bean.id===b.id)||l.beanId===b.id)&&flOf(l).length);if(!brews.length)return'';
   const sc=new Map();brews.forEach(l=>flOf(l).forEach(([id,v])=>{if(FW.byId[id])sc.set(id,(sc.get(id)||0)+v)}));if(!sc.size)return'';
   const max=Math.max(...sc.values()),fl=[...sc].sort((a,c)=>c[1]-a[1]).map(([id,v])=>[id,Math.max(1,Math.ceil(3*v/max))]);
   const grp=id=>{const n=FW.byId[id];return n?(n.path[1]||n.path[0]||{}).n:''},tg=new Set(fl.map(([id])=>grp(id)));
-  const bag=b.flavours?tnSplit(b.flavours):[],bl=bag.map(w=>{const L=tnLeaf(w);return{w,L,st:L&&sc.has(L.id)?'hit':L&&FW.byId[L.id]&&tg.has(grp(L.id))?'near':'miss'}});
+  const bag=b.flavours?tnSplit(b.flavours):[],bl=bag.map(w=>{const L=noteLeaf(w);return{w,L,st:!L?'none':sc.has(L.id)?'hit':FW.byId[L.id]&&tg.has(grp(L.id))?'near':'miss'}});
   const bIds=new Set(bl.filter(x=>x.L).map(x=>x.L.id)),bG=new Set(bl.filter(x=>x.L&&FW.byId[x.L.id]).map(x=>grp(x.L.id)));
-  const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),hits=bl.filter(x=>x.st!=='miss').length;
+  const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),on=bl.filter(x=>x.L).length,hits=bl.filter(x=>x.L&&x.st!=='miss').length;
   // The app's flavour cards: in full colour once you taste the note, pale until then, and the word for it under its name.
-  const cards=l=>'<div class="vx-nc og-nc bd-nc">'+l.join('')+'</div>',W={hit:'Found',near:'Close',miss:'Not yet'};
+  const cards=l=>'<div class="vx-nc og-nc bd-nc">'+l.join('')+'</div>',W={hit:'Found',near:'Close',miss:'Not yet',none:'Not on the wheel'};
   return '<h3 class="bd-sh">Your cups vs the bag</h3><div class="cv3"><span class="cv3-w">'+fwStatic(fl)+'</span><span class="cv3-h">'+
-      (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits*2>=bag.length?'You’re finding most of it.':hits?'You’re finding some of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+
+      (on?'<b>'+hits+' of '+on+' on the bag</b><span>'+(hits===on?'You taste everything it promises.':hits*2>on?'You’re finding most of it.':hits?'You’re finding some of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>'+(bag.length?'The wheel doesn’t have the bag’s notes to compare.':'The bag lists none to compare.')+'</span>')+
       '<small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small></span></div>'+
-    (bl.length?cards(bl.map(x=>oiNote(x.w,{k:x.st,w:W[x.st]}))):'')+
+    (bl.length?cards(bl.map(x=>oiNote(x.w,{k:x.st==='none'?'miss':x.st,w:W[x.st]}))):'')+
     (extra.length?(bl.length?'<h4 class="bd-sh2">Also in your cup</h4>':'')+cards(extra.map(([id,v])=>oiNote(FW.byId[id].n,{k:'x',w:FL_LV[v]}))):'')}
 // The coffee's honours under its name, in one card: its place in the year's top five inside a laurel in the medal's
 // colour, and its rating over a row of five beans with how many brews it comes from.
@@ -2250,6 +2252,12 @@ const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180)
   for(let i=0;i<7;i++){const t=122+i*16;leaf(t,48,5.4,2.1);if(i<6)leaf(t+6,132,4.2,1.7)}leaf(230,90,5,2)
   const [x0,y0]=P(108,R),[x1,y1]=P(230,R),side='<path d="M'+f(x0)+' '+f(y0)+'A'+R+' '+R+' 0 0 1 '+f(x1)+' '+f(y1)+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor">'+l+'</g>';
   return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
+// The honours on a coffee's card and a roastery's: its place in a laurel (no place: a ribbon, for an honourable mention)
+// and a rating, large over five beans, with a rule between them.
+const honRank=(n,sub,lab)=>'<div class="hon hon-rk" style="--m:'+(n?n<4?MEDAL[n]:'var(--accent)':'#E2B866')+'" role="img" aria-label="'+esc(lab)+'"><span class="hon-w">'+(n?LAUREL+'<b'+(n>9?' class="hon-2"':'')+'>'+ordinal(n)+'</b>':HM_SVG)+'</span><small>'+sub+'</small></div>';
+const honRate=(v,tx,lab)=>{const bn='<span>'+beanSVG.repeat(5)+'</span>';return '<div class="hon hon-rt" role="img" aria-label="'+lab+'"><b>'+tx+'</b><span class="hon-bn" style="--p:'+(v/5*100)+'%">'+bn+bn+'</span></div>'};
+const honCard=(rk,rt)=>rk||rt?'<div class="bp-hon'+(rk&&rt?' two':'')+'">'+rk+(rk&&rt?'<i class="hon-dv" aria-hidden="true"></i>':'')+rt+'</div>':'';
+const halfTx=v=>String(v).replace('.5','½');
 function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if($('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
@@ -2261,33 +2269,17 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
 
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
-  // The status in the pinned header and as the eyebrow on the photo's card.
-  const status=rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees';
   const bb=typeof bestBrewFor==='function'?bestBrewFor(b.id):null,nBrews=beanBrews(b).length,cl=cupsLeft(b);
-  // Two of its facts as icon tiles on the photo's card, as on a café's menu board: how it was processed and its variety.
-  const capTiles=[['Process',P?shortName(P.name.replace(/\s*\(.*\)$/,'')):''],['Variety',b.variety?(b.vars?varsName(b):VBY&&VBY[b.variety]?shortName(VBY[b.variety].name):''):'']].filter(x=>x[1]).map(([k,v])=>{const m=tileKey(k,v);
-    return '<span class="bd-ct"><i aria-hidden="true">'+tileSV(m)+'</i><small>'+esc(v.length>11?v.slice(0,10)+'…':v)+'</small></span>'}).join('');
   $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">'+BKI+'<span>Calendar</span></button>':from?'<button type="button" class="vd-back" id="vd-back">'+BKI+'<span>'+esc(originName(from))+'</span></button>':roBack?'<button type="button" class="vd-back" id="bd-roback">'+BKI+'<span>'+esc(roBack.name)+'</span></button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+SXI.pencil+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+bIc('cmp').replace('<svg ','<svg class="sxi" ')+'</button>':'')+(plugin('Widget')&&b.shelf?'<button type="button" class="vd-tool bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" aria-label="'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'" title="Keep this coffee on the Drinking now widget">'+SXI.phone+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
-    // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
-    // its facts as icon tiles.
+    // The photo, full width, with a card at its foot: what it is, who roasted it, how you rate it, its place in the year.
     // With a photo of the bag, the photo itself is the top of the page, full width (the plate steps aside).
     '<div class="vd-body"><div class="bd-hero full bp-hero'+(bnMode(bnBeanCtx(b)).m==='photo'?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'">'+bnBand(bnBeanCtx(b))+'<span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
-      // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
-      // right, each tilted a touch, like stickers on a bag.
-      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+'<span class="bd-ron">'+esc(b.roaster)+(ccFlag(roHome(b.roaster))?'<span class="bd-rofl" title="'+esc(ccName(roHome(b.roaster)))+'">'+ccFlag(roHome(b.roaster))+'</span>':'')+'</span><span aria-hidden="true"> ›</span></button>':'')+'</small>'+
-      // Right of the strip: the coffee's place in the year (a laurel with its rank, or a medallion with a rosette for an honourable mention) on
-      // top and your rating (a honey bean and the score) under it. With no place, the score is large with five beans below.
-      (()=>{const hm=!rk&&beanMention(b),y=esc(String(beanYear(b))),bn='<span>'+beanSVG.repeat(5)+'</span>';
-        const tag=rk?'<span class="bd-tag" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'">'+LAUREL+'<b>'+rk+'</b></span>'
-            :hm?'<span class="bd-tag hm" role="img" aria-label="Honourable mention, '+y+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 13.6 6 21.4l3.3-1.5 2.1 2.6 1.4-6.7zM15.8 13.6l2.2 7.8-3.3-1.5-2.1 2.6-1.4-6.7z" fill="currentColor" opacity=".72"/><circle cx="12" cy="9.2" r="6.9" fill="currentColor"/><circle cx="12" cy="9.2" r="4.1" fill="none" stroke="#2A1C0F" stroke-opacity=".35" stroke-width="1.3"/></svg></span>':'';
-        const sc=b.rating?String(b.rating).replace('.5','½'):'',lab='Rated '+b.rating+' of 5';
-        const rt=!b.rating?'':tag?'<span class="bd-hrt" role="img" aria-label="'+lab+'">'+beanSVG+'<b>'+sc+'</b></span>'
-            :'<span class="bd-hrt big" role="img" aria-label="'+lab+'"><b>'+sc+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></span>';
-        const cap=t=>tag&&rt?'<small class="bd-hl">'+t+'</small>':'';
-        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+cap(rk?y+' top 5':'Mention')+rt+cap('Your rating')+'</span>':''})()+'</span>'+
-      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
+      // One card on the banner: the name, the roastery and your rating, and beside them its place in the year in a laurel (or
+      // its mention). With no place, the rating takes the laurel's side.
+      (()=>{const y=esc(String(beanYear(b))),rk2=rk?honRank(rk,y+' top 5',placeShort(rk,beanYear(b))):beanMention(b)?honRank(0,y+' mention','Honourable mention, '+y):'',rt=b.rating?honRate(b.rating,halfTx(b.rating),'Rated '+b.rating+' of 5'):'';
+        return '<div class="bd-cap bp-hon'+(rk2&&rt?' two':'')+'"><div class="bd-capt"><b aria-hidden="true">'+esc(beanTitle(b))+'</b>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+'<span class="bd-ron">'+esc(b.roaster)+(ccFlag(roHome(b.roaster))?'<span class="bd-rofl" title="'+esc(ccName(roHome(b.roaster)))+'">'+ccFlag(roHome(b.roaster))+'</span>':'')+'<span aria-hidden="true"> ›</span></span></button>':'')+'</div>'+rk2+rt+'</div>'})()+'</div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
     // grams left and cups left (their rings how much of the bag is left).
     (b.shelf?(()=>{const ic=d=>'<i aria-hidden="true">'+d+'</i>',fr=x=>Math.max(0,Math.min(1,x)),full=b.bag>0?Math.floor(b.bag/beanDose(b)):null,
@@ -2304,7 +2296,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
           (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+(()=>{// The two labels keep apart when both windows squeeze to the left end on an older coffee (#370).
-            let a=(+pc(w0)+ +pc(w1))/2,c=(+pc(w1)+ +pc(w2))/2;if(c-a<21)c=a+21;return '<span class="fr2-tk"><em style="left:'+a.toFixed(1)+'%">Peak</em><em style="left:'+c.toFixed(1)+'%">Lovely</em></span>'})()+'</div>'+
+            let a=(+pc(w0)+ +pc(w1))/2,c=(+pc(w1)+ +pc(w2))/2;if(c-a<21)c=a+21;return '<span class="fr2-tk"><em style="left:'+a.toFixed(1)+'%">Peak</em><em style="left:max('+c.toFixed(1)+'%,'+a.toFixed(1)+'% + 2.75rem)">Lovely</em></span>'})()+'</div>'+
         // How long it has been frozen sits with the other facts, as a chip (a row of its own pushed the page down when
         // you froze the bag).
         '<div class="bd-fw fr2-chips">'+(b.frz?(n=>'<span class="fr2-chip fr2-fz"><i aria-hidden="true">'+SXI.flake+'</i>'+(n<1?'Frozen today':'Frozen '+n+' day'+(n===1?'':'s'))+'</span>')(frozenDays(b)):'')+freshChips(f)+'</div></div>'})()
@@ -2349,18 +2341,15 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
     // What you do with the bag: the page's own fact tiles, as buttons. An amount is set in the same sheet as what's left.
     (()=>{const t=(ic,id,l,at)=>[SXI[ic],'',l,'','id="'+id+'"'+(at||'')];
-      return '<h3 class="bd-sh">'+(b.shelf?'This bag':'This coffee')+'</h3>'+factCard(b.shelf?[...(g!=null?[t('cup','bd-cup','Take off a cup')]:[]),t('bag','bd-buys','Bought '+buys(b)+'×'),t('flag','bd-done','Finish the bag'),t('bookmark','bd-mkrec','New recipe')]:
-          [t('repeat','bd-shelf','Back on the shelf'),t('bookmark','bd-mkrec','New recipe'),t('bag','bd-rbopen','Bought again',' aria-expanded="false" aria-controls="bd-rbform"')],{cls:'bd-tiles bd-acts'}).replace(/<small><\/small>/g,'')})()+
-    (b.shelf?'':'<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
-        '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
-        pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
+      return '<h3 class="bd-sh">'+(b.shelf?'This bag':'This coffee')+'</h3>'+factCard(b.shelf?[...(g!=null?[t('cup','bd-cup','Take off a cup')]:[]),t('bag','bd-buys','New bag'),t('flag','bd-done','Finish the bag'),t('bookmark','bd-mkrec','New recipe')]:
+          [t('repeat','bd-shelf','Drinking again'),t('bookmark','bd-mkrec','New recipe'),t('bag','bd-buys','New bag')],{cls:'bd-tiles bd-acts'}).replace(/<small><\/small>/g,'')})()+
     // Earlier bags in one swiped row, newest first: the bag drawn with its number on it, how long it lasted, from when to
     // when, its size and roast date.
     (b.bags&&b.bags.length?'<h3 class="bd-sh">Earlier bags</h3><div class="bg4-row" tabindex="0" role="group" aria-label="Earlier bags">'+b.bags.slice().reverse().map((x,i)=>{const n=b.bags.length-i,d=x.on&&x.off?Math.max(0,Math.round((Date.parse(x.off)-Date.parse(x.on))/864e5)):null,o=ordinal(n)+' bag',
       dt=x.on&&x.off?bagSpan(x.on,x.off):x.off?'Finished '+fmtD(x.off):x.on?'Opened '+fmtD(x.on):'',sz=[x.g&&x.g+' g',x.rd&&(x.g?'roasted ':'Roasted ')+fmtD(x.rd)].filter(Boolean).join(', ');
       return '<article class="bg4-c" aria-label="'+esc(o)+'"><span class="bg4-i" aria-hidden="true"><svg viewBox="0 0 60 80"><path class="bg4-b" d="M11 16h38c2.2 0 3.6 1.6 3.7 3.8L55 71a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5l2.3-51.2C7.4 17.6 8.8 16 11 16z"/><rect class="bg4-s" x="8" y="6" width="44" height="13" rx="4"/></svg><b>'+n+'</b></span>'+
         '<span class="bg4-t"><b>'+(d!=null?'Lasted '+d+(d===1?' day':' days'):esc(o))+'</b>'+(dt?'<small>'+esc(dt)+'</small>':'')+(sz?'<small>'+esc(sz)+'</small>':'')+'</span></article>'}).join('')+'</div>':'')+
-    '<button type="button" class="bm3-del" id="bd-del" aria-label="Remove this coffee from the gallery">'+SXI.trash+'<span>Remove this coffee</span></button>'+
+    '<button type="button" class="bm3-del" id="bd-del" aria-label="Remove this coffee">'+SXI.trash+'<span>Remove this coffee</span></button>'+
     // Pinned to the foot: how many cups, and Brew it.
     '<div class="bd-dock">'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+(bestBrewFor(b.id,S.brewer)?' · your best brew':'')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';
@@ -2385,17 +2374,14 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   bnFX($('vd').querySelector('.bp-hero>.bp-band'));
   if($('bd-left'))$('bd-left').onclick=()=>askSheet({title:'What’s left in the bag?',text:'Weigh the bag, or a good guess. Brews from here on come off this.',ok:'Save',input:{value:gramsLeft(b)??'',unit:'g',step:5,min:0,max:5000,label:'Grams left'}}).then(n=>{if(n==null)return;setLeft(b,n);refresh('Updated')});
   if($('bd-frz'))$('bd-frz').onclick=()=>{const f=b.frz=(b.frz||[]).slice(-11);if(isFrozen(b))f[f.length-1]=[f[f.length-1][0],todayISO()];else f.push([todayISO(),'']);refresh(isFrozen(b)?'In the freezer: its freshness is on hold':'Out of the freezer: its freshness counts again')};
-  if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last');if(!ol||ol.k!=='last')b.diary.unshift(okEntry({k:'last',d:todayISO(),t:''}));refresh('Finished: it’s in the cabinet now')};
-  if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Back on the shelf')};
-  if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
-  // The bags you've finished here always count; the rest is what you say you bought before.
-  if($('bd-buys'))$('bd-buys').onclick=()=>{const own=buys(b)-(b.prior||0);askSheet({title:'How often have you bought it?',text:'Count this bag too.',ok:'Save',input:{value:buys(b),unit:'×',min:own,max:own+99,label:'Times bought'}}).then(n=>{if(n==null)return;b.prior=Math.round(n)-own;refresh('Updated')})};
-  if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
-    if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
-    rebuyBean(b,rd,g>=50&&g<=5000?Math.round(g):0);refresh('New bag on the shelf: it’s in Drinking now')};
+  if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last'),end=ol&&ol.k==='last'?null:okEntry({k:'last',d:todayISO(),t:''});if(end)b.diary.unshift(end);refresh();
+    toastAct('Moved to Finished','Undo',()=>{const c=beanById(b.id);if(!c)return;c.shelf=true;if(end)c.diary=c.diary.filter(e=>e.id!==end.id);dropTrophies();
+      if($('vd').open&&$('vd').dataset.bean===c.id)refresh();else{saveBeans();renderBeans()}})};
+  if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Drinking again')};
+  $('bd-buys').onclick=()=>newBag(b,'',0,()=>refresh('New bag added'));
   $('bd-del').onclick=()=>{const inTop=inAnyTop(b.id);
-    const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();d.close();renderBeans();
-    undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
+    const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();const won={...TGOT};dropTrophies();d.close();renderBeans();
+    undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();TGOT=won;save('bb-trophies',TGOT);renderBeans()},
       ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[]);
       // Once it's gone for good, the Brew page lets go of it too, so the next logged brew isn't saved under it (#451).
       if(S.bean&&S.bean.id===b.id){S.bean=null;S.memFrom=null;render()}})};
@@ -2427,7 +2413,7 @@ function yearDoc(y){const D=yicFor(y)||{},fmtG=g=>g>=1000?(g/1000).toFixed(1)+' 
 function shelfLine(b){const f=fresh(b),g=gramsLeft(b);return[b.roaster,b.origin?originName(b.origin):'',f?'Day '+f.d+', '+f.label.toLowerCase():'',g!=null?(g?g+' g left':'bag empty'):''].filter(Boolean).join(' · ')}
 function shelfDoc(){const sh=shelfOrder();
   return{heavy:true,title:'What I’m drinking now',sub:sh.length+' open bag'+(sh.length===1?'':'s'),file:'drinking-now',
-    card:()=>shelfCardImg(),cardTheme:()=>originTheme(sh[0]&&sh[0].origin),cardName:'drinking-now',cardTitle:'Shelf card',cardSub:'The bags you’re drinking as one image: each coffee, how fresh it is, what’s left and your rating.',
+    card:()=>shelfCardImg(),cardTheme:()=>originTheme(sh[0]&&sh[0].origin),cardName:'drinking-now',cardTitle:'Drinking now',cardSub:'The bags you’re drinking as one image: each coffee, how fresh it is, what’s left and your rating.',
     blocks:[{h:'Drinking now',list:sh.map(b=>beanTitle(b)+(shelfLine(b)?' ('+shelfLine(b)+')':'')+(b.rating?' · '+b.rating+' of 5':''))}]}}
 
 // The whole gallery, shared: every coffee you've collected, grouped by roastery.
@@ -2444,8 +2430,8 @@ function galleryOrder(){if(GO_MEMO.ref===BEANS&&GO_MEMO.n===BEANS.length&&GO_MEM
 // What the order depends on, cheaply: each coffee's roastery, day and time (a coffee edited in place changes this).
 function goSig(){let h=0;for(const b of BEANS){const s=(b.roaster||'')+(b.tried||'')+(b.ts||0);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0}return h}
 function galleryDoc(){const all=galleryOrder();
-  return{title:'My coffee gallery',sub:all.length+' coffee'+(all.length===1?'':'s'),file:'coffee-gallery',heavy:all.length>16,
-    card:()=>galleryCardImg(),pdfCard:all.length>120?()=>galleryCardImg(true):null,cardTheme:()=>originTheme(all[0]&&all[0].origin),cardName:'coffee-gallery',cardTitle:'Gallery card',cardSub:'Every coffee you’ve collected, by roastery, hung like prints on a wall: each with its photo, origin and your rating, the top 5s marked.',
+  return{title:'My coffees',sub:all.length+' coffee'+(all.length===1?'':'s'),file:'coffee-gallery',heavy:all.length>16,
+    card:()=>galleryCardImg(),pdfCard:all.length>120?()=>galleryCardImg(true):null,cardTheme:()=>originTheme(all[0]&&all[0].origin),cardName:'coffee-gallery',cardTitle:'Your coffees',cardSub:'Every coffee you’ve collected, by roastery, hung like prints on a wall: each with its photo, origin and your rating, the top 5s marked.',
     blocks:[{h:'My coffees',list:all.map(b=>beanTitle(b)+([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).length?' ('+[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(', ')+')':'')+(b.rating?' · '+b.rating+' of 5':''))}]}}
 
 // Brewing a gallery coffee: the dial-in takes its process, variety, roast and age, and remembers which coffee it is.
@@ -2524,7 +2510,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
    '<div class="bf3-lab"><h2 class="bf3-k'+(isNew&&B.cal?' bf3-door':'')+'" id="vd-title">'+(isNew?(B.cal?'<span class="bf3-dn">'+advBoxSVG+'Door '+B.cal.d+'</span>'+(bbReady(()=>calById)&&calById(B.cal.id)?'<span class="bf3-dc">'+esc(calName(calById(B.cal.id)))+'</span>':'')+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-     '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="On the shelf"></div></div>'+
+     '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="Drinking now or finished"></div></div>'+
    '<div class="bf3-sheet">'+
      // Your rating alone at the top, as the coffee page's honours card: the score large over its beans.
      '<div class="bf5-hon bf6-rate"><div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
@@ -2542,17 +2528,16 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
        ['rd','td'].map((k,i)=>'<div class="rps field bf5-rt"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-'+k+'g" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk(i?'tried':'cal')+'</i></span>'+
          '<b id="bf5-'+k+'v"></b><small><label for="'+(i?'be-tried':'be-rdate')+'">'+(i?'Tried':'Roasted')+'</label></small><input type="date" id="'+(i?'be-tried':'be-rdate')+'" class="dateinp" value="'+(i?B.tried:B.roastDate)+'" max="'+todayISO()+'"></div>').join('')+
        '<div class="rps field bf5-rt bf5-bag"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-bgg" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk('bag')+'</i></span>'+
-         '<b class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
+         '<b class="bf4-unit"><input id="be-bag" type="text" class="num" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
      '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
-     '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
-     '<div class="actions ib-row bf5-acts">'+pbtn(isNew?'plus':'ok','id="be-save"',isNew?'Add to the gallery':'Save changes','main')+'</div>'+
+     // Notes written before the diary went: still yours to change or clear, never asked for.
+     (B.notes?'<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><textarea id="be-notes" rows="3" maxlength="600">'+esc(B.notes)+'</textarea></div>':'')+
+     '<div class="actions ib-row bf5-acts">'+pbtn(isNew?'plus':'ok','id="be-save"',isNew?'Add to Beans':'Save changes','main')+'</div>'+
    '</div></div>';
   // The roastery's mark beside its name (a shop until one is typed).
   const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
   $('be-roaster').addEventListener('input',romk);$('be-roaster').addEventListener('change',romk);
-  // One listener at a time: each open replaces the last one's, which used to stay on with its whole page (#377).
-  {const vd=$('vd');if(vd._beS)vd.removeEventListener('scroll',vd._beS);const f=vd._beS=()=>{const x=$('be-cancel');if(!x||!x.closest('.bf3-head')){vd.removeEventListener('scroll',f);vd._beS=null;return}x.closest('.bf3-head').classList.toggle('solid',vd.scrollTop>150)};vd.addEventListener('scroll',f,{passive:true})}
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
@@ -2645,7 +2630,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
   $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(()=>{readOrigins();const used=new Set(),parts=[];OL.forEach((x,i)=>{if(!x)return;const k=RL.findIndex((q,j)=>q.o===x&&!used.has(j));if(k>=0)used.add(k);const r=k>=0&&RL[k].r||'';if(parts.some(q=>q.o===x&&(q.r||'')===r))return;const pc=Math.round(+PL[i]||0);parts.push(Object.assign({o:x},r?{r}:{},pc>=1&&pc<=99?{p:pc}:{}))});return parts.length>1?{origin:'blend',blend:parts}:{origin:parts[0]?parts[0].o:''}})(),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
-      roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes').value,img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
+      roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes')?$('be-notes').value:'',img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
     if(!n.name&&!n.origin&&!photo){fieldErr($('be-name'),'Add a name, an origin or a photo first');return}
     let note='';if(photoChanged){roForget(n.id);if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;note=', but the photo couldn’t be saved on this device'}}else if(!inAnyTop(n.id))BIMG.del(n.id)}
@@ -2661,7 +2646,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{vdBack(()=>calBackTo(n));toast('Saved'+note)}return}
     // Edited from its page: back to the page, showing the changes.
     if(b){vdBack(()=>d.close());if(beanSync()){retuneIfAuto();paintCup();renderDBean()}checkTrophies();renderBeans();toast('Saved'+note);return}
-    d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('pgon'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
+    d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('pgon'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to Beans':'Saved')+note)};
   showDlg(d);d.scrollTop=0;requestAnimationFrame(()=>setTimeout(mirror,0))}
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
@@ -2698,20 +2683,21 @@ addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logn
 // Five places across the top: pick a place, then the coffee for it (a coffee already placed swaps places). The second
 // tab marks honourable mentions: tap coffees to add or remove them. start: a place (0 to 4) or 'hm'.
 function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)));
-  const T=TOP3[y]||{ids:[],hm:[]};let slots=[0,1,2,3,4].map(i=>pool.some(b=>b.id===T.ids[i])?T.ids[i]:''),hm=(T.hm||[]).filter(id=>pool.some(b=>b.id===id));
+  // (A coffee you've since removed keeps its place here too, from the copy the podium shows, until you clear it.)
+  const T=TOP3[y]||{ids:[],hm:[]},gone=id=>!!id&&!beanById(id)&&(T.snap||[]).some(s=>s.id===id),has=id=>gone(id)||pool.some(b=>b.id===id);let slots=[0,1,2,3,4].map(i=>has(T.ids[i])?T.ids[i]:''),hm=(T.hm||[]).filter(has);
   let mode=start==='hm'?'hm':'places',act=typeof start==='number'&&start>=0&&start<5?start:0;
   const nextOpen=from=>{for(let k=1;k<=5;k++){const j=(from+k)%5;if(!slots[j])return j}return from};
   const draw=()=>{seg('t3-mode',[['places',SXI.podium+'<span>Places</span>'],['hm',SXI.star+'<span>Mentions</span>']],()=>mode,v=>{mode=v;draw()});
     $('t3-slots').hidden=mode!=='places';
-    $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&beanById(slots[i]);return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
-      '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(beanTitle(b)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">'+XI+'</button>':'')+'</div>'}).join('');
+    $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&t5v(T,slots[i]).v;return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
+      '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(t3name(T,b.id)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">'+XI+'</button>':'')+'</div>'}).join('');
     // The coffees: built once for each mode, then only the rows a pick changes are updated (each pick used to build all
     // of them again, photos and all: a tenth of a second on a phone with a big gallery).
     const optState=b=>{const r=slots.indexOf(b.id)+1,m=hm.includes(b.id),on=mode==='places'?!!r:m;
       return{r,m,on,col:mode==='places'?(MEDAL[r]||'var(--line)'):(m?'var(--honey)':'var(--line)'),sub:esc([b.roaster,mode==='places'&&m?'Honourable mention':''].filter(Boolean).join(' · ')),end:mode==='places'?(r?String(r):''):(m?HM_SVG:'')}};
     const listKey=mode+'|'+(mode==='hm'?slots.join(','):'');
     if($('t3-list')._k!==listKey){$('t3-list')._k=listKey;
-      const L=$('t3-list'),opts=(mode==='hm'?pool.filter(b=>!slots.includes(b.id)):pool),row=(b,cv)=>{const o=optState(b);
+      const L=$('t3-list'),opts=(mode==='hm'?[...hm.filter(gone).map(id=>t5v(T,id).v),...pool.filter(b=>!slots.includes(b.id))]:pool),row=(b,cv)=>{const o=optState(b);
         return '<button type="button" class="t3opt'+(cv?' cv':'')+(o.on?' lit':'')+'" data-t3="'+b.id+'" aria-pressed="'+o.on+'" style="--m:'+o.col+'">'+beanPic(b,'xs')+
         '<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+o.sub+'</small>'+beanRow(b.rating,'sm')+'</span><span class="t3o-r">'+o.end+'</span></button>'};
       // The first screen of rows (four: the five places above leave room for about that many) comes with the tap; the rest (out of sight below) just after the sheet is drawn, so a
@@ -2726,7 +2712,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
       const watch=()=>{const last=L.lastElementChild;if(!last)return;if(!window.IntersectionObserver){(window.requestIdleCallback||setTimeout)(more,{timeout:300});return}
         const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();more()}},{root:$('vd'),rootMargin:'0px 0px 400px 0px'});io.observe(last)};
       if(opts.length>4)watch()}
-    else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const b=beanById(el.dataset.t3);if(!b)return;const o=optState(b),on=String(o.on);
+    else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const o=optState(t5v(T,el.dataset.t3).v),on=String(o.on);
       if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
       const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
     $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:'+bbMix('color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))')+'">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
@@ -2741,7 +2727,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
     const at=slots.indexOf(id);if(at===act)slots[act]='';else{if(at>=0)slots[at]=slots[act];slots[act]=id;hm=hm.filter(x=>x!==id);act=nextOpen(act)}draw()};
   $('t3-clear').onclick=()=>{slots=['','','','',''];hm=[];act=0;draw()};
   $('t3-save').onclick=()=>{const any=slots.some(Boolean)||hm.length;
-    if(any)TOP3[y]={ids:slots.slice(),hm:hm.slice(),snap:[...slots.filter(Boolean),...hm].map(id=>{const b=beanById(id);return{id,name:beanTitle(b),roaster:b.roaster,origin:b.origin,rating:b.rating}}),at:Date.now()};else delete TOP3[y];
+    if(any)TOP3[y]={ids:slots.slice(),hm:hm.slice(),snap:[...slots.filter(Boolean),...hm].map(id=>{const b=t5v(T,id).v;return{id,name:t3name(T,id),roaster:b.roaster,origin:b.origin,rating:b.rating}}),at:Date.now()};else delete TOP3[y];
     saveTop3();d.close();BPOD=y;BVIEW='top3';checkTrophies();renderBeans();toast(any?'Favourites of '+y+' saved':'Favourites of '+y+' cleared')};
   draw();showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 // The app may have opened on the Beans page before this part loaded.

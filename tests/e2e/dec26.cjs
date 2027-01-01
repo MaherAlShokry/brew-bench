@@ -36,13 +36,14 @@ for(const [theme,w] of [['light',360],['dark',320]]){const T=theme+' '+w+': ';
   const h=await p.evaluate(()=>{const H=document.querySelector('#vd .ab-head'),t=H.querySelector('h2'),i=t.querySelector('.ab-hpic'),b=i&&i.getBoundingClientRect(),c=t.getBoundingClientRect(),x=H.querySelector('.vd-close')||$('vd-x');return i?{past:H.classList.contains('ab-past'),w:b.width,h:b.height,cut:Math.max(0,b.bottom-c.bottom,c.top-b.top),gap:Math.round(x.getBoundingClientRect().left-c.right),bar:Math.round(H.getBoundingClientRect().height)}:null});
   ok(T+'Advent, scrolled: the photo is a whole circle in a 68px bar, the name clear of ×',h&&h.past&&h.w===36&&h.h===36&&h.cut<.5&&h.gap>=0&&h.bar===68,h);
   await p.evaluate(()=>$('vd').close());await p.waitForTimeout(400);
-  // #471 Origins: two whole cards and a peek of the third; the tree in a window that pans, its headings staying on top.
+  // #471 Origins: two whole cards and a peek of the third; the whole tree on the page.
   await p.evaluate(()=>goTab('map'));await p.waitForTimeout(900);
   const o=await p.evaluate(()=>{const r=[...document.querySelectorAll('#map .orow')].find(x=>x.children.length>2),R=r.getBoundingClientRect(),V=innerWidth;const q=[...r.children].slice(0,3).map(x=>x.getBoundingClientRect());return{whole:q.filter(x=>x.left>=-1&&x.right<=V+1).length,peek:Math.round(V-q[2].left),side:document.documentElement.scrollWidth-V}});
   ok(T+'Origins: two whole cards and a peek of the next, the page no wider than the phone',o.whole===2&&o.peek>=8&&o.peek<=60&&o.side<=1,o);
   await p.evaluate(()=>goTab('history'));await p.waitForSelector('#history .treebox .tgen');await p.waitForTimeout(700);
-  const t=await p.evaluate(async()=>{const x=document.querySelector('#history .treebox'),g=x.querySelector('.tgen'),h=x.clientHeight,top=()=>Math.round(g.getBoundingClientRect().top-x.getBoundingClientRect().top),a=top();x.scrollTop=300;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return{h,all:x.scrollHeight,a,b:top(),moved:x.scrollTop}});
-  ok(T+'family tree: a window of at most 460px that pans, its headings staying at the top',t.h<=461&&t.all>t.h+200&&t.moved===300&&Math.abs(t.a-t.b)<=1,t);
+  // Dec 31: the window held the page still under a swipe, so the whole tree stands on the page and moves sideways only.
+  const t=await p.evaluate(()=>{const x=document.querySelector('#history .treebox'),B=x.getBoundingClientRect(),g=[...x.querySelectorAll('.tgen>span')].map(e=>e.getBoundingClientRect().bottom-B.top),y=[...x.querySelectorAll('#tree .n rect')].map(e=>e.getBoundingClientRect());return{h:x.clientHeight,all:x.scrollHeight,wide:x.scrollWidth-x.clientWidth,n:y.length,out:y.filter(r=>r.top<B.top||r.bottom>B.bottom).length,head:Math.max(...g)}});
+  ok(T+'family tree: all of it on the page, no taller than a phone, moving sideways only, its headings at the top',t.n>40&&!t.out&&t.all-t.h<=1&&t.h<=720&&t.wide>200&&t.head<60,t);
   // #480 One colour for a rating, everywhere it's shown.
   const g=await p.evaluate(async()=>{const S=new Set(),see=r=>r.querySelectorAll('.bcl-rt,.yb-rt,.bcc-rate').forEach(e=>{if(e.offsetParent)S.add(getComputedStyle(e).backgroundColor)});goTab('beans');for(const v of ['coffees','roasteries']){bvStep(BVIEW,v);BVIEW=v;BDIRTY.add(v);renderBeanViews();await new Promise(r=>setTimeout(r,500));see(document.querySelector('#bv-'+v))}return [...S]});
   ok(T+'rating badges share one honey',g.length===1&&g[0]==='rgb(226, 184, 102)',g);

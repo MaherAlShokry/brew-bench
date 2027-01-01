@@ -69,5 +69,18 @@ const back=await A.p.evaluate(()=>{const x=BEANS.find(x=>x.id==='kar1x2345');ret
 ok('signed back in: the brew logged while signed out is kept',back.brew===1,back);
 ok('signed back in: the coffee renamed while signed out keeps its new name and rating (here and in the account)',back.name==='Karimukui AA Renamed'&&back.rating===3&&(dbBean('kar1x2345')||{}).name==='Karimukui AA Renamed',{here:back,account:(dbBean('kar1x2345')||{}).name});
 await A.p.evaluate(()=>{showTab('beans');openBean('kar1x2345')});await A.p.waitForTimeout(1500);await A.p.screenshot({path:'qa-sync-signback.png'});
+<<<<<<< HEAD
+=======
+// 6. A backup put back while signed in (dev, #529/#530): what it holds wins over the account's newer copy, here and there, and a
+// coffee added since the backup comes back from the account instead of being taken off it.
+const bk=await A.p.evaluate(()=>{const data={};for(const k of dataKeys())data[k]=localStorage.getItem(k);return{app:'brew-bench',data}});
+await A.p.evaluate(()=>{BEANS.find(x=>x.id==='kar1x2345').name='Newer name';BEANS.unshift(Object.assign({},BEANS[0],{id:'late1x234',name:'Added later'}));saveBeans()});
+await poll(()=>(dbBean('kar1x2345')||{}).name==='Newer name'&&dbBean('late1x234'));
+await A.p.evaluate(async j=>{await applyBackup(backupParts(j))},bk).catch(()=>{});
+await A.p.reload();await A.settled();await A.p.evaluate(()=>__syncDone()).catch(()=>{});await A.p.reload();await A.settled();
+const rs=await A.p.evaluate(()=>({name:BEANS.find(x=>x.id==='kar1x2345').name,late:BEANS.some(x=>x.id==='late1x234')}));
+ok('a backup put back while signed in: its version stays, here and in the account',rs.name==='Karimukui AA Renamed'&&(dbBean('kar1x2345')||{}).name==='Karimukui AA Renamed',{here:rs.name,account:(dbBean('kar1x2345')||{}).name});
+ok('and a coffee added since the backup is not lost',rs.late&&!!dbBean('late1x234'),{here:rs.late,account:!!dbBean('late1x234')});
+>>>>>>> b81a1e921e612fde6f64a984903f27357ca035d6
 ok('no page errors',!A.errs.length&&!B.errs.length,A.errs.concat(B.errs));
 await b.close()})();

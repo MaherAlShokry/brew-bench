@@ -13,16 +13,17 @@ await p.evaluate(()=>openTimer(RECIPES.findIndex(r=>/4:6/.test(r.name))));await 
 await p.click('.tm-all summary');await p.click('#tm-list li:nth-child(3)');await p.waitForTimeout(200);
 let s=await S();ok('a step in the list jumps the clock to it',s.el>0&&/Step 3/.test(s.step),s);
 await p.click('#tm-go');await p.waitForTimeout(300);await toEnd();
-s=await S();ok('finished: the play button offers to start again',s.fin&&s.go==='Start again'&&/fin/.test(s.card),s);
-await p.click('#tm-go');await p.waitForTimeout(500);s=await S();
+s=await S();ok('finished: the big button saves the brew, the one beside it starts again',s.fin&&s.go==='Save this brew'&&/fin/.test(s.card)&&await p.evaluate(()=>$('tm-skip').getAttribute('aria-label')==='Start again'),s);
+await p.evaluate(()=>{TM.finAt=performance.now();$('tm-skip').click()});ok('a Next tapped just as the brew ended doesn’t start it again',await p.evaluate(()=>TM.fin));
+await p.waitForTimeout(900);await p.click('#tm-skip');await p.waitForTimeout(500);s=await S();
 ok('Start again goes back to the steps, running',s.run&&!s.fin&&!/fin/.test(s.card)&&/Step 1/.test(s.step),s);
-await toEnd();ok('finished: the tick reads Log this brew, and the card has no buttons of its own',await p.evaluate(()=>$('tm-skip').getAttribute('aria-label')==='Log this brew'&&!$('tm-next').querySelector('#tm-log,#tm-again,.tm-done')));
-await p.click('#tm-skip');await p.waitForFunction(()=>!$('timer').open&&logOn(),null,{timeout:3000}).catch(()=>{});ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&logOn()));
+await toEnd();ok('finished: the tick reads Save this brew, and the card has no buttons of its own',await p.evaluate(()=>$('tm-go').getAttribute('aria-label')==='Save this brew'&&!$('tm-next').querySelector('#tm-log,#tm-again,.tm-done')));
+await p.click('#tm-go');await p.waitForFunction(()=>!$('timer').open&&logOn(),null,{timeout:3000}).catch(()=>{});ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&logOn()));
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(500);
 await p.evaluate(()=>openTimer(RECIPES.findIndex(r=>/4:6/.test(r.name))));await p.waitForTimeout(600);
 await toEnd();await p.click('#tm-reset');await p.waitForTimeout(300);s=await S();
 ok('Reset after a finish goes back to the start',!s.run&&!s.fin&&s.el===0&&!/fin/.test(s.card)&&s.go==='Start',s);
-await toEnd();await p.evaluate(()=>{document.documentElement.dataset.nav=''});await p.click('#tm-skip');await p.waitForTimeout(900);
+await toEnd();await p.evaluate(()=>{document.documentElement.dataset.nav=''});await p.click('#tm-go');await p.waitForTimeout(900);
 ok('Log this brew from the timer rises in as a page',await p.evaluate(()=>logOn()&&document.documentElement.dataset.nav==='push'&&!$('timer').open));
 // The Brew page's card, drawn ahead.
 await p.evaluate(()=>{closeLogForm();showTab('dial');render()});await p.waitForTimeout(7000);

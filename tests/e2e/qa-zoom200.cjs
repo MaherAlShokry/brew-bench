@@ -10,7 +10,7 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>typeof openBean==='function');await p.waitForTimeout(1000);
 await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForFunction(()=>document.querySelector('#vd .vd-tools button'));await p.waitForTimeout(1000);
 const r=await p.evaluate(()=>{const W=document.documentElement.clientWidth;const tools=[...document.querySelectorAll('#vd .vd-tools button')].filter(b=>b.checkVisibility()).map(b=>{const q=b.getBoundingClientRect();return [b.getAttribute('aria-label'),Math.round(q.left),Math.round(q.right)]});
-  const t=document.getElementById('vd-title'),w=document.querySelector('#vd .bd-hon .hon-w, #vd .bd-hon');const rg=document.createRange();rg.selectNodeContents(t);const tr=[...rg.getClientRects()];const wr=w&&w.getBoundingClientRect();
+  const t=document.getElementById('vd-title'),w=document.querySelector('#vd .bp-hon .hon-w');const rg=document.createRange();rg.selectNodeContents(t);const tr=[...rg.getClientRects()];const wr=w&&w.getBoundingClientRect();
   const over=wr?tr.some(q=>q.right>wr.left+2&&q.left<wr.right&&q.bottom>wr.top&&q.top<wr.bottom):false;return {W,off:tools.filter(x=>x[1]<0||x[2]>W),over}});
 ok(theme+', 200% text, coffee page: every header tool is on screen',!r.off.length,r.off);
 await p.screenshot({path:'qa-zoom200-bean-'+theme+'.png'});await c.close()}

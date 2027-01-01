@@ -27,7 +27,7 @@ if [ -n "${SHARD:-}" ]; then i=${SHARD%/*}; n=${SHARD#*/}; T=$(printf '%s\n' $T 
 one() {
   t=$1; f=$E2E/$t.cjs
   [ -f "$f" ] || { echo "MISSING $t"; return; }
-  s0=$SECONDS; out=$(cd "$OUT" && timeout 300 node "$f" 2>&1); code=$?; dt=$((SECONDS-s0))
+  s0=$SECONDS; out=$(cd "$OUT" && timeout 300 node -r "$E2E/seed-clock.cjs" "$f" 2>&1); code=$?; dt=$((SECONDS-s0))
   n=$(printf '%s\n' "$out" | grep -c FAIL)
   if [ "$code" != 0 ] || [ "$n" != 0 ]; then
     echo "FAILED $t (exit $code, $n FAIL lines, ${dt}s)"; printf '%s\n' "$out" | grep -m8 -E 'FAIL|Error|rror:|^[a-zA-Z.]+: ' | sed 's/^/    /'

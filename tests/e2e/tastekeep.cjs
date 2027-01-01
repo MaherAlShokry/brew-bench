@@ -9,7 +9,7 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 const brew=async()=>{await p.evaluate(()=>{const bn=BEANS[0];useBean(bn);goTab('dial');S.rec=RECIPES.findIndex(r=>r.name==='Tetsu Kasuya 4:6');render();dialTimer()});await p.waitForTimeout(500);
   await p.evaluate(()=>{$('tm-go').click();TM.t0=performance.now()-90000;finishBrew()});await p.waitForTimeout(400)};
 // 1. Tick: rating + Sour.
-await brew();await p.evaluate(()=>{document.querySelector('.tm-qstars [data-qs="3"]').click();document.querySelector('.tm-tseg [data-tt="sour"]').click();$('tm-skip').click()});await p.waitForTimeout(500);
+await brew();await p.evaluate(()=>{document.querySelector('.tm-qstars [data-qs="3"]').click();document.querySelector('.tm-tseg [data-tt="sour"]').click();$('tm-go').click()});await p.waitForTimeout(500);
 const a=await p.evaluate(()=>{renderLogList(true);LOG_OPEN(0);const card=document.querySelector('#l-list .logentry .le-pred');return{taste:LOG[0].taste,card:card&&card.textContent}});
 ok('the tick saves how it tasted with the brew',a.taste==='sour',a);ok('…and its card says so',/Tasted\s*Sour/.test(a.card||''),a.card);
 // 2. Log this brew (the form): Bitter.

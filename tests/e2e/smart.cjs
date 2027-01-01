@@ -32,7 +32,7 @@ ok('weak: a stronger ratio; bitter after cooler water: a shorter steep',tn.w[0]=
 // 3. A recipe's timer: the taste card says what to change, and the quick log keeps the brew's settings and time.
 const tq=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The Ultimate V60');openTimerNow(i);$('tm-go').click();TM.t0-=60000;await new Promise(r=>setTimeout(r,300));finishBrew();
   await new Promise(r=>setTimeout(r,300));document.querySelector('[data-tt="sour"]').click();const why=document.querySelector('.tm-why').textContent;
-  document.querySelector('[data-qs="4"]').click();$('tm-skip').click();await new Promise(r=>setTimeout(r,300));const e=LOG[0];
+  document.querySelector('[data-qs="4"]').click();$('tm-go').click();await new Promise(r=>setTimeout(r,300));const e=LOG[0];
   return{justSaved:JUST_SAVED===e.id,why,coffee:e.coffee,snap:e.snap&&{b:e.snap.b,g:e.snap.g,c:e.snap.c,rec:e.snap.rec,bean:e.snap.bean&&e.snap.bean.id},secs:e.secs,taste:e.taste,dn:DIALNEXT.sma1234x&&DIALNEXT.sma1234x.ch}});
 // (Stopped a minute in, the drawdown counts as early, and that sets the grind: the surest grind signal.)
 // (Sour too: with the grind set by the drawdown, the taste moves the water's heat: one row each, the reasons under them.)

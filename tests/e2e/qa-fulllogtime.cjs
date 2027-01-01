@@ -15,7 +15,7 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 const brew=async()=>{await p.waitForSelector('#tm-go',{state:'visible'});await p.click('#tm-go');await p.waitForTimeout(2200);
   for(let i=0;i<40&&!(await p.evaluate(()=>TM.fin));i++){await p.evaluate(()=>document.getElementById('tm-skip').click());await p.waitForTimeout(100)}
   await p.waitForTimeout(400);const el=await p.evaluate(()=>Math.round(TM.el)),shown=await p.evaluate(()=>$('tm-big').textContent);
-  await p.click('#tm-skip');await p.waitForTimeout(1200);return{el,shown}};
+  await p.click('#tm-go');await p.waitForTimeout(1200);return{el,shown}};
 const save=async()=>{await p.waitForSelector('#l-save',{state:'visible'});await p.click('#l-stars [data-s="4"]');await p.click('#l-save');await p.waitForTimeout(800);
   return p.evaluate(()=>{const e=LOG[0],m=logModel(e);return{secs:e.secs,pills:(m.pills||[]).map(x=>x[0])}})};
 // 1. From the Brew tab.

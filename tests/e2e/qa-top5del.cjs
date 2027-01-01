@@ -16,7 +16,7 @@ await p.evaluate(()=>[...document.querySelectorAll('#vd button')].find(x=>/Save 
 // Remove the gold coffee from its page and let Undo pass.
 await p.evaluate(()=>openBean('esm1x2345'));await p.waitForTimeout(1500);await p.evaluate(()=>$('bd-del').click());await p.waitForTimeout(7500);await reload();
 await p.evaluate(()=>{showTab('beans');BVIEW='top3';renderBeanViews()});await p.waitForTimeout(1500);await p.screenshot({path:'qa-top5del-podium.png'});
-const pod=await p.evaluate(()=>{const t=$('bv-top3').innerText;return {gold:/Esmeralda Geisha/.test(t),figures:(t.match(/(\d+)\s*\n?\s*Origins?/)||[])[1]}});
+const pod=await p.evaluate(()=>{const t=$('bv-top3').innerText;return {gold:/Esmeralda Geisha/.test(t),figures:(t.match(/(\d+)\s*\n?\s*Origins?/i)||[])[1]}});
 await p.evaluate(y=>openTop3(y),cy);await p.waitForTimeout(1500);await p.screenshot({path:'qa-top5del-sheet.png'});
 const sh=await p.evaluate(()=>{const t=$('vd').innerText.replace(/\n+/g,' | ');return {gold:(t.match(/Gold \| ([^|]+)/)||[])[1]}});
 ok('after removing the gold coffee, the podium and Change agree on who is gold',(pod.gold&&!/Open/.test(sh.gold))||(!pod.gold&&/Open/.test(sh.gold)),{podiumStillShowsIt:pod.gold,sheetGold:sh.gold});

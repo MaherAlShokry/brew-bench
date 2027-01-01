@@ -11,10 +11,10 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 await p.evaluate(()=>showTab('log'));await p.waitForTimeout(1200);
 const shown=await p.evaluate(()=>[...document.querySelectorAll('#l-track .lg-e .lg-m')].filter(e=>/Archers/.test(e.textContent)).length);
 ok('the log shows brews of Archers coffees, with "Archers" on their rows',shown>0,shown);
-const q=async s=>{await p.fill('#lf-q',s);await p.waitForTimeout(700);return p.evaluate(()=>document.querySelectorAll('#l-track .lg-e').length)};
+const q=async s=>{await p.evaluate(()=>openLogFilter());await p.waitForSelector('#lf-q');await p.fill('#lf-q',s);await p.press('#lf-q','Enter');await p.waitForTimeout(900);return p.evaluate(()=>document.querySelectorAll('#l-track .lg-e').length)};
 const byName=await q('Guji');ok('(control) searching a coffee name finds its brews',byName>0,byName);
 const byRo=await q('Archers');
-await p.evaluate(()=>{const e=$('lf-q');e.scrollIntoView({block:'start'});scrollBy(0,-80)});await p.waitForTimeout(500);await p.screenshot({path:'qa-log-search-roastery.png'});
+await p.evaluate(()=>{const e=$('l-tabs');e.scrollIntoView({block:'start'});scrollBy(0,-80)});await p.waitForTimeout(500);await p.screenshot({path:'qa-log-search-roastery.png'});
 ok('searching "Archers" finds the brews whose rows say Archers ('+shown+')',byRo>=shown&&byRo>0,byRo);
 ok('searching "Spirit Hub" finds its coffees\' brews',await q('Spirit Hub')>0);
 ok('no page errors',!errs.length,errs);

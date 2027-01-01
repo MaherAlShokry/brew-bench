@@ -16,7 +16,7 @@ await p.waitForTimeout(7500);// past the undo
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(600);
 const s=await p.evaluate(()=>({sbean:S.bean&&S.bean.id||null,gone:!BEANS.some(b=>S.bean&&b.id===S.bean.id)}));
 ok('after removing it, the Brew page no longer holds the removed coffee',!s.sbean,s);
-await p.evaluate(()=>document.querySelector('#dacts button').click());await p.waitForSelector('dialog[open] #l-coffee');
+await p.evaluate(()=>document.querySelector('#dacts [data-dact="log"]').click());await p.waitForSelector('dialog[open] #l-coffee');
 const typed=await p.inputValue('dialog[open] #l-coffee');
 ok('Log a brew: the coffee name is not filled with the removed coffee',!typed,typed);
 const n0=await p.evaluate(()=>LOG.length);

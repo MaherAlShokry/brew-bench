@@ -18,7 +18,7 @@ await p.evaluate(()=>{TM.t0-=(TM.total+1)*1000});await p.waitForFunction(()=>TM.
 // Storage full. Rate it 4 on the finish card and tap the done button.
 await p.evaluate(()=>{let s='x'.repeat(1<<20),n=0;while(s.length>4){try{localStorage.setItem('zfill'+n,s);n++}catch(e){s=s.slice(0,s.length>>1)}}});
 await p.evaluate(()=>{window.__T.length=0;document.querySelector('#tm-next [data-qs="4"]').click()});await p.waitForTimeout(200);
-await p.evaluate(()=>$('tm-skip').click());await p.waitForTimeout(1200);
+await p.evaluate(()=>$('tm-go').click());await p.waitForTimeout(1200);
 await p.screenshot({path:'qa-storage-full-quicklog.png'});
 const t1=await p.evaluate(()=>window.__T.slice());
 ok('storage full: rating on the finish card doesn\'t say "Saved to your brew log"',!t1.some(s=>/Saved to your brew log/.test(s)),t1);

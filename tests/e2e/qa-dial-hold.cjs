@@ -15,8 +15,14 @@ const hold=async(sel,get)=>{await p.locator(sel).first().evaluate(e=>e.scrollInt
   const a=await p.evaluate(get);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(1500);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(500);return [a,await p.evaluate(get)]};
 const [a0,a1]=await hold('.fage .rng-b:first-child',()=>S.age);
 ok('Days since roast: holding − for 1.5 s keeps stepping (the sliders\' hold, for comparison)',a0-a1>3,{from:a0,to:a1});
+<<<<<<< HEAD
 for(const k of ['grind','temp','ratio','bloom']){const get=new Function('return (()=>{const k="'+k+'",i=$(document.querySelector(\'#dknobs [data-k="\'+k+\'"] [data-kstep]\').dataset.inp);return [+i.value,+i.step||1,document.querySelector(\'#dknobs [data-k="\'+k+\'"]>b\').textContent]})()');
   const [v0,v1]=await hold('#dknobs [data-k="'+k+'"] [data-kstep="-1"]',get),steps=Math.round((v0[0]-v1[0])/v0[1]);
   ok('Tune it, '+k+': holding − for 1.5 s keeps stepping, as the sliders do (more than 3 steps)',steps>3,{from:v0[2],to:v1[2],steps})}
+=======
+for(const k of ['grind','temp','ratio','bloom']){const get=new Function('return (()=>{const k="'+k+'",i=$(document.querySelector(\'#dknobs [data-k="\'+k+\'"] [data-kstep]\').dataset.inp);return [+i.value,+i.step||1,document.querySelector(\'#dknobs [data-k="\'+k+\'"]>b\').textContent,+i.min]})()');
+  const [v0,v1]=await hold('#dknobs [data-k="'+k+'"] [data-kstep="-1"]',get),steps=Math.round((v0[0]-v1[0])/v0[1]);
+  ok('Tune it, '+k+': holding − for 1.5 s keeps stepping, as the sliders do (more than 3 steps, or to its end)',steps>3||v1[0]===v1[3],{from:v0[2],to:v1[2],steps})}
+>>>>>>> b81a1e921e612fde6f64a984903f27357ca035d6
 await p.locator('#dknobs').screenshot({path:'qa-dial-hold.png'});
 ok('no page errors',!errs.length,errs);await b.close()})();

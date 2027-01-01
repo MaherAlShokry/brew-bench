@@ -148,7 +148,7 @@ public class DailyNotes extends BroadcastReceiver {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
         NotificationChannel c = new NotificationChannel(CHANNEL, "Coffee of the day and facts", NotificationManager.IMPORTANCE_DEFAULT);
-        c.setDescription("One coffee from your cabinet and one coffee fact a day, at the times you choose in Settings.");
+        c.setDescription("One of your coffees and one coffee fact a day, at the times you choose in Settings.");
         nm.createNotificationChannel(c);
     }
 

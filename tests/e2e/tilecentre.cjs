@@ -12,7 +12,7 @@ const PAGES=[
  ['Recipes','showTab("recipes")',['#recipes .colshelf button']],
  ['Recipe','openRecipe(0)',['#vd .rs-wr>.rs-t']],
  ['Passport','showTab("beans");document.querySelectorAll("#bg-views button")[3].click()',['#beans .pp-rt']],
- ['Settings','showTab("settings")',['#settings .st-two>div','#settings .st-duo>.st-rem','#settings .bfacts.top>.bf']],
+ ['Settings','showTab("settings")',['#settings .st-two>div','#settings .bfacts.top>.bf']],
  ['Gear','showTab("gear")',['#gear .gx-kt']],
  ['Brewer','openGearBrewer("v60")',['#vd .gx-facts>.gx-fact']],
  ['Guide','showTab("guide")',['#guide .bfacts.c2>.bf']],

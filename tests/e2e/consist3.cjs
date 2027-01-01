@@ -55,4 +55,16 @@ for(const th of ['light','dark']){const [p,c]=await page(th,320);const wide=[];
  for(const js of ["showTab('explore')","showTab('guide')","showTab('words')","showTab('history')","showTab('process')","showTab('recipes')","showTab('beans')","openRecipeEditor(null)"]){await go(p,js);
   const w=await p.evaluate(()=>{const d=document.querySelector('dialog[open]');const sc=d||document.scrollingElement;return sc.scrollWidth-sc.clientWidth});if(w>1)wide.push([js,w])}
  ok(th+', 320 px: no page or sheet scrolls sideways',!wide.length,wide);await c.close()}
-ok('no page errors',!errs.length,errs);await b.close()})();
+ok('no page errors',!errs.length,errs);// One text scale (#514): every visible size is one of its steps (or display, 1.5rem and up), nothing under .78rem, and
+// text under 1rem is at least 600. Tappable chips (.82rem) and static tags (.75rem) keep their own, checked above.
+// Left out: drawings (svg), star ratings and flags, Settings' "Aa" samples, the passport's coded line, and the profile's
+// favourite names, which shrink to fit their tile.
+{const S=["showTab('dial')","showTab('recipes')","showTab('explore')","showTab('map')","showTab('settings')","showTab('scan')","showTab('history')","showTab('variety')","showTab('process')","showTab('tech')","showTab('champs')","showTab('words')","showTab('flow')","showTab('gear')","showTab('guide')",
+  ...['coffees','roasteries','passport','top3'].map(v=>`goTab('beans');BVIEW='${v}';renderBeans()`),...['hi','ov','fr'].map(k=>`goTab('beans');BVIEW='log';renderBeans();logTab('${k}')`),
+  "openBean(BEANS[0].id)","openBeanEditor(BEANS[0])","openRecipe(3)","openRoasterNow(BEANS[0].roaster,true)","openVariety(V[0].id)","openOrigin(BEANS[0].origin)","openShare(beanDoc(BEANS[0]))","openMe()","openTrophies()","openBeanFilter()","openRecipeEditor(null)","openMakeRecipe(BEANS[0].id)","openLogForm()","openTips()","openSearch()"];
+ const bad={};let n=0;const run=async part=>{const [p,c]=await page('light');for(const js of part){await go(p,js);const r=await p.evaluate(()=>{const R=[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('main section.pgon'),out=[];let n=0;
+   for(const e of R.querySelectorAll('*')){if(![...e.childNodes].some(x=>x.nodeType===3&&x.data.trim())||!e.checkVisibility({contentVisibilityAuto:false})||e.closest('svg,.vh,.brate,.rb,.beans-r,.bfl,.bf-flag,.st-aa,.pp-mrz,.tb-sh>b'))continue;const b=e.getBoundingClientRect();if(b.width<3||b.height<3)continue;
+    const cs=getComputedStyle(e),f=parseFloat(cs.fontSize)/16;if(!f)continue;n++;const chip=e.closest('.chip,.tleg,#pm-leg button,.se-chip,.tn-c')&&Math.abs(f-.82)<.005,tag=e.closest('.rsh-chip,.bnc-chip,.bgh-ss,.xc-tag,.xh-pill,.st-tag,.wd-cat,.cdn-d,.npill')&&Math.abs(f-.75)<.005;
+    if(!chip&&!tag&&((f<1.49&&![.78,.86,1,1.1,1.18,1.3].some(s=>Math.abs(s-f)<.006))||(f<.99&&+cs.fontWeight<600)))out.push(e.parentElement.className+'>'+(e.className||e.tagName)+' "'+e.textContent.trim().slice(0,20)+'" '+f.toFixed(3)+'/'+cs.fontWeight)}return{n,out}});n+=r.n;if(r.out.length)bad[js]=r.out.slice(0,6)}await c.close()};
+ await Promise.all([0,1,2].map(i=>run(S.filter((_,k)=>k%3===i))));ok('every text size is on the scale, none under .78rem, small text at least 600 ('+S.length+' screens)',n>2000&&!Object.keys(bad).length,{n,bad})}
+await b.close()})();
