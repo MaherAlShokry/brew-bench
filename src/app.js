@@ -2592,8 +2592,9 @@ function slide(was,kind){SLIDE_END();if(SLIDE_Q||!kind||RM()||document.hidden||o
     place();const pg=paper(push?0:13);
     const off='translate3d('+-W*.18+'px,0,0)';
     // The page coming in waits in place at a strength no eye sees: off the screen, the phone wouldn't have drawn it by the time it moved.
+    // Its paper too: at full strength it covered the page you're leaving until the slide began, an empty screen for 33 ms or more.
     // (The old app also dimmed the page underneath: one more full screen to draw on every frame, for a cream page going slightly creamier.)
-    if(push){set(now,{opacity:'.01','will-change':'transform,opacity'});slideRun([[was,{transform:['none',off]},340,EASE_IN]],clear,()=>{now.style.removeProperty('opacity');return [pg,now].map(e=>[e,{transform:['translate3d('+W+'px,0,0)','none']},340,EASE_IN])})}
+    if(push){set(now,{opacity:'.01','will-change':'transform,opacity'});set(pg,{opacity:'.01'});slideRun([[was,{transform:['none',off]},340,EASE_IN]],clear,()=>{for(const e of [pg,now])e.style.removeProperty('opacity');return [pg,now].map(e=>[e,{transform:['translate3d('+W+'px,0,0)','none']},340,EASE_IN])})}
     else slideRun([...[was,pg].map(e=>[e,{transform:[from,'translate3d('+W+'px,0,0) scale(1)']},280,EASE_OFF]),[now,{transform:[off,'none']},280,EASE_OFF]],clear)};
   return()=>{SLIDE_Q=run;queueMicrotask(()=>{if(SLIDE_Q===run){SLIDE_Q=null;run()}})}}
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
