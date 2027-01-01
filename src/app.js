@@ -2891,7 +2891,9 @@ let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab'&&!KEYNAV){KEYNA
 // on every sheet open restyled it on each one.
 var toastLow=0;function raiseToast(){toastLow=0;const t=$('toast');if(!t||!t.showPopover)return;try{if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}}
 raiseToast();
-function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.setAttribute('open','');d.showPopover();if($('toast').classList.contains('show'))raiseToast();else toastLow=1;return}catch(e){d.removeAttribute('popover')}}
+// (An Android web view of a year or so ago, 133 for one, doesn't lift a dialog marked open into the top layer: the page's bar, header and cards
+// stayed above every sheet. So it's also the page's highest layer, each sheet over the one before it. Under the splash, 9999.)
+function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.style.zIndex=1+Math.max(9000,...DSTACK.filter(x=>x!==d).map(x=>+x.style.zIndex||0));d.setAttribute('open','');d.showPopover();if($('toast').classList.contains('show'))raiseToast();else toastLow=1;return}catch(e){d.removeAttribute('popover')}}
   try{d.showModal()}catch(e){d.setAttribute('open','')}}
 // A sheet's backdrop as a popover doesn't take taps: they reached the page under it (opening the bean picker behind
 // the Share sheet). So while a sheet is open, every tap outside the top sheet stops here, and a tap outside closes it

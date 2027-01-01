@@ -163,3 +163,4 @@ on its way would otherwise throw the brew away (Jan 1).
 `--accent-ink` is the accent as a text colour on a light ground, not ink for on top of the accent: there use `--esp`/`--esp2` (Jan 1).
 `!important` on `transform` in a rule stops every animation of that element from showing (Jan 1).
 Nine tests at once on this computer's four cores made several fail on waits alone: four at a time (Jan 1).
+An Android web view of a year or so ago (133, on the Android 16 emulator) doesn't lift a dialog marked `open` into the top layer with `showPopover()`: sheets also need the page's highest `z-index` (Jan 1). That browser can be fetched from `storage.googleapis.com/chrome-for-testing-public/133.0.6943.141/linux64/chrome-headless-shell-linux64.zip`: look there first when only an emulator shows a fault.

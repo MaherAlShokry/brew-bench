@@ -161,7 +161,10 @@ public class MainActivity extends BridgeActivity {
                     (int) (css.top / d), (int) (css.right / d), (int) (css.bottom / d), (int) (css.left / d)), null);
                 if (up != imeWas && h > 0) { imeWas = up; web.evaluateJavascript(String.format(java.util.Locale.US, "window.bbKb&&bbKb(%.5f,%d)", (float) up / h, Math.max(0, imeMs)), null); }
             }
-            return new androidx.core.view.WindowInsetsCompat.Builder(in).setInsets(bars, css).setInsets(ime, none).setVisible(ime, false).build();
+            androidx.core.view.WindowInsetsCompat.Builder out = new androidx.core.view.WindowInsetsCompat.Builder(in).setInsets(bars, css).setInsets(ime, none).setVisible(ime, false);
+            // (The older WebView also read the camera's cutout for itself, on top of this padding: a second empty band above the page.)
+            if (!pass) out.setDisplayCutout(null);
+            return out.build();
         });
     }
 
